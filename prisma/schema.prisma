@@ -1,0 +1,70 @@
+generator client {
+provider = "prisma-client-js"
+}
+
+datasource db {
+provider = "sqlite"
+url = env("DATABASE_URL")
+}
+
+
+model Goal {
+id String @id @default(cuid())
+title String
+category String // job, skills, client, personal
+targetValue Int?
+currentValue Int @default(0)
+dueDate DateTime?
+status String @default("active")
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
+}
+
+model Task {
+id String @id @default(cuid())
+title String
+area String // jobs, skills, clients, life
+priority String @default("medium")
+dueDate DateTime?
+completed Boolean @default(false)
+createdAt DateTime @default(now())
+}
+
+model JobApplication {
+id String @id @default(cuid())
+company String
+role String
+stage String @default("applied") // applied, interview, offer, rejected
+location String?
+salary String?
+link String?
+appliedAt DateTime @default(now())
+notes String?
+}
+
+model StudySession {
+id String @id @default(cuid())
+topic String
+track String // cyber, cs, sql, python
+minutes Int
+happenedAt DateTime @default(now())
+}
+
+model ClientLead {
+id String @id @default(cuid())
+name String
+business String
+stage String @default("lead") // lead, contacted, proposal, won, lost
+value Int?
+notes String?
+updatedAt DateTime @updatedAt
+}
+
+model WeeklyReview {
+id String @id @default(cuid())
+weekOf DateTime
+wins String
+blockers String
+nextFocus String
+createdAt DateTime @default(now())
+}
