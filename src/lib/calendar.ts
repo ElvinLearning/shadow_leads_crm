@@ -1,4 +1,4 @@
-import { addDays, endOfWeek, format, startOfWeek } from "date-fns";
+import { addDays, endOfWeek, format, isSameDay, parseISO, startOfWeek } from "date-fns";
 
 export type CalendarCategory = "work" | "job" | "skills" | "client" | "life" | "class";
 
@@ -18,6 +18,13 @@ export type CalendarEvent = {
   start: string;
   end?: string;
   allDay?: boolean;
+};
+
+export type WorkShiftOverride = {
+  id: string;
+  date: string; // yyyy-MM-dd
+  start: string;
+  end: string;
 };
 
 export const recurringBlocks: RecurringBlock[] = [
@@ -63,6 +70,24 @@ export const recurringBlocks: RecurringBlock[] = [
   },
 ];
 
+// Specific work schedule overrides provided by Kayson.
+export const workShiftOverrides: WorkShiftOverride[] = [
+  { id: "w-2026-03-12", date: "2026-03-12", start: "14:00", end: "22:00" },
+  { id: "w-2026-03-13", date: "2026-03-13", start: "06:45", end: "15:00" },
+  { id: "w-2026-03-17", date: "2026-03-17", start: "06:45", end: "15:00" },
+  { id: "w-2026-03-18", date: "2026-03-18", start: "06:45", end: "15:00" },
+  { id: "w-2026-03-19", date: "2026-03-19", start: "06:45", end: "15:00" },
+  { id: "w-2026-03-20", date: "2026-03-20", start: "06:45", end: "15:00" },
+  { id: "w-2026-03-22", date: "2026-03-22", start: "06:45", end: "14:30" },
+  { id: "w-2026-03-24", date: "2026-03-24", start: "06:45", end: "14:00" },
+  { id: "w-2026-03-25", date: "2026-03-25", start: "06:45", end: "15:00" },
+  { id: "w-2026-03-26", date: "2026-03-26", start: "06:45", end: "15:00" },
+  { id: "w-2026-03-27", date: "2026-03-27", start: "06:45", end: "15:00" },
+  { id: "w-2026-03-29", date: "2026-03-29", start: "06:45", end: "15:00" },
+  { id: "w-2026-03-30", date: "2026-03-30", start: "06:45", end: "15:00" },
+  { id: "w-2026-03-31", date: "2026-03-31", start: "06:45", end: "14:00" },
+];
+
 export function weekDays(now = new Date()) {
   const start = startOfWeek(now, { weekStartsOn: 1 });
   const end = endOfWeek(now, { weekStartsOn: 1 });
@@ -76,14 +101,34 @@ export function blocksForDate(date: Date) {
   return recurringBlocks.filter((b) => b.days.includes(day)).sort((a, b) => a.start.localeCompare(b.start));
 }
 
+function overrideForDate(date: Date) {
+  return workShiftOverrides.find((o) => isSameDay(parseISO(`${o.date}T00:00:00`), date));
+}
+
 export function recurringEventsForDate(date: Date): CalendarEvent[] {
-  return blocksForDate(date).map((b) => ({
-    id: b.id,
-    title: b.title,
-    category: b.category,
-    start: b.start,
-    end: b.end,
-  }));
+  const override = overrideForDate(date);
+
+  const baseEvents = blocksForDate(date)
+    .filter((b) => !(override && b.id === "work"))
+    .map((b) => ({
+      id: b.id,
+      title: b.title,
+      category: b.category,
+      start: b.start,
+      end: b.end,
+    }));
+
+  if (override) {
+    baseEvents.push({
+      id: override.id,
+      title: "Walgreens Shift (custom)",
+      category: "work",
+      start: override.start,
+      end: override.end,
+    });
+  }
+
+  return baseEvents.sort((a, b) => a.start.localeCompare(b.start));
 }
 
 export function categoryClass(category: CalendarCategory) {
