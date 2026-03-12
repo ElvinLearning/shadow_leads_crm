@@ -19,9 +19,9 @@ import { categoryClass, formatTime12h, recurringEventsForDate, type CalendarEven
 
 type ViewMode = "day" | "week" | "month";
 
-function classEventsForDate(date: Date): CalendarEvent[] {
+function classEventsForDate(date: Date, completedIds: Set<string>): CalendarEvent[] {
   return econClassItems
-    .filter((item) => item.status === "todo" && isSameDay(new Date(item.due), date))
+    .filter((item) => item.status === "todo" && !completedIds.has(item.id) && isSameDay(new Date(item.due), date))
     .map((item) => ({
       id: `class-${item.id}`,
       title: item.title,
@@ -31,12 +31,13 @@ function classEventsForDate(date: Date): CalendarEvent[] {
     }));
 }
 
-function eventsForDate(date: Date): CalendarEvent[] {
-  return [...recurringEventsForDate(date), ...classEventsForDate(date)].sort((a, b) => a.start.localeCompare(b.start));
+function eventsForDate(date: Date, completedIds: Set<string>): CalendarEvent[] {
+  return [...recurringEventsForDate(date), ...classEventsForDate(date, completedIds)].sort((a, b) => a.start.localeCompare(b.start));
 }
 
-export default function InteractiveCalendar() {
+export default function InteractiveCalendar({ completedCourseItemIds = [] }: { completedCourseItemIds?: string[] }) {
   const [view, setView] = useState<ViewMode>("week");
+  const completedIds = useMemo(() => new Set(completedCourseItemIds), [completedCourseItemIds]);
   const [anchorDate, setAnchorDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(new Date());
 
@@ -98,17 +99,17 @@ export default function InteractiveCalendar() {
         </div>
       </div>
 
-      {view === "day" && <DayView date={selectedDate} />}
-      {view === "week" && <WeekView dates={weekDays} onSelectDate={setSelectedDate} />}
+      {view === "day" && <DayView date={selectedDate} completedIds={completedIds} />}
+      {view === "week" && <WeekView dates={weekDays} onSelectDate={setSelectedDate} completedIds={completedIds} />}
       {view === "month" && (
-        <MonthView days={monthDays} monthDate={anchorDate} selectedDate={selectedDate} onSelectDate={setSelectedDate} />
+        <MonthView days={monthDays} monthDate={anchorDate} selectedDate={selectedDate} onSelectDate={setSelectedDate} completedIds={completedIds} />
       )}
     </div>
   );
 }
 
-function DayView({ date }: { date: Date }) {
-  const events = eventsForDate(date);
+function DayView({ date, completedIds }: { date: Date; completedIds: Set<string> }) {
+  const events = eventsForDate(date, completedIds);
   return (
     <div className="glass p-5">
       <h3 className="mb-3 text-lg font-semibold">{format(date, "EEEE, MMM d")}</h3>
@@ -128,11 +129,11 @@ function DayView({ date }: { date: Date }) {
   );
 }
 
-function WeekView({ dates, onSelectDate }: { dates: Date[]; onSelectDate: (d: Date) => void }) {
+function WeekView({ dates, onSelectDate, completedIds }: { dates: Date[]; onSelectDate: (d: Date) => void; completedIds: Set<string> }) {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-7">
       {dates.map((day) => {
-        const events = eventsForDate(day);
+        const events = eventsForDate(day, completedIds);
         return (
           <div key={day.toISOString()} className="glass min-h-[220px] p-4" onClick={() => onSelectDate(day)}>
             <p className="text-xs uppercase tracking-wide text-zinc-400">{format(day, "EEE")}</p>
@@ -162,11 +163,13 @@ function MonthView({
   monthDate,
   selectedDate,
   onSelectDate,
+  completedIds,
 }: {
   days: Date[];
   monthDate: Date;
   selectedDate: Date;
   onSelectDate: (d: Date) => void;
+  completedIds: Set<string>;
 }) {
   return (
     <div className="glass overflow-hidden p-2">
@@ -177,7 +180,7 @@ function MonthView({
       </div>
       <div className="grid grid-cols-7">
         {days.map((day) => {
-          const events = eventsForDate(day);
+          const events = eventsForDate(day, completedIds);
           const inMonth = isSameMonth(day, monthDate);
           const active = isSameDay(day, selectedDate);
           return (

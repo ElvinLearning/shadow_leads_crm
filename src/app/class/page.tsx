@@ -1,13 +1,23 @@
 import DashboardShell from "@/components/dashboard/shell";
 import { econClassItems, urgencyLabel } from "@/lib/course";
 import { format } from "date-fns";
+import { prisma } from "@/lib/prisma";
+import { markCourseItemDone, markCourseItemTodo } from "@/actions/class";
 
-export default function ClassPage() {
-  const upcoming = econClassItems
+export default async function ClassPage() {
+  const progress = await prisma.courseItemProgress.findMany();
+  const progressMap = new Map(progress.map((p) => [p.courseItemId, p.status]));
+
+  const resolved = econClassItems.map((item) => ({
+    ...item,
+    status: (progressMap.get(item.id) as "todo" | "done" | undefined) ?? item.status,
+  }));
+
+  const upcoming = resolved
     .filter((i) => i.status === "todo")
     .sort((a, b) => +new Date(a.due) - +new Date(b.due));
 
-  const completed = econClassItems
+  const completed = resolved
     .filter((i) => i.status === "done")
     .sort((a, b) => +new Date(b.due) - +new Date(a.due));
 
@@ -23,9 +33,7 @@ export default function ClassPage() {
       <div className="space-y-6">
         <div className="glass p-5">
           <h1 className="text-xl font-semibold">Economics Class Tracker</h1>
-          <p className="mt-1 text-sm text-zinc-300">
-            Deadlines + urgency queue for your final class so nothing gets missed.
-          </p>
+          <p className="mt-1 text-sm text-zinc-300">Deadlines + urgency queue for your final class so nothing gets missed.</p>
         </div>
 
         <section className="grid gap-4 sm:grid-cols-3">
@@ -53,7 +61,13 @@ export default function ClassPage() {
                 <div key={item.id} className="rounded-xl border border-white/10 bg-black/20 p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-medium text-zinc-100">{item.title}</p>
-                    <span className={`rounded-full px-2 py-0.5 text-xs ${badgeClass(urg)}`}>{urg}</span>
+                    <div className="flex items-center gap-2">
+                      <span className={`rounded-full px-2 py-0.5 text-xs ${badgeClass(urg)}`}>{urg}</span>
+                      <form action={markCourseItemDone}>
+                        <input type="hidden" name="courseItemId" value={item.id} />
+                        <button className="btn" type="submit">Mark done</button>
+                      </form>
+                    </div>
                   </div>
                   <p className="mt-1 text-xs text-zinc-400">
                     Due {format(new Date(item.due), "EEE, MMM d · h:mm a")} · {item.category}
@@ -71,10 +85,16 @@ export default function ClassPage() {
             <div className="space-y-2">
               {upcoming.map((item) => (
                 <div key={item.id} className="rounded-xl border border-white/10 bg-black/20 p-3">
-                  <p className="text-sm font-medium text-zinc-100">{item.title}</p>
-                  <p className="text-xs text-zinc-400">
-                    {format(new Date(item.due), "MMM d, yyyy · h:mm a")} · {item.category}
-                  </p>
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-medium text-zinc-100">{item.title}</p>
+                      <p className="text-xs text-zinc-400">{format(new Date(item.due), "MMM d, yyyy · h:mm a")} · {item.category}</p>
+                    </div>
+                    <form action={markCourseItemDone}>
+                      <input type="hidden" name="courseItemId" value={item.id} />
+                      <button className="btn" type="submit">Done</button>
+                    </form>
+                  </div>
                 </div>
               ))}
             </div>
@@ -85,10 +105,16 @@ export default function ClassPage() {
             <div className="space-y-2">
               {completed.map((item) => (
                 <div key={item.id} className="rounded-xl border border-white/10 bg-black/20 p-3">
-                  <p className="text-sm font-medium text-zinc-100">{item.title}</p>
-                  <p className="text-xs text-zinc-400">
-                    {item.grade || "Completed"} · Due {format(new Date(item.due), "MMM d")}
-                  </p>
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-medium text-zinc-100 line-through decoration-zinc-500">{item.title}</p>
+                      <p className="text-xs text-zinc-400">{item.grade || "Completed"} · Due {format(new Date(item.due), "MMM d")}</p>
+                    </div>
+                    <form action={markCourseItemTodo}>
+                      <input type="hidden" name="courseItemId" value={item.id} />
+                      <button className="btn" type="submit">Undo</button>
+                    </form>
+                  </div>
                 </div>
               ))}
             </div>

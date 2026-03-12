@@ -14,7 +14,7 @@ type TodayTodo = {
 };
 
 export default async function DashboardPage() {
-  const [jobs, study, clients, tasks, goals, missionRuns, pendingDrafts] = await Promise.all([
+  const [jobs, study, clients, tasks, goals, missionRuns, pendingDrafts, classProgress] = await Promise.all([
     prisma.jobApplication.findMany({ orderBy: { discoveredAt: "desc" } }),
     prisma.studySession.findMany({ orderBy: { happenedAt: "desc" } }),
     prisma.clientLead.findMany({ orderBy: { discoveredAt: "desc" } }),
@@ -22,6 +22,7 @@ export default async function DashboardPage() {
     prisma.goal.findMany({ where: { status: "active" }, orderBy: { updatedAt: "desc" }, take: 4 }),
     prisma.missionRun.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
     prisma.draftItem.findMany({ where: { status: "pending" }, orderBy: { updatedAt: "desc" }, take: 5 }),
+    prisma.courseItemProgress.findMany(),
   ]);
 
   const discoveredJobs = jobs.filter((j) => j.stage === "discovered").length;
@@ -31,9 +32,15 @@ export default async function DashboardPage() {
   const studyMins = study.reduce((sum, s) => sum + s.minutes, 0);
   const clientPipeline = clients.reduce((sum, c) => sum + (c.value ?? 0), 0);
 
-  const classDueSoon = econClassItems.filter((i) => i.status === "todo" && ["due-now", "due-soon"].includes(urgencyLabel(i))).length;
-  const classDueNowItems = econClassItems.filter((i) => i.status === "todo" && urgencyLabel(i) === "due-now");
-  const classDueSoonItems = econClassItems.filter((i) => i.status === "todo" && urgencyLabel(i) === "due-soon");
+  const classProgressMap = new Map(classProgress.map((p) => [p.courseItemId, p.status]));
+  const resolvedClassItems = econClassItems.map((i) => ({
+    ...i,
+    status: (classProgressMap.get(i.id) as "todo" | "done" | undefined) ?? i.status,
+  }));
+
+  const classDueSoon = resolvedClassItems.filter((i) => i.status === "todo" && ["due-now", "due-soon"].includes(urgencyLabel(i))).length;
+  const classDueNowItems = resolvedClassItems.filter((i) => i.status === "todo" && urgencyLabel(i) === "due-now");
+  const classDueSoonItems = resolvedClassItems.filter((i) => i.status === "todo" && urgencyLabel(i) === "due-soon");
 
   const missionsSuccess = missionRuns.filter((m) => m.status === "success").length;
   const missionsLast = missionRuns[0];
