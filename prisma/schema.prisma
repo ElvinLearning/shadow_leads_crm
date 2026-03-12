@@ -75,3 +75,16 @@ model WeeklyReview {
   nextFocus String
   createdAt DateTime @default(now())
 }
+
+model DraftItem {
+  id        String   @id @default(cuid())
+  kind      String   // job_resume, client_outreach
+  sourceId  String
+  title     String
+  content   String
+  status    String   @default("pending") // pending, approved, rejected
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([kind, sourceId])
+}

@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "sync": "node scripts/sync.mjs",
-    "sync:daily": "while true; do npm run sync; sleep 86400; done"
+    "sync:daily": "while true; do npm run sync; sleep 86400; done",
+    "drafts": "node scripts/generate-drafts.mjs",
+    "pipeline": "npm run sync && npm run drafts"
   },
   "dependencies": {
     "@prisma/client": "^6.7.0",
