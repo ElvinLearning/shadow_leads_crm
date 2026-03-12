@@ -15,7 +15,7 @@ import {
   subMonths,
 } from "date-fns";
 import { econClassItems } from "@/lib/course";
-import { categoryClass, recurringEventsForDate, type CalendarEvent } from "@/lib/calendar";
+import { categoryClass, formatTime12h, recurringEventsForDate, type CalendarEvent } from "@/lib/calendar";
 
 type ViewMode = "day" | "week" | "month";
 
@@ -119,7 +119,7 @@ function DayView({ date }: { date: Date }) {
           events.map((e) => (
             <div key={e.id + e.start} className={`rounded-xl border p-3 text-sm ${categoryClass(e.category)}`}>
               <p className="font-medium">{e.title}</p>
-              <p className="text-xs opacity-80">{e.end ? `${e.start} - ${e.end}` : `Due ${e.start}`}</p>
+              <p className="text-xs opacity-80">{e.end ? `${formatTime12h(e.start)} - ${formatTime12h(e.end)}` : `Due ${formatTime12h(e.start)}`}</p>
             </div>
           ))
         )}
@@ -144,7 +144,7 @@ function WeekView({ dates, onSelectDate }: { dates: Date[]; onSelectDate: (d: Da
                 events.slice(0, 4).map((e) => (
                   <div key={e.id + e.start} className={`rounded-lg border p-2 text-xs ${categoryClass(e.category)}`}>
                     <p className="font-medium">{e.title}</p>
-                    <p className="opacity-80">{e.end ? `${e.start}-${e.end}` : `Due ${e.start}`}</p>
+                    <p className="opacity-80">{e.end ? `${formatTime12h(e.start)}-${formatTime12h(e.end)}` : `Due ${formatTime12h(e.start)}`}</p>
                   </div>
                 ))
               )}

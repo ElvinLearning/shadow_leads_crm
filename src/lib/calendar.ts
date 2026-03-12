@@ -155,3 +155,14 @@ export function formatDay(date: Date) {
     iso: format(date, "yyyy-MM-dd"),
   };
 }
+
+export function formatTime12h(time24: string) {
+  const [rawHour, rawMinute] = time24.split(":");
+  const hourNum = Number(rawHour);
+  const minute = rawMinute ?? "00";
+  if (Number.isNaN(hourNum)) return time24;
+
+  const ampm = hourNum >= 12 ? "PM" : "AM";
+  const hour12 = hourNum % 12 || 12;
+  return `${hour12}:${minute} ${ampm}`;
+}
