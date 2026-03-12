@@ -35,6 +35,16 @@ export default function ClassPage() {
         </section>
 
         <section className="glass p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold">Class Tools</h2>
+              <p className="text-sm text-zinc-300">Paraphrase coach, citation helper, and rubric checker.</p>
+            </div>
+            <a href="/class/tools" className="btn btn-primary">Open Tools</a>
+          </div>
+        </section>
+
+        <section className="glass p-5">
           <h2 className="mb-3 text-lg font-semibold">Priority Queue</h2>
           <div className="space-y-2">
             {upcoming.slice(0, 6).map((item) => {
