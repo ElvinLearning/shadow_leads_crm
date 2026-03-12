@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { markCourseItemDone, markCourseItemTodo } from "@/actions/class";
 
 export default async function ClassPage() {
-  const progress = await prisma.courseItemProgress.findMany();
+  const progress = prisma.courseItemProgress?.findMany ? await prisma.courseItemProgress.findMany() : [];
   const progressMap = new Map(progress.map((p) => [p.courseItemId, p.status]));
 
   const resolved = econClassItems.map((item) => ({

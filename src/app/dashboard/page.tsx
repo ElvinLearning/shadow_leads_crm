@@ -22,7 +22,7 @@ export default async function DashboardPage() {
     prisma.goal.findMany({ where: { status: "active" }, orderBy: { updatedAt: "desc" }, take: 4 }),
     prisma.missionRun.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
     prisma.draftItem.findMany({ where: { status: "pending" }, orderBy: { updatedAt: "desc" }, take: 5 }),
-    prisma.courseItemProgress.findMany(),
+    prisma.courseItemProgress?.findMany ? prisma.courseItemProgress.findMany() : Promise.resolve([]),
   ]);
 
   const discoveredJobs = jobs.filter((j) => j.stage === "discovered").length;

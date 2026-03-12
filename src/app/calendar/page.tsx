@@ -3,7 +3,9 @@ import InteractiveCalendar from "@/components/calendar/interactive-calendar";
 import { prisma } from "@/lib/prisma";
 
 export default async function CalendarPage() {
-  const progress = await prisma.courseItemProgress.findMany({ where: { status: "done" } });
+  const progress = prisma.courseItemProgress?.findMany
+    ? await prisma.courseItemProgress.findMany({ where: { status: "done" } })
+    : [];
   const completedCourseItemIds = progress.map((p) => p.courseItemId);
 
   return (
