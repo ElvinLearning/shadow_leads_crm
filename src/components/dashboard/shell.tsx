@@ -11,6 +11,7 @@ const nav = [
   { href: "/weekly", label: "Weekly" },
   { href: "/coach", label: "Coach" },
   { href: "/approvals", label: "Approvals" },
+  { href: "/site", label: "Site Notes" },
   { href: "/agents", label: "Agents" },
 ];
 
