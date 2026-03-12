@@ -1,74 +1,100 @@
 import DashboardShell from "@/components/dashboard/shell";
 import { prisma } from "@/lib/prisma";
-import {
-CompleteTaskForm,
-CreateGoalForm,
-CreateTaskForm,
-GoalProgressForm,
-} from "@/components/dashboard/forms";
-
-function pct(current: number, target?: number | null) {
-if (!target || target <= 0) return 0;
-return Math.min(100, Math.round((current / target) * 100));
-}
+import { formatDistanceToNow } from "date-fns";
 
 export default async function DashboardPage() {
-const [goals, tasks] = await Promise.all([
-prisma.goal.findMany({ where: { status: "active" }, orderBy: { createdAt: "desc" } }),
-prisma.task.findMany({ where: { completed: false }, orderBy: { createdAt: "desc" } }),
-]);
+  const [jobs, study, clients, tasks, goals] = await Promise.all([
+    prisma.jobApplication.findMany({ orderBy: { appliedAt: "desc" } }),
+    prisma.studySession.findMany({ orderBy: { happenedAt: "desc" } }),
+    prisma.clientLead.findMany({ orderBy: { updatedAt: "desc" } }),
+    prisma.task.findMany({ where: { completed: false }, orderBy: { createdAt: "desc" }, take: 5 }),
+    prisma.goal.findMany({ where: { status: "active" }, orderBy: { updatedAt: "desc" }, take: 4 }),
+  ]);
 
-return (
-<DashboardShell>
-<div className="grid gap-6 lg:grid-cols-3">
-<div className="space-y-4">
-<CreateGoalForm />
-<CreateTaskForm />
-</div>
+  const interviews = jobs.filter((j) => j.stage === "interview").length;
+  const offers = jobs.filter((j) => j.stage === "offer").length;
+  const studyMins = study.reduce((sum, s) => sum + s.minutes, 0);
+  const clientPipeline = clients.reduce((sum, c) => sum + (c.value ?? 0), 0);
 
-<div className="glass p-5 lg:col-span-2">
-<h2 className="mb-4 text-lg font-semibold">Goals</h2>
-<div className="space-y-4">
-{goals.length === 0 && <p className="text-zinc-400">No goals yet.</p>}
-{goals.map((g) => (
-<div key={g.id} className="rounded-xl border border-zinc-800 p-3">
-<div className="mb-1 flex items-center justify-between">
-<span className="font-medium">{g.title}</span>
-<span className="text-xs text-zinc-400">
-{pct(g.currentValue, g.targetValue)}%
-</span>
-</div>
-<div className="mb-2 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
-<div
-className="h-full rounded-full bg-emerald-500"
-style={{ width: `${pct(g.currentValue, g.targetValue)}%` }}
-/>
-</div>
-<GoalProgressForm id={g.id} />
-</div>
-))}
-</div>
+  const recent = [
+    ...jobs.slice(0, 3).map((j) => ({
+      label: `Applied: ${j.company} · ${j.role}`,
+      when: j.appliedAt,
+    })),
+    ...study.slice(0, 2).map((s) => ({
+      label: `Study: ${s.track} · ${s.topic} (${s.minutes}m)`,
+      when: s.happenedAt,
+    })),
+    ...clients.slice(0, 2).map((c) => ({
+      label: `Client: ${c.business} · ${c.stage}`,
+      when: c.updatedAt,
+    })),
+  ]
+    .sort((a, b) => +new Date(b.when) - +new Date(a.when))
+    .slice(0, 7);
 
-<h2 className="mb-4 mt-8 text-lg font-semibold">Open Tasks</h2>
-<div className="space-y-2">
-{tasks.length === 0 && <p className="text-zinc-400">No open tasks.</p>}
-{tasks.map((t) => (
-<div
-key={t.id}
-className="flex items-center justify-between rounded-xl border border-zinc-800 p-3"
->
-<div>
-<div className="font-medium">{t.title}</div>
-<div className="text-xs text-zinc-400">
-{t.area} · {t.priority}
-</div>
-</div>
-<CompleteTaskForm id={t.id} />
-</div>
-))}
-</div>
-</div>
-</div>
-</DashboardShell>
-);
+  return (
+    <DashboardShell>
+      <div className="space-y-6">
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard title="Job Applications" value={jobs.length} sub={`${interviews} interviews · ${offers} offers`} />
+          <StatCard title="Study Minutes" value={studyMins} sub="Total logged" />
+          <StatCard title="Client Pipeline" value={`$${clientPipeline.toLocaleString()}`} sub={`${clients.length} tracked leads`} />
+          <StatCard title="Open Tasks" value={tasks.length} sub="Today execution" />
+        </section>
+
+        <section className="grid gap-4 lg:grid-cols-3">
+          <div className="glass p-5 lg:col-span-2">
+            <h2 className="mb-3 text-lg font-semibold">Momentum Feed</h2>
+            <div className="space-y-2">
+              {recent.length === 0 ? (
+                <p className="text-sm text-zinc-400">No activity yet — log your first move today.</p>
+              ) : (
+                recent.map((item, idx) => (
+                  <div key={idx} className="rounded-xl border border-white/10 bg-black/20 p-3 text-sm">
+                    <p className="text-zinc-100">{item.label}</p>
+                    <p className="text-xs text-zinc-400">{formatDistanceToNow(new Date(item.when), { addSuffix: true })}</p>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div className="glass p-5">
+            <h2 className="mb-3 text-lg font-semibold">Active Goals</h2>
+            <div className="space-y-3">
+              {goals.length === 0 ? (
+                <p className="text-sm text-zinc-400">No goals yet.</p>
+              ) : (
+                goals.map((g) => {
+                  const pct = g.targetValue ? Math.min(100, Math.round((g.currentValue / g.targetValue) * 100)) : 0;
+                  return (
+                    <div key={g.id}>
+                      <div className="mb-1 flex items-center justify-between text-sm">
+                        <span>{g.title}</span>
+                        <span className="text-zinc-400">{pct}%</span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+                        <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
+    </DashboardShell>
+  );
+}
+
+function StatCard({ title, value, sub }: { title: string; value: string | number; sub: string }) {
+  return (
+    <div className="glass p-5">
+      <p className="stat-title">{title}</p>
+      <p className="stat-value mt-2">{value}</p>
+      <p className="mt-2 text-xs text-zinc-400">{sub}</p>
+    </div>
+  );
 }

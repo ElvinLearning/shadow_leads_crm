@@ -1,18 +1,97 @@
 @import "tailwindcss";
 
 :root {
-color-scheme: dark;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
-background-color: #09090b; /* zinc-950 */
-color: #f4f4f5; /* zinc-100 */
+  margin: 0;
+  background: radial-gradient(1200px 600px at 20% -10%, #312e81 0%, transparent 60%),
+    radial-gradient(1000px 500px at 80% -10%, #0f766e 0%, transparent 55%),
+    #09090b;
+  color: #f4f4f5;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+}
+
+.bg-grid {
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
 .glass {
-background: rgb(24 24 27 / 0.6); /* zinc-900/60 */
-backdrop-filter: blur(8px);
-border: 1px solid rgb(39 39 42); /* zinc-800 */
-border-radius: 1rem;
+  background: linear-gradient(180deg, rgba(39, 39, 42, 0.55) 0%, rgba(24, 24, 27, 0.5) 100%);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1rem;
 }
 
+.nav-pill {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(24, 24, 27, 0.55);
+  color: #e4e4e7;
+  border-radius: 0.75rem;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+}
+
+.nav-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(39, 39, 42, 0.7);
+}
+
+.stat-title {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #a1a1aa;
+}
+
+.stat-value {
+  font-size: 1.9rem;
+  font-weight: 650;
+  line-height: 1.1;
+  color: #fafafa;
+}
+
+.input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(24, 24, 27, 0.8);
+  padding: 0.6rem 0.75rem;
+  color: #fafafa;
+  outline: none;
+}
+
+.input:focus {
+  border-color: rgba(16, 185, 129, 0.75);
+}
+
+.btn {
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(39, 39, 42, 0.9);
+  color: #fafafa;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.btn:hover {
+  background: rgba(63, 63, 70, 0.95);
+}
+
+.btn-primary {
+  background: linear-gradient(90deg, #059669 0%, #0d9488 100%);
+  border-color: rgba(20, 184, 166, 0.4);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.08);
+}

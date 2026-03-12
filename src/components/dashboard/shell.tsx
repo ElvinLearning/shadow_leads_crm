@@ -1,38 +1,34 @@
 import Link from "next/link";
 
 const nav = [
-{ href: "/dashboard", label: "Dashboard" },
-{ href: "/jobs", label: "Jobs" },
-{ href: "/skills", label: "Skills" },
-{ href: "/clients", label: "Clients" },
-{ href: "/weekly", label: "Weekly" },
-{ href: "/coach", label: "Coach" },
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/calendar", label: "Calendar" },
+  { href: "/jobs", label: "Jobs" },
+  { href: "/skills", label: "Skills" },
+  { href: "/clients", label: "Clients" },
+  { href: "/weekly", label: "Weekly" },
+  { href: "/coach", label: "Coach" },
 ];
 
-export default function DashboardShell({
-children,
-}: {
-children: React.ReactNode;
-}) {
-return (
-<div className="min-h-screen">
-<header className="sticky top-0 z-50 border-b border-zinc-800 bg-zinc-950/80 backdrop-blur">
-<div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-<h1 className="text-lg font-semibold">Life OS</h1>
-<nav className="flex gap-2">
-{nav.map((item) => (
-<Link
-key={item.href}
-href={item.href}
-className="rounded-xl border border-zinc-800 px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900"
->
-{item.label}
-</Link>
-))}
-</nav>
-</div>
-</header>
-<main className="mx-auto max-w-7xl px-6 py-8">{children}</main>
-</div>
-);
+export default function DashboardShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen bg-grid">
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-zinc-950/80 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div>
+            <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">Life OS</p>
+            <h1 className="text-lg font-semibold text-white">Kayson Command Center</h1>
+          </div>
+          <nav className="flex flex-wrap gap-2">
+            {nav.map((item) => (
+              <Link key={item.href} href={item.href} className="nav-pill">
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </header>
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</main>
+    </div>
+  );
 }
