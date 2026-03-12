@@ -4,6 +4,7 @@ const nav = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/inbox", label: "Inbox" },
   { href: "/calendar", label: "Calendar" },
+  { href: "/class", label: "Class" },
   { href: "/jobs", label: "Jobs" },
   { href: "/skills", label: "Skills" },
   { href: "/clients", label: "Clients" },
