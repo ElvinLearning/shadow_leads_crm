@@ -5,12 +5,13 @@ import { agentTeam } from "@/lib/agents";
 import { econClassItems, urgencyLabel } from "@/lib/course";
 
 export default async function DashboardPage() {
-  const [jobs, study, clients, tasks, goals] = await Promise.all([
+  const [jobs, study, clients, tasks, goals, missionRuns] = await Promise.all([
     prisma.jobApplication.findMany({ orderBy: { discoveredAt: "desc" } }),
     prisma.studySession.findMany({ orderBy: { happenedAt: "desc" } }),
     prisma.clientLead.findMany({ orderBy: { discoveredAt: "desc" } }),
     prisma.task.findMany({ where: { completed: false }, orderBy: { createdAt: "desc" }, take: 5 }),
     prisma.goal.findMany({ where: { status: "active" }, orderBy: { updatedAt: "desc" }, take: 4 }),
+    prisma.missionRun.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
   ]);
 
   const discoveredJobs = jobs.filter((j) => j.stage === "discovered").length;
@@ -21,6 +22,8 @@ export default async function DashboardPage() {
   const clientPipeline = clients.reduce((sum, c) => sum + (c.value ?? 0), 0);
 
   const classDueSoon = econClassItems.filter((i) => i.status === "todo" && ["due-now", "due-soon"].includes(urgencyLabel(i))).length;
+  const missionsSuccess = missionRuns.filter((m) => m.status === "success").length;
+  const missionsLast = missionRuns[0];
 
   const recent = [
     ...jobs.slice(0, 3).map((j) => ({
@@ -42,12 +45,13 @@ export default async function DashboardPage() {
   return (
     <DashboardShell>
       <div className="space-y-6">
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
           <StatCard title="Job Pipeline" value={jobs.length} sub={`${discoveredJobs} discovered · ${interviews} interviews · ${offers} offers`} />
           <StatCard title="Study Minutes" value={studyMins} sub="Total logged" />
           <StatCard title="Client Pipeline" value={`$${clientPipeline.toLocaleString()}`} sub={`${clients.length} tracked leads`} />
           <StatCard title="Inbox Items" value={discoveredJobs + discoveredLeads} sub={`${discoveredJobs} jobs · ${discoveredLeads} leads`} />
           <StatCard title="Class Due Soon" value={classDueSoon} sub="econ deadlines in next 3 days" />
+          <StatCard title="Mission Runs" value={missionRuns.length} sub={`${missionsSuccess} successful in latest batch`} />
         </section>
 
         <section className="grid gap-4 lg:grid-cols-3">
@@ -101,7 +105,7 @@ export default async function DashboardPage() {
           <div className="glass p-5">
             <p className="stat-title">Active Agents</p>
             <p className="stat-value mt-2">{agentTeam.length}</p>
-            <p className="mt-2 text-xs text-zinc-400">Open Agent HQ for delegation status</p>
+            <p className="mt-2 text-xs text-zinc-400">Latest mission: {missionsLast ? missionsLast.summary : "none yet"}</p>
           </div>
         </section>
       </div>

@@ -88,3 +88,15 @@ model DraftItem {
 
   @@unique([kind, sourceId])
 }
+
+model MissionRun {
+  id         String   @id @default(cuid())
+  agentId    String
+  mission    String
+  status     String   // success, error
+  summary    String
+  details    String?
+  startedAt  DateTime
+  finishedAt DateTime
+  createdAt  DateTime @default(now())
+}

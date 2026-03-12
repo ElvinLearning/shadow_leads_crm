@@ -10,7 +10,9 @@
     "sync": "node scripts/sync.mjs",
     "sync:daily": "while true; do npm run sync; sleep 86400; done",
     "drafts": "node scripts/generate-drafts.mjs",
-    "pipeline": "npm run sync && npm run drafts"
+    "pipeline": "npm run sync && npm run drafts",
+    "missions": "node scripts/run-missions.mjs",
+    "missions:loop": "while true; do npm run missions; sleep 21600; done"
   },
   "dependencies": {
     "@prisma/client": "^6.7.0",
