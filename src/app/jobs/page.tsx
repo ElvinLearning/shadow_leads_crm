@@ -2,10 +2,10 @@ import DashboardShell from "@/components/dashboard/shell";
 import { createJob, updateJobStage } from "@/actions/tracker";
 import { prisma } from "@/lib/prisma";
 
-const stages = ["applied", "interview", "offer", "rejected"] as const;
+const stages = ["discovered", "applied", "interview", "offer", "rejected"] as const;
 
 export default async function JobsPage() {
-  const jobs = await prisma.jobApplication.findMany({ orderBy: { appliedAt: "desc" } });
+  const jobs = await prisma.jobApplication.findMany({ orderBy: { discoveredAt: "desc" } });
 
   return (
     <DashboardShell>
@@ -29,6 +29,13 @@ export default async function JobsPage() {
 
         <div className="glass p-5 lg:col-span-2">
           <h2 className="mb-3 text-lg font-semibold">Pipeline</h2>
+          <div className="mb-3 flex flex-wrap gap-2 text-xs text-zinc-300">
+            {stages.map((stage) => (
+              <span key={stage} className="rounded-full border border-white/10 bg-black/20 px-3 py-1">
+                {stage}: {jobs.filter((j) => j.stage === stage).length}
+              </span>
+            ))}
+          </div>
           <div className="grid gap-3 md:grid-cols-2">
             {jobs.length === 0 && <p className="text-sm text-zinc-400">No applications yet.</p>}
             {jobs.map((job) => (
@@ -36,6 +43,7 @@ export default async function JobsPage() {
                 <p className="font-medium text-zinc-100">{job.company}</p>
                 <p className="text-sm text-zinc-300">{job.role}</p>
                 <p className="text-xs text-zinc-400">{job.location || "Remote/Unspecified"}</p>
+                <p className="text-xs text-zinc-500">{job.source} {typeof job.matchScore === "number" ? `· match ${job.matchScore}/100` : ""}</p>
                 <form action={updateJobStage} className="mt-3 flex items-center gap-2">
                   <input type="hidden" name="id" value={job.id} />
                   <select className="input" name="stage" defaultValue={job.stage}>

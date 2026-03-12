@@ -4,22 +4,24 @@ import { formatDistanceToNow } from "date-fns";
 
 export default async function DashboardPage() {
   const [jobs, study, clients, tasks, goals] = await Promise.all([
-    prisma.jobApplication.findMany({ orderBy: { appliedAt: "desc" } }),
+    prisma.jobApplication.findMany({ orderBy: { discoveredAt: "desc" } }),
     prisma.studySession.findMany({ orderBy: { happenedAt: "desc" } }),
-    prisma.clientLead.findMany({ orderBy: { updatedAt: "desc" } }),
+    prisma.clientLead.findMany({ orderBy: { discoveredAt: "desc" } }),
     prisma.task.findMany({ where: { completed: false }, orderBy: { createdAt: "desc" }, take: 5 }),
     prisma.goal.findMany({ where: { status: "active" }, orderBy: { updatedAt: "desc" }, take: 4 }),
   ]);
 
+  const discoveredJobs = jobs.filter((j) => j.stage === "discovered").length;
   const interviews = jobs.filter((j) => j.stage === "interview").length;
   const offers = jobs.filter((j) => j.stage === "offer").length;
+  const discoveredLeads = clients.filter((c) => c.stage === "lead" && c.source !== "manual").length;
   const studyMins = study.reduce((sum, s) => sum + s.minutes, 0);
   const clientPipeline = clients.reduce((sum, c) => sum + (c.value ?? 0), 0);
 
   const recent = [
     ...jobs.slice(0, 3).map((j) => ({
-      label: `Applied: ${j.company} · ${j.role}`,
-      when: j.appliedAt,
+      label: `${j.stage === "discovered" ? "Discovered" : "Applied"}: ${j.company} · ${j.role}`,
+      when: j.discoveredAt,
     })),
     ...study.slice(0, 2).map((s) => ({
       label: `Study: ${s.track} · ${s.topic} (${s.minutes}m)`,
@@ -27,7 +29,7 @@ export default async function DashboardPage() {
     })),
     ...clients.slice(0, 2).map((c) => ({
       label: `Client: ${c.business} · ${c.stage}`,
-      when: c.updatedAt,
+      when: c.discoveredAt,
     })),
   ]
     .sort((a, b) => +new Date(b.when) - +new Date(a.when))
@@ -37,10 +39,10 @@ export default async function DashboardPage() {
     <DashboardShell>
       <div className="space-y-6">
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard title="Job Applications" value={jobs.length} sub={`${interviews} interviews · ${offers} offers`} />
+          <StatCard title="Job Pipeline" value={jobs.length} sub={`${discoveredJobs} discovered · ${interviews} interviews · ${offers} offers`} />
           <StatCard title="Study Minutes" value={studyMins} sub="Total logged" />
           <StatCard title="Client Pipeline" value={`$${clientPipeline.toLocaleString()}`} sub={`${clients.length} tracked leads`} />
-          <StatCard title="Open Tasks" value={tasks.length} sub="Today execution" />
+          <StatCard title="Inbox Items" value={discoveredJobs + discoveredLeads} sub={`${discoveredJobs} jobs · ${discoveredLeads} leads`} />
         </section>
 
         <section className="grid gap-4 lg:grid-cols-3">
@@ -48,7 +50,7 @@ export default async function DashboardPage() {
             <h2 className="mb-3 text-lg font-semibold">Momentum Feed</h2>
             <div className="space-y-2">
               {recent.length === 0 ? (
-                <p className="text-sm text-zinc-400">No activity yet — log your first move today.</p>
+                <p className="text-sm text-zinc-400">No activity yet — run sync and log your first move today.</p>
               ) : (
                 recent.map((item, idx) => (
                   <div key={idx} className="rounded-xl border border-white/10 bg-black/20 p-3 text-sm">
@@ -83,6 +85,12 @@ export default async function DashboardPage() {
               )}
             </div>
           </div>
+        </section>
+
+        <section className="glass p-5 text-sm text-zinc-300">
+          <p>
+            Tip: run <code>npm run sync</code> any time to pull new jobs/leads. Then triage everything in <strong>Inbox</strong>.
+          </p>
         </section>
       </div>
     </DashboardShell>

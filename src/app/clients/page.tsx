@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 const stages = ["lead", "contacted", "proposal", "won", "lost"] as const;
 
 export default async function ClientsPage() {
-  const leads = await prisma.clientLead.findMany({ orderBy: { updatedAt: "desc" } });
+  const leads = await prisma.clientLead.findMany({ orderBy: { discoveredAt: "desc" } });
   const pipelineValue = leads.reduce((sum, l) => sum + (l.value ?? 0), 0);
 
   return (
@@ -30,6 +30,13 @@ export default async function ClientsPage() {
         <div className="glass p-5 lg:col-span-2">
           <h2 className="text-lg font-semibold">Sales Pipeline</h2>
           <p className="mt-1 text-sm text-zinc-400">Tracked value: ${pipelineValue.toLocaleString()}</p>
+          <div className="mb-3 mt-3 flex flex-wrap gap-2 text-xs text-zinc-300">
+            {stages.map((stage) => (
+              <span key={stage} className="rounded-full border border-white/10 bg-black/20 px-3 py-1">
+                {stage}: {leads.filter((l) => l.stage === stage).length}
+              </span>
+            ))}
+          </div>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             {leads.length === 0 ? (
               <p className="text-sm text-zinc-400">No leads yet.</p>
@@ -39,6 +46,7 @@ export default async function ClientsPage() {
                   <p className="font-medium text-zinc-100">{lead.business}</p>
                   <p className="text-sm text-zinc-300">{lead.name}</p>
                   <p className="text-xs text-zinc-400">{lead.value ? `$${lead.value}` : "No value yet"}</p>
+                  <p className="text-xs text-zinc-500">{lead.source} {typeof lead.matchScore === "number" ? `· match ${lead.matchScore}/100` : ""}</p>
                   <form action={updateClientStage} className="mt-3 flex items-center gap-2">
                     <input type="hidden" name="id" value={lead.id} />
                     <select className="input" name="stage" defaultValue={lead.stage}>

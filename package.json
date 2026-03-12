@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "sync": "node scripts/sync.mjs",
+    "sync:daily": "while true; do npm run sync; sleep 86400; done"
   },
   "dependencies": {
     "@prisma/client": "^6.7.0",

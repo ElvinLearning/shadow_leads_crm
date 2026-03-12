@@ -17,9 +17,20 @@ export async function createJob(formData: FormData) {
 
   if (!company || !role) return;
 
-  await prisma.jobApplication.create({ data: { company, role, stage, location, link, notes } });
+  await prisma.jobApplication.create({
+    data: {
+      company,
+      role,
+      stage,
+      location,
+      link,
+      notes,
+      source: "manual",
+    },
+  });
   revalidatePath("/jobs");
   revalidatePath("/dashboard");
+  revalidatePath("/inbox");
 }
 
 export async function updateJobStage(formData: FormData) {
@@ -30,6 +41,7 @@ export async function updateJobStage(formData: FormData) {
   await prisma.jobApplication.update({ where: { id }, data: { stage } });
   revalidatePath("/jobs");
   revalidatePath("/dashboard");
+  revalidatePath("/inbox");
 }
 
 export async function createStudySession(formData: FormData) {
@@ -54,11 +66,19 @@ export async function createClientLead(formData: FormData) {
   if (!name || !business) return;
 
   await prisma.clientLead.create({
-    data: { name, business, stage, value: value > 0 ? value : null, notes },
+    data: {
+      name,
+      business,
+      stage,
+      value: value > 0 ? value : null,
+      notes,
+      source: "manual",
+    },
   });
 
   revalidatePath("/clients");
   revalidatePath("/dashboard");
+  revalidatePath("/inbox");
 }
 
 export async function updateClientStage(formData: FormData) {
@@ -69,6 +89,7 @@ export async function updateClientStage(formData: FormData) {
   await prisma.clientLead.update({ where: { id }, data: { stage } });
   revalidatePath("/clients");
   revalidatePath("/dashboard");
+  revalidatePath("/inbox");
 }
 
 export async function createWeeklyReview(formData: FormData) {
