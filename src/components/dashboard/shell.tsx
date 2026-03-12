@@ -9,6 +9,7 @@ const nav = [
   { href: "/clients", label: "Clients" },
   { href: "/weekly", label: "Weekly" },
   { href: "/coach", label: "Coach" },
+  { href: "/agents", label: "Agents" },
 ];
 
 export default function DashboardShell({ children }: { children: React.ReactNode }) {

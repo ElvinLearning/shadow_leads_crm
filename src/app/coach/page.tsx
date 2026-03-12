@@ -1,5 +1,6 @@
 import DashboardShell from "@/components/dashboard/shell";
 import { prisma } from "@/lib/prisma";
+import { agentTeam } from "@/lib/agents";
 
 export default async function CoachPage() {
   const [jobs, study, leads, reviews] = await Promise.all([
@@ -42,6 +43,19 @@ export default async function CoachPage() {
               </li>
             ))}
           </ul>
+        </div>
+
+        <div className="glass p-5 lg:col-span-3">
+          <h2 className="text-lg font-semibold">Delegation Status</h2>
+          <div className="mt-3 grid gap-3 md:grid-cols-3 lg:grid-cols-5">
+            {agentTeam.map((agent) => (
+              <div key={agent.id} className="rounded-xl border border-white/10 bg-black/20 p-3">
+                <p className="text-sm font-medium text-zinc-100">{agent.codename}</p>
+                <p className="text-xs text-zinc-400">{agent.name}</p>
+                <p className="mt-2 text-[11px] text-zinc-400">{agent.cadence}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </DashboardShell>

@@ -1,6 +1,7 @@
 import DashboardShell from "@/components/dashboard/shell";
 import { prisma } from "@/lib/prisma";
 import { formatDistanceToNow } from "date-fns";
+import { agentTeam } from "@/lib/agents";
 
 export default async function DashboardPage() {
   const [jobs, study, clients, tasks, goals] = await Promise.all([
@@ -87,10 +88,17 @@ export default async function DashboardPage() {
           </div>
         </section>
 
-        <section className="glass p-5 text-sm text-zinc-300">
-          <p>
-            Tip: run <code>npm run sync</code> any time to pull new jobs/leads. Then triage everything in <strong>Inbox</strong>.
-          </p>
+        <section className="grid gap-4 lg:grid-cols-3">
+          <div className="glass p-5 lg:col-span-2 text-sm text-zinc-300">
+            <p>
+              Tip: run <code>npm run sync</code> any time to pull new jobs/leads. Then triage everything in <strong>Inbox</strong>.
+            </p>
+          </div>
+          <div className="glass p-5">
+            <p className="stat-title">Active Agents</p>
+            <p className="stat-value mt-2">{agentTeam.length}</p>
+            <p className="mt-2 text-xs text-zinc-400">Open Agent HQ for delegation status</p>
+          </div>
         </section>
       </div>
     </DashboardShell>
