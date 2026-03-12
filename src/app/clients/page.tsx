@@ -1,3 +1,4 @@
+import Link from "next/link";
 import DashboardShell from "@/components/dashboard/shell";
 import { createClientLead, updateClientStage } from "@/actions/tracker";
 import { prisma } from "@/lib/prisma";
@@ -15,6 +16,9 @@ export default async function ClientsPage() {
           <h1 className="text-lg font-semibold">Add Client Lead</h1>
           <input className="input" name="name" placeholder="Contact name" required />
           <input className="input" name="business" placeholder="Business" required />
+          <input className="input" name="contactEmail" placeholder="Contact email" />
+          <input className="input" name="contactPhone" placeholder="Contact phone" />
+          <input className="input" name="website" placeholder="Website" />
           <input className="input" name="value" type="number" min={0} placeholder="Potential value ($)" />
           <select className="input" name="stage" defaultValue="lead">
             {stages.map((s) => (
@@ -43,8 +47,15 @@ export default async function ClientsPage() {
             ) : (
               leads.map((lead) => (
                 <div key={lead.id} className="rounded-xl border border-white/10 bg-black/20 p-3">
-                  <p className="font-medium text-zinc-100">{lead.business}</p>
-                  <p className="text-sm text-zinc-300">{lead.name}</p>
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-medium text-zinc-100">{lead.business}</p>
+                      <p className="text-sm text-zinc-300">{lead.name}</p>
+                    </div>
+                    <Link href={`/clients/${lead.id}`} className="btn">
+                      Open
+                    </Link>
+                  </div>
                   <p className="text-xs text-zinc-400">{lead.value ? `$${lead.value}` : "No value yet"}</p>
                   <p className="text-xs text-zinc-500">{lead.source} {typeof lead.matchScore === "number" ? `· match ${lead.matchScore}/100` : ""}</p>
                   <form action={updateClientStage} className="mt-3 flex items-center gap-2">

@@ -1,0 +1,80 @@
+import DashboardShell from "@/components/dashboard/shell";
+import { prisma } from "@/lib/prisma";
+import { notFound } from "next/navigation";
+import { formatDistanceToNow } from "date-fns";
+import { updateJobDetails, updateJobStage } from "@/actions/tracker";
+
+const stages = ["discovered", "applied", "interview", "offer", "rejected"] as const;
+
+export default async function JobDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const job = await prisma.jobApplication.findUnique({ where: { id } });
+  if (!job) return notFound();
+
+  const resumeDraft = await prisma.draftItem.findFirst({
+    where: { kind: "job_resume", sourceId: id },
+    orderBy: { updatedAt: "desc" },
+  });
+
+  return (
+    <DashboardShell>
+      <div className="grid gap-6 lg:grid-cols-3">
+        <section className="glass p-5 lg:col-span-2">
+          <div className="mb-4 flex items-start justify-between">
+            <div>
+              <h1 className="text-xl font-semibold">{job.role}</h1>
+              <p className="text-zinc-300">{job.company}</p>
+            </div>
+            <span className="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs">{job.stage}</span>
+          </div>
+
+          <form action={updateJobDetails} className="space-y-3">
+            <input type="hidden" name="id" value={job.id} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input className="input" name="role" defaultValue={job.role} placeholder="Role" />
+              <input className="input" name="company" defaultValue={job.company} placeholder="Company" />
+              <input className="input" name="location" defaultValue={job.location ?? ""} placeholder="Location" />
+              <input className="input" name="salary" defaultValue={job.salary ?? ""} placeholder="Pay / salary" />
+            </div>
+            <input className="input" name="link" defaultValue={job.link ?? ""} placeholder="Job URL" />
+            <textarea className="input" name="description" rows={5} defaultValue={job.description ?? ""} placeholder="Description" />
+            <textarea className="input" name="responsibilities" rows={5} defaultValue={job.responsibilities ?? ""} placeholder="Responsibilities" />
+            <textarea className="input" name="notes" rows={4} defaultValue={job.notes ?? ""} placeholder="Notes" />
+            <button className="btn btn-primary" type="submit">Save details</button>
+          </form>
+
+          {resumeDraft ? (
+            <div className="mt-6 rounded-xl border border-white/10 bg-black/20 p-4">
+              <h2 className="text-sm font-semibold text-zinc-200">Latest Tailored Resume Draft</h2>
+              <pre className="mt-2 whitespace-pre-wrap text-xs text-zinc-300">{resumeDraft.content}</pre>
+            </div>
+          ) : null}
+        </section>
+
+        <aside className="space-y-4">
+          <section className="glass p-5">
+            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-400">Process</h2>
+            <form action={updateJobStage} className="space-y-2">
+              <input type="hidden" name="id" value={job.id} />
+              <select className="input" name="stage" defaultValue={job.stage}>
+                {stages.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+              <button className="btn w-full" type="submit">Update stage</button>
+            </form>
+          </section>
+
+          <section className="glass p-5 text-sm text-zinc-300">
+            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-400">Timeline</h2>
+            <p>Discovered {formatDistanceToNow(new Date(job.discoveredAt), { addSuffix: true })}</p>
+            <p>Applied {formatDistanceToNow(new Date(job.appliedAt), { addSuffix: true })}</p>
+            <p className="mt-2 text-zinc-400">Source: {job.source}</p>
+            {typeof job.matchScore === "number" ? <p className="text-zinc-400">Match score: {job.matchScore}/100</p> : null}
+            {job.link ? <a className="mt-2 inline-block text-emerald-300 underline" href={job.link} target="_blank" rel="noreferrer">Open posting</a> : null}
+          </section>
+        </aside>
+      </div>
+    </DashboardShell>
+  );
+}

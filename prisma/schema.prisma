@@ -38,6 +38,8 @@ model JobApplication {
   salary       String?
   link         String?
   notes        String?
+  description  String?
+  responsibilities String?
   source       String   @default("manual")
   externalId   String?
   discoveredAt DateTime @default(now())
@@ -60,6 +62,9 @@ model ClientLead {
   stage        String   @default("lead") // lead, contacted, proposal, won, lost
   value        Int?
   notes        String?
+  contactEmail String?
+  contactPhone String?
+  website      String?
   source       String   @default("manual")
   externalId   String?
   discoveredAt DateTime @default(now())

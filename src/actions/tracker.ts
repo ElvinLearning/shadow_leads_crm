@@ -12,8 +12,11 @@ export async function createJob(formData: FormData) {
   const role = clean(formData.get("role"));
   const stage = clean(formData.get("stage")) || "applied";
   const location = clean(formData.get("location")) || null;
+  const salary = clean(formData.get("salary")) || null;
   const link = clean(formData.get("link")) || null;
   const notes = clean(formData.get("notes")) || null;
+  const description = clean(formData.get("description")) || null;
+  const responsibilities = clean(formData.get("responsibilities")) || null;
 
   if (!company || !role) return;
 
@@ -23,8 +26,11 @@ export async function createJob(formData: FormData) {
       role,
       stage,
       location,
+      salary,
       link,
       notes,
+      description,
+      responsibilities,
       source: "manual",
     },
   });
@@ -40,8 +46,32 @@ export async function updateJobStage(formData: FormData) {
 
   await prisma.jobApplication.update({ where: { id }, data: { stage } });
   revalidatePath("/jobs");
+  revalidatePath(`/jobs/${id}`);
   revalidatePath("/dashboard");
   revalidatePath("/inbox");
+}
+
+export async function updateJobDetails(formData: FormData) {
+  const id = clean(formData.get("id"));
+  if (!id) return;
+
+  await prisma.jobApplication.update({
+    where: { id },
+    data: {
+      role: clean(formData.get("role")),
+      company: clean(formData.get("company")),
+      location: clean(formData.get("location")) || null,
+      salary: clean(formData.get("salary")) || null,
+      link: clean(formData.get("link")) || null,
+      description: clean(formData.get("description")) || null,
+      responsibilities: clean(formData.get("responsibilities")) || null,
+      notes: clean(formData.get("notes")) || null,
+    },
+  });
+
+  revalidatePath("/jobs");
+  revalidatePath(`/jobs/${id}`);
+  revalidatePath("/dashboard");
 }
 
 export async function createStudySession(formData: FormData) {
@@ -62,6 +92,9 @@ export async function createClientLead(formData: FormData) {
   const stage = clean(formData.get("stage")) || "lead";
   const value = Number(formData.get("value") || 0);
   const notes = clean(formData.get("notes")) || null;
+  const contactEmail = clean(formData.get("contactEmail")) || null;
+  const contactPhone = clean(formData.get("contactPhone")) || null;
+  const website = clean(formData.get("website")) || null;
 
   if (!name || !business) return;
 
@@ -72,6 +105,9 @@ export async function createClientLead(formData: FormData) {
       stage,
       value: value > 0 ? value : null,
       notes,
+      contactEmail,
+      contactPhone,
+      website,
       source: "manual",
     },
   });
@@ -88,8 +124,33 @@ export async function updateClientStage(formData: FormData) {
 
   await prisma.clientLead.update({ where: { id }, data: { stage } });
   revalidatePath("/clients");
+  revalidatePath(`/clients/${id}`);
   revalidatePath("/dashboard");
   revalidatePath("/inbox");
+}
+
+export async function updateClientDetails(formData: FormData) {
+  const id = clean(formData.get("id"));
+  if (!id) return;
+
+  const value = Number(formData.get("value") || 0);
+
+  await prisma.clientLead.update({
+    where: { id },
+    data: {
+      name: clean(formData.get("name")),
+      business: clean(formData.get("business")),
+      value: value > 0 ? value : null,
+      contactEmail: clean(formData.get("contactEmail")) || null,
+      contactPhone: clean(formData.get("contactPhone")) || null,
+      website: clean(formData.get("website")) || null,
+      notes: clean(formData.get("notes")) || null,
+    },
+  });
+
+  revalidatePath("/clients");
+  revalidatePath(`/clients/${id}`);
+  revalidatePath("/dashboard");
 }
 
 export async function createWeeklyReview(formData: FormData) {
