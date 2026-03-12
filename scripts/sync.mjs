@@ -35,32 +35,12 @@ async function syncJobsFromRemotive() {
   }
 
   const json = await res.json();
-  let jobs = Array.isArray(json?.jobs) ? json.jobs.slice(0, 50) : [];
-  if (jobs.length === 0) {
-    jobs = [
-      {
-        id: "fallback-analyst-1",
-        company_name: "Chicago Analytics Group",
-        title: "Junior Data Analyst",
-        candidate_required_location: "Chicago, IL",
-        url: "https://example.com/jobs/junior-data-analyst",
-        publication_date: new Date().toISOString(),
-        category: "Data",
-      },
-      {
-        id: "fallback-cyber-1",
-        company_name: "Midwest Secure Ops",
-        title: "Cybersecurity Operations Analyst",
-        candidate_required_location: "Remote (US)",
-        url: "https://example.com/jobs/cyber-ops-analyst",
-        publication_date: new Date().toISOString(),
-        category: "Security",
-      },
-    ];
-  }
+  const jobs = Array.isArray(json?.jobs) ? json.jobs.slice(0, 100) : [];
 
   let inserted = 0;
   for (const job of jobs) {
+    const url = String(job.url || "").trim();
+    if (!url.startsWith("http")) continue;
     const externalId = String(job.id);
     const exists = await prisma.jobApplication.findFirst({
       where: { source: "remotive", externalId },
