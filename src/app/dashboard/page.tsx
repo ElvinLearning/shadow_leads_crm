@@ -1,17 +1,27 @@
 import DashboardShell from "@/components/dashboard/shell";
 import { prisma } from "@/lib/prisma";
-import { formatDistanceToNow } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import { agentTeam } from "@/lib/agents";
 import { econClassItems, urgencyLabel } from "@/lib/course";
 
+type TodoPriority = "high" | "medium" | "low";
+
+type TodayTodo = {
+  title: string;
+  detail: string;
+  href?: string;
+  priority: TodoPriority;
+};
+
 export default async function DashboardPage() {
-  const [jobs, study, clients, tasks, goals, missionRuns] = await Promise.all([
+  const [jobs, study, clients, tasks, goals, missionRuns, pendingDrafts] = await Promise.all([
     prisma.jobApplication.findMany({ orderBy: { discoveredAt: "desc" } }),
     prisma.studySession.findMany({ orderBy: { happenedAt: "desc" } }),
     prisma.clientLead.findMany({ orderBy: { discoveredAt: "desc" } }),
     prisma.task.findMany({ where: { completed: false }, orderBy: { createdAt: "desc" }, take: 5 }),
     prisma.goal.findMany({ where: { status: "active" }, orderBy: { updatedAt: "desc" }, take: 4 }),
     prisma.missionRun.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
+    prisma.draftItem.findMany({ where: { status: "pending" }, orderBy: { updatedAt: "desc" }, take: 5 }),
   ]);
 
   const discoveredJobs = jobs.filter((j) => j.stage === "discovered").length;
@@ -22,8 +32,68 @@ export default async function DashboardPage() {
   const clientPipeline = clients.reduce((sum, c) => sum + (c.value ?? 0), 0);
 
   const classDueSoon = econClassItems.filter((i) => i.status === "todo" && ["due-now", "due-soon"].includes(urgencyLabel(i))).length;
+  const classDueNowItems = econClassItems.filter((i) => i.status === "todo" && urgencyLabel(i) === "due-now");
+  const classDueSoonItems = econClassItems.filter((i) => i.status === "todo" && urgencyLabel(i) === "due-soon");
+
   const missionsSuccess = missionRuns.filter((m) => m.status === "success").length;
   const missionsLast = missionRuns[0];
+
+  const todayTodos: TodayTodo[] = [];
+
+  for (const item of classDueNowItems.slice(0, 2)) {
+    todayTodos.push({
+      title: `Class deadline today: ${item.title}`,
+      detail: `Due ${format(new Date(item.due), "h:mm a")}`,
+      href: "/class",
+      priority: "high",
+    });
+  }
+
+  if (pendingDrafts.length > 0) {
+    todayTodos.push({
+      title: `Review ${pendingDrafts.length} pending draft${pendingDrafts.length > 1 ? "s" : ""}`,
+      detail: "Approve/reject outreach + resume drafts",
+      href: "/approvals",
+      priority: classDueNowItems.length > 0 ? "medium" : "high",
+    });
+  }
+
+  if (tasks.length > 0) {
+    todayTodos.push({
+      title: `Complete: ${tasks[0].title}`,
+      detail: `${tasks[0].area} · ${tasks[0].priority} priority`,
+      href: "/dashboard",
+      priority: tasks[0].priority === "high" ? "high" : "medium",
+    });
+  }
+
+  if (classDueSoonItems.length > 0) {
+    const soon = classDueSoonItems[0];
+    todayTodos.push({
+      title: `Start early: ${soon.title}`,
+      detail: `Due ${format(new Date(soon.due), "EEE h:mm a")}`,
+      href: "/class",
+      priority: "medium",
+    });
+  }
+
+  if (discoveredJobs > 0 || discoveredLeads > 0) {
+    todayTodos.push({
+      title: `Triage inbox opportunities`,
+      detail: `${discoveredJobs} jobs · ${discoveredLeads} leads waiting`,
+      href: "/inbox",
+      priority: "medium",
+    });
+  }
+
+  if (todayTodos.length === 0) {
+    todayTodos.push({
+      title: "Run daily mission cycle",
+      detail: "Refresh leads/jobs and generate drafts",
+      href: "/missions",
+      priority: "low",
+    });
+  }
 
   const recent = [
     ...jobs.slice(0, 3).map((j) => ({
@@ -45,6 +115,28 @@ export default async function DashboardPage() {
   return (
     <DashboardShell>
       <div className="space-y-6">
+        <section className="glass p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-semibold">What to do today</h2>
+            <p className="text-xs text-zinc-400">{format(new Date(), "EEEE, MMM d")}</p>
+          </div>
+          <div className="space-y-2">
+            {todayTodos.slice(0, 5).map((todo, idx) => (
+              <a
+                key={`${todo.title}-${idx}`}
+                href={todo.href || "#"}
+                className="block rounded-xl border border-white/10 bg-black/20 p-3 hover:border-white/20"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-medium text-zinc-100">{todo.title}</p>
+                  <PriorityBadge priority={todo.priority} />
+                </div>
+                <p className="mt-1 text-xs text-zinc-400">{todo.detail}</p>
+              </a>
+            ))}
+          </div>
+        </section>
+
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
           <StatCard title="Job Pipeline" value={jobs.length} sub={`${discoveredJobs} discovered · ${interviews} interviews · ${offers} offers`} />
           <StatCard title="Study Minutes" value={studyMins} sub="Total logged" />
@@ -121,4 +213,14 @@ function StatCard({ title, value, sub }: { title: string; value: string | number
       <p className="mt-2 text-xs text-zinc-400">{sub}</p>
     </div>
   );
+}
+
+function PriorityBadge({ priority }: { priority: TodoPriority }) {
+  if (priority === "high") {
+    return <span className="rounded-full border border-red-400/30 bg-red-500/20 px-2 py-0.5 text-[10px] uppercase tracking-wide text-red-200">high</span>;
+  }
+  if (priority === "medium") {
+    return <span className="rounded-full border border-yellow-400/30 bg-yellow-500/20 px-2 py-0.5 text-[10px] uppercase tracking-wide text-yellow-200">medium</span>;
+  }
+  return <span className="rounded-full border border-zinc-500/30 bg-zinc-700/20 px-2 py-0.5 text-[10px] uppercase tracking-wide text-zinc-200">low</span>;
 }
