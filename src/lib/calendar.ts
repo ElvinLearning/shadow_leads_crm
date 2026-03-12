@@ -105,30 +105,89 @@ function overrideForDate(date: Date) {
   return workShiftOverrides.find((o) => isSameDay(parseISO(`${o.date}T00:00:00`), date));
 }
 
+function toMinutes(time24: string) {
+  const [h, m] = time24.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function toTime24(totalMinutes: number) {
+  const clamped = Math.max(0, Math.min(23 * 60 + 59, totalMinutes));
+  const h = Math.floor(clamped / 60);
+  const m = clamped % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+function overlaps(aStart: number, aEnd: number, bStart: number, bEnd: number) {
+  return aStart < bEnd && bStart < aEnd;
+}
+
 export function recurringEventsForDate(date: Date): CalendarEvent[] {
+  const todaysBlocks = blocksForDate(date);
   const override = overrideForDate(date);
 
-  const baseEvents = blocksForDate(date)
-    .filter((b) => !(override && b.id === "work"))
+  const workBlock = override
+    ? { id: override.id, title: "Walgreens Shift", category: "work" as const, start: override.start, end: override.end }
+    : todaysBlocks.find((b) => b.id === "work");
+
+  const nonWorkBlocks = todaysBlocks.filter((b) => b.id !== "work");
+
+  const workStart = workBlock?.start ? toMinutes(workBlock.start) : null;
+  const workEnd = workBlock?.end ? toMinutes(workBlock.end) : null;
+
+  const adjusted = nonWorkBlocks
     .map((b) => ({
       id: b.id,
       title: b.title,
       category: b.category,
       start: b.start,
       end: b.end,
-    }));
+    }))
+    .sort((a, b) => a.start.localeCompare(b.start))
+    .map((event, idx, arr) => {
+      let startMin = toMinutes(event.start);
+      let endMin = toMinutes(event.end || event.start);
+      const duration = Math.max(15, endMin - startMin);
 
-  if (override) {
-    baseEvents.push({
-      id: override.id,
-      title: "Walgreens Shift (custom)",
+      if (workStart !== null && workEnd !== null && overlaps(startMin, endMin, workStart, workEnd)) {
+        // move event after shift when it conflicts with work
+        startMin = workEnd;
+        endMin = startMin + duration;
+      }
+
+      // avoid collisions between shifted personal blocks on same day
+      if (idx > 0) {
+        const prev = arr[idx - 1];
+        const prevEnd = toMinutes(prev.end || prev.start);
+        if (startMin < prevEnd) {
+          startMin = prevEnd;
+          endMin = startMin + duration;
+        }
+      }
+
+      const normalized = {
+        ...event,
+        start: toTime24(startMin),
+        end: toTime24(endMin),
+      };
+      arr[idx] = normalized;
+      return normalized;
+    });
+
+  const allEvents: CalendarEvent[] = [];
+
+  if (workBlock) {
+    allEvents.push({
+      id: workBlock.id,
+      title: workBlock.title,
       category: "work",
-      start: override.start,
-      end: override.end,
+      start: workBlock.start,
+      end: workBlock.end,
     });
   }
 
-  return baseEvents.sort((a, b) => a.start.localeCompare(b.start));
+  allEvents.push(...adjusted);
+
+  return allEvents.sort((a, b) => a.start.localeCompare(b.start));
 }
 
 export function categoryClass(category: CalendarCategory) {
