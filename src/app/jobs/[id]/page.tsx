@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
 import { updateJobDetails, updateJobStage } from "@/actions/tracker";
+import { calculateJobWinScore } from "@/lib/job-score";
 
 const stages = ["discovered", "applied", "interview", "offer", "rejected"] as const;
 
@@ -15,6 +16,8 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
     where: { kind: "job_resume", sourceId: id },
     orderBy: { updatedAt: "desc" },
   });
+
+  const win = calculateJobWinScore(job, Boolean(resumeDraft));
 
   return (
     <DashboardShell>
@@ -52,6 +55,17 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         </section>
 
         <aside className="space-y-4">
+          <section className="glass p-5">
+            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-400">Win Probability</h2>
+            <p className="text-3xl font-semibold text-white">{win.score}%</p>
+            <p className={`mt-1 text-xs uppercase tracking-wide ${win.band === "high" ? "text-emerald-300" : win.band === "medium" ? "text-yellow-300" : "text-zinc-400"}`}>{win.band} confidence band</p>
+            <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-zinc-300">
+              {win.reasons.slice(0, 6).map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          </section>
+
           <section className="glass p-5">
             <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-400">Process</h2>
             <form action={updateJobStage} className="space-y-2">
