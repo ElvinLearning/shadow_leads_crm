@@ -13,7 +13,9 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
   const job = await prisma.jobApplication.findUnique({ where: { id } });
   if (!job) return notFound();
 
-  const resumeProfile = await prisma.resumeProfile.findUnique({ where: { name: "default" } });
+  const resumeProfile = prisma.resumeProfile?.findUnique
+    ? await prisma.resumeProfile.findUnique({ where: { name: "default" } })
+    : null;
 
   const resumeDraft = await prisma.draftItem.findFirst({
     where: { kind: "job_resume", sourceId: id },

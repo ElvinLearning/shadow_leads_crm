@@ -49,11 +49,13 @@ export async function generateTailoredResume(formData: FormData) {
   const job = await prisma.jobApplication.findUnique({ where: { id: jobId } });
   if (!job) return;
 
-  await prisma.resumeProfile.upsert({
-    where: { name: "default" },
-    create: { name: "default", content: baseResume },
-    update: { content: baseResume },
-  });
+  if (prisma.resumeProfile?.upsert) {
+    await prisma.resumeProfile.upsert({
+      where: { name: "default" },
+      create: { name: "default", content: baseResume },
+      update: { content: baseResume },
+    });
+  }
 
   const content = buildTailoredResume({
     company: job.company,
