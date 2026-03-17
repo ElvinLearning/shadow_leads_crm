@@ -21,21 +21,31 @@ export async function createJob(formData: FormData) {
 
   if (!company || !role) return;
 
-  await prisma.jobApplication.create({
-    data: {
-      company,
-      role,
-      stage,
-      location,
-      salary,
-      link,
-      notes,
-      description,
-      responsibilities,
-      requirements,
-      source: "manual",
-    },
-  });
+  const createPayload = {
+    company,
+    role,
+    stage,
+    location,
+    salary,
+    link,
+    notes,
+    description,
+    responsibilities,
+    requirements,
+    source: "manual",
+  };
+
+  try {
+    await prisma.jobApplication.create({ data: createPayload });
+  } catch (error) {
+    const msg = String(error);
+    if (msg.includes("Unknown argument requirements")) {
+      const { requirements: _ignored, ...fallback } = createPayload;
+      await prisma.jobApplication.create({ data: fallback });
+    } else {
+      throw error;
+    }
+  }
   revalidatePath("/jobs");
   revalidatePath("/dashboard");
   revalidatePath("/inbox");
@@ -57,20 +67,29 @@ export async function updateJobDetails(formData: FormData) {
   const id = clean(formData.get("id"));
   if (!id) return;
 
-  await prisma.jobApplication.update({
-    where: { id },
-    data: {
-      role: clean(formData.get("role")),
-      company: clean(formData.get("company")),
-      location: clean(formData.get("location")) || null,
-      salary: clean(formData.get("salary")) || null,
-      link: clean(formData.get("link")) || null,
-      description: clean(formData.get("description")) || null,
-      responsibilities: clean(formData.get("responsibilities")) || null,
-      requirements: clean(formData.get("requirements")) || null,
-      notes: clean(formData.get("notes")) || null,
-    },
-  });
+  const updatePayload = {
+    role: clean(formData.get("role")),
+    company: clean(formData.get("company")),
+    location: clean(formData.get("location")) || null,
+    salary: clean(formData.get("salary")) || null,
+    link: clean(formData.get("link")) || null,
+    description: clean(formData.get("description")) || null,
+    responsibilities: clean(formData.get("responsibilities")) || null,
+    requirements: clean(formData.get("requirements")) || null,
+    notes: clean(formData.get("notes")) || null,
+  };
+
+  try {
+    await prisma.jobApplication.update({ where: { id }, data: updatePayload });
+  } catch (error) {
+    const msg = String(error);
+    if (msg.includes("Unknown argument requirements")) {
+      const { requirements: _ignored, ...fallback } = updatePayload;
+      await prisma.jobApplication.update({ where: { id }, data: fallback });
+    } else {
+      throw error;
+    }
+  }
 
   revalidatePath("/jobs");
   revalidatePath(`/jobs/${id}`);
