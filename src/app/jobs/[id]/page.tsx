@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
 import { updateJobDetails, updateJobStage } from "@/actions/tracker";
+import { generateTailoredResume } from "@/actions/resume";
 import { calculateJobWinScore } from "@/lib/job-score";
 
 const stages = ["discovered", "applied", "interview", "offer", "rejected"] as const;
@@ -11,6 +12,8 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
   const { id } = await params;
   const job = await prisma.jobApplication.findUnique({ where: { id } });
   if (!job) return notFound();
+
+  const resumeProfile = await prisma.resumeProfile.findUnique({ where: { name: "default" } });
 
   const resumeDraft = await prisma.draftItem.findFirst({
     where: { kind: "job_resume", sourceId: id },
@@ -46,6 +49,24 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
             <textarea className="input" name="notes" rows={4} defaultValue={job.notes ?? ""} placeholder="Notes" />
             <button className="btn btn-primary" type="submit">Save details</button>
           </form>
+
+          
+          <div className="mt-6 rounded-xl border border-white/10 bg-black/20 p-4">
+            <h2 className="text-sm font-semibold text-zinc-200">Resume Tailor</h2>
+            <p className="mt-1 text-xs text-zinc-400">Paste your latest base resume text, then generate a tailored version for this specific job.</p>
+            <form action={generateTailoredResume} className="mt-3 space-y-2">
+              <input type="hidden" name="jobId" value={job.id} />
+              <textarea
+                className="input"
+                name="baseResume"
+                rows={10}
+                defaultValue={resumeProfile?.content || ""}
+                placeholder="Paste your base resume text here..."
+                required
+              />
+              <button className="btn btn-primary" type="submit">Generate tailored resume</button>
+            </form>
+          </div>
 
           {resumeDraft ? (
             <div className="mt-6 rounded-xl border border-white/10 bg-black/20 p-4">
