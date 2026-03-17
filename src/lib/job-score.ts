@@ -1,3 +1,5 @@
+import { resumeStrengthKeywords, targetRequirementPatterns } from "@/lib/resume-profile";
+
 export type JobLike = {
   stage: string;
   location: string | null;
@@ -5,15 +7,22 @@ export type JobLike = {
   link: string | null;
   description: string | null;
   responsibilities: string | null;
+  requirements?: string | null;
   matchScore: number | null;
   discoveredAt?: Date;
 };
+
+function countMatches(text: string, patterns: string[]) {
+  const lower = text.toLowerCase();
+  return patterns.reduce((acc, p) => (lower.includes(p.toLowerCase()) ? acc + 1 : acc), 0);
+}
 
 export function calculateJobWinScore(job: JobLike, hasTailoredResume: boolean) {
   let score = 35;
   const reasons: string[] = [];
 
-  // Stage momentum
+  const combinedText = `${job.description || ""} ${job.responsibilities || ""} ${job.requirements || ""}`.toLowerCase();
+
   const stageBoost: Record<string, number> = {
     discovered: 0,
     applied: 10,
@@ -25,14 +34,12 @@ export function calculateJobWinScore(job: JobLike, hasTailoredResume: boolean) {
   score += stageDelta;
   if (stageDelta > 0) reasons.push(`Stage momentum: +${stageDelta}`);
 
-  // Match score from scouting
   if (typeof job.matchScore === "number") {
     const ms = Math.round((job.matchScore - 50) * 0.5);
     score += ms;
     reasons.push(`Role fit score influence: ${ms >= 0 ? `+${ms}` : ms}`);
   }
 
-  // Data quality / application readiness
   if (job.link?.startsWith("http")) {
     score += 6;
     reasons.push("Valid application link: +6");
@@ -49,10 +56,24 @@ export function calculateJobWinScore(job: JobLike, hasTailoredResume: boolean) {
     score += 6;
     reasons.push("Clear responsibilities: +6");
   }
+  if (job.requirements && job.requirements.length > 80) {
+    score += 5;
+    reasons.push("Requirements section captured: +5");
+  }
   if (job.location && /remote|chicago|hybrid/i.test(job.location)) {
     score += 5;
     reasons.push("Location likely workable: +5");
   }
+
+  const resumeKeywordHits = countMatches(combinedText, resumeStrengthKeywords);
+  const resumeFitDelta = Math.min(14, resumeKeywordHits * 2);
+  score += resumeFitDelta;
+  reasons.push(`Resume-scan keyword alignment: +${resumeFitDelta}`);
+
+  const requirementHits = countMatches(combinedText, targetRequirementPatterns);
+  const reqDelta = Math.min(12, requirementHits * 2);
+  score += reqDelta;
+  reasons.push(`Target requirement alignment: +${reqDelta}`);
 
   if (hasTailoredResume) {
     score += 12;
@@ -61,7 +82,6 @@ export function calculateJobWinScore(job: JobLike, hasTailoredResume: boolean) {
     reasons.push("No tailored resume yet: 0");
   }
 
-  // freshness (optional if date present)
   if (job.discoveredAt) {
     const ageDays = Math.floor((Date.now() - +new Date(job.discoveredAt)) / (1000 * 60 * 60 * 24));
     if (ageDays <= 3) {
@@ -79,5 +99,5 @@ export function calculateJobWinScore(job: JobLike, hasTailoredResume: boolean) {
   if (score >= 80) band = "high";
   else if (score >= 60) band = "medium";
 
-  return { score, band, reasons };
+  return { score, band, reasons, resumeKeywordHits, requirementHits };
 }

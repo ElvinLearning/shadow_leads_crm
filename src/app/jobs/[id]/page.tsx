@@ -42,6 +42,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
             <input className="input" name="link" defaultValue={job.link ?? ""} placeholder="Job URL" />
             <textarea className="input" name="description" rows={5} defaultValue={job.description ?? ""} placeholder="Description" />
             <textarea className="input" name="responsibilities" rows={5} defaultValue={job.responsibilities ?? ""} placeholder="Responsibilities" />
+            <textarea className="input" name="requirements" rows={4} defaultValue={job.requirements ?? ""} placeholder="Job requirements" />
             <textarea className="input" name="notes" rows={4} defaultValue={job.notes ?? ""} placeholder="Notes" />
             <button className="btn btn-primary" type="submit">Save details</button>
           </form>
@@ -59,6 +60,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
             <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-400">Win Probability</h2>
             <p className="text-3xl font-semibold text-white">{win.score}%</p>
             <p className={`mt-1 text-xs uppercase tracking-wide ${win.band === "high" ? "text-emerald-300" : win.band === "medium" ? "text-yellow-300" : "text-zinc-400"}`}>{win.band} confidence band</p>
+            <p className="mt-1 text-xs text-zinc-400">Resume keyword hits: {win.resumeKeywordHits} · Requirement hits: {win.requirementHits}</p>
             <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-zinc-300">
               {win.reasons.slice(0, 6).map((r) => (
                 <li key={r}>{r}</li>

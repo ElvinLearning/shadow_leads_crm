@@ -17,6 +17,7 @@ export async function createJob(formData: FormData) {
   const notes = clean(formData.get("notes")) || null;
   const description = clean(formData.get("description")) || null;
   const responsibilities = clean(formData.get("responsibilities")) || null;
+  const requirements = clean(formData.get("requirements")) || null;
 
   if (!company || !role) return;
 
@@ -31,6 +32,7 @@ export async function createJob(formData: FormData) {
       notes,
       description,
       responsibilities,
+      requirements,
       source: "manual",
     },
   });
@@ -65,6 +67,7 @@ export async function updateJobDetails(formData: FormData) {
       link: clean(formData.get("link")) || null,
       description: clean(formData.get("description")) || null,
       responsibilities: clean(formData.get("responsibilities")) || null,
+      requirements: clean(formData.get("requirements")) || null,
       notes: clean(formData.get("notes")) || null,
     },
   });

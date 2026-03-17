@@ -1,0 +1,33 @@
+export const resumeStrengthKeywords = [
+  "operations",
+  "analyst",
+  "excel",
+  "power bi",
+  "sql",
+  "python",
+  "reporting",
+  "forecast",
+  "kpi",
+  "workforce",
+  "staffing",
+  "financial reporting",
+  "process improvement",
+  "cross-functional",
+  "workflow",
+  "data validation",
+  "etl",
+  "tableau",
+];
+
+export const targetRequirementPatterns = [
+  "prepare initial work plans",
+  "draft reports",
+  "review operational plans",
+  "incoming work projects",
+  "make recommendations",
+  "improving methods",
+  "work standards",
+  "control systems",
+  "rules and regulations",
+  "review reports and studies",
+];

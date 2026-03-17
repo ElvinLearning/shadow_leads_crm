@@ -37,6 +37,7 @@ export default async function JobsPage() {
           <input className="input" name="link" placeholder="Job URL" />
           <textarea className="input" name="description" rows={3} placeholder="Job description" />
           <textarea className="input" name="responsibilities" rows={3} placeholder="Responsibilities" />
+          <textarea className="input" name="requirements" rows={3} placeholder="Job requirements" />
           <select className="input" name="stage" defaultValue="applied">
             {stages.map((s) => (
               <option key={s} value={s}>{s}</option>
