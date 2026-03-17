@@ -1,5 +1,5 @@
 import DashboardShell from "@/components/dashboard/shell";
-import { moneyPlan14Days } from "@/lib/marketing";
+import { barberOffer, barberOutreachScript, barberPositioning, moneyPlan14Days } from "@/lib/marketing";
 import { prisma } from "@/lib/prisma";
 import { markMarketingTaskDone, markMarketingTaskTodo } from "@/actions/marketing";
 
@@ -14,6 +14,8 @@ export default async function MarketingPage() {
 
   const doneCount = tasks.filter((t) => t.status === "done").length;
   const pct = Math.round((doneCount / tasks.length) * 100);
+
+  const nextTasks = tasks.filter((t) => t.status !== "done").slice(0, 3);
 
   const grouped = tasks.reduce<Record<number, typeof tasks>>((acc, task) => {
     if (!acc[task.day]) acc[task.day] = [];
@@ -32,6 +34,30 @@ export default async function MarketingPage() {
               <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
             </div>
             <p className="mt-2 text-xs text-zinc-400">{doneCount}/{tasks.length} tasks complete · {pct}%</p>
+          </div>
+
+          <div className="glass p-5">
+            <h2 className="text-lg font-semibold">Barber Launch Pack</h2>
+            <p className="mt-2 text-sm text-zinc-300">{barberPositioning}</p>
+            <p className="mt-2 text-xs text-zinc-400">Offer: {barberOffer.name} · Setup {barberOffer.setup} · Monthly {barberOffer.monthly}</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-zinc-300">
+              {barberOffer.includes.map((i) => (
+                <li key={i}>{i}</li>
+              ))}
+            </ul>
+            <div className="mt-3 rounded-xl border border-white/10 bg-zinc-950/70 p-3">
+              <p className="text-[11px] uppercase tracking-wide text-zinc-500">Outreach Script</p>
+              <pre className="mt-1 whitespace-pre-wrap text-xs text-zinc-300">{barberOutreachScript}</pre>
+            </div>
+          </div>
+
+          <div className="glass p-5">
+            <h2 className="text-lg font-semibold">Next 3 Actions</h2>
+            <ul className="mt-2 space-y-2 text-sm text-zinc-200">
+              {nextTasks.length ? nextTasks.map((t) => (
+                <li key={t.id} className="rounded-lg border border-white/10 bg-black/20 p-2">Day {t.day} · {t.title}</li>
+              )) : <li className="text-zinc-400">Plan complete. Time to scale outreach and close rate.</li>}
+            </ul>
           </div>
 
           <div className="space-y-4">
