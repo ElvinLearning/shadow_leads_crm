@@ -1,0 +1,103 @@
+import DashboardShell from "@/components/dashboard/shell";
+import { moneyPlan14Days } from "@/lib/marketing";
+import { prisma } from "@/lib/prisma";
+import { markMarketingTaskDone, markMarketingTaskTodo } from "@/actions/marketing";
+
+export default async function MarketingPage() {
+  const progress = await prisma.marketingTaskProgress.findMany();
+  const statusMap = new Map(progress.map((p) => [p.taskId, p.status]));
+
+  const tasks = moneyPlan14Days.map((t) => ({
+    ...t,
+    status: (statusMap.get(t.id) as "todo" | "done" | undefined) ?? "todo",
+  }));
+
+  const doneCount = tasks.filter((t) => t.status === "done").length;
+  const pct = Math.round((doneCount / tasks.length) * 100);
+
+  const grouped = tasks.reduce<Record<number, typeof tasks>>((acc, task) => {
+    if (!acc[task.day]) acc[task.day] = [];
+    acc[task.day].push(task);
+    return acc;
+  }, {});
+
+  return (
+    <DashboardShell>
+      <div className="grid gap-6 lg:grid-cols-4">
+        <section className="space-y-4 lg:col-span-3">
+          <div className="glass p-5">
+            <h1 className="text-xl font-semibold">14-Day Money Plan (Digital Marketing)</h1>
+            <p className="mt-1 text-sm text-zinc-300">Fastest path to first clients and recurring income.</p>
+            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+              <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
+            </div>
+            <p className="mt-2 text-xs text-zinc-400">{doneCount}/{tasks.length} tasks complete · {pct}%</p>
+          </div>
+
+          <div className="space-y-4">
+            {Object.keys(grouped)
+              .map(Number)
+              .sort((a, b) => a - b)
+              .map((day) => (
+                <div key={day} className="glass p-5">
+                  <h2 className="mb-3 text-lg font-semibold">Day {day}</h2>
+                  <div className="space-y-2">
+                    {grouped[day].map((task) => (
+                      <div key={task.id} className="rounded-xl border border-white/10 bg-black/20 p-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className={`text-sm font-medium ${task.status === "done" ? "line-through text-zinc-500" : "text-zinc-100"}`}>
+                              {task.title}
+                            </p>
+                            <p className="text-xs text-zinc-400">{task.details}</p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <PriorityBadge priority={task.priority} />
+                            {task.status === "done" ? (
+                              <form action={markMarketingTaskTodo}>
+                                <input type="hidden" name="taskId" value={task.id} />
+                                <button className="btn" type="submit">Undo</button>
+                              </form>
+                            ) : (
+                              <form action={markMarketingTaskDone}>
+                                <input type="hidden" name="taskId" value={task.id} />
+                                <button className="btn btn-primary" type="submit">Done</button>
+                              </form>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+          </div>
+        </section>
+
+        <aside className="space-y-4">
+          <div className="glass p-5">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Timeline</h2>
+            <div className="mt-3 space-y-2">
+              {Array.from({ length: 14 }, (_, i) => i + 1).map((day) => {
+                const dayTasks = tasks.filter((t) => t.day === day);
+                const dayDone = dayTasks.filter((t) => t.status === "done").length;
+                const complete = dayTasks.length > 0 && dayDone === dayTasks.length;
+                return (
+                  <div key={day} className={`rounded-lg border px-3 py-2 text-xs ${complete ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-200" : "border-white/10 bg-black/20 text-zinc-300"}`}>
+                    Day {day} · {dayDone}/{dayTasks.length}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </aside>
+      </div>
+    </DashboardShell>
+  );
+}
+
+function PriorityBadge({ priority }: { priority: "high" | "medium" | "low" }) {
+  if (priority === "high") return <span className="rounded-full border border-red-400/30 bg-red-500/20 px-2 py-0.5 text-[10px] uppercase text-red-200">high</span>;
+  if (priority === "medium") return <span className="rounded-full border border-yellow-400/30 bg-yellow-500/20 px-2 py-0.5 text-[10px] uppercase text-yellow-200">medium</span>;
+  return <span className="rounded-full border border-zinc-500/30 bg-zinc-700/20 px-2 py-0.5 text-[10px] uppercase text-zinc-200">low</span>;
+}
