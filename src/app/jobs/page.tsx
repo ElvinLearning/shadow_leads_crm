@@ -1,8 +1,9 @@
 import Link from "next/link";
 import DashboardShell from "@/components/dashboard/shell";
-import { createJob, updateJobStage } from "@/actions/tracker";
+import { updateJobStage } from "@/actions/tracker";
 import { prisma } from "@/lib/prisma";
 import { calculateJobWinScore } from "@/lib/job-score";
+import AddJobForm from "@/components/jobs/add-job-form";
 
 const stages = ["discovered", "applied", "interview", "offer", "rejected"] as const;
 
@@ -28,24 +29,7 @@ export default async function JobsPage() {
   return (
     <DashboardShell>
       <div className="grid gap-6 lg:grid-cols-3">
-        <form action={createJob} className="glass space-y-3 p-5">
-          <h1 className="text-lg font-semibold">Add Job Application</h1>
-          <input className="input" name="company" placeholder="Company" required />
-          <input className="input" name="role" placeholder="Role" required />
-          <input className="input" name="location" placeholder="Location" />
-          <input className="input" name="salary" placeholder="Pay / salary" />
-          <input className="input" name="link" placeholder="Job URL" />
-          <textarea className="input" name="description" rows={3} placeholder="Job description" />
-          <textarea className="input" name="responsibilities" rows={3} placeholder="Responsibilities" />
-          <textarea className="input" name="requirements" rows={3} placeholder="Job requirements" />
-          <select className="input" name="stage" defaultValue="applied">
-            {stages.map((s) => (
-              <option key={s} value={s}>{s}</option>
-            ))}
-          </select>
-          <textarea className="input" name="notes" placeholder="Notes" rows={3} />
-          <button className="btn btn-primary" type="submit">Add Application</button>
-        </form>
+        <AddJobForm />
 
         <div className="space-y-6 lg:col-span-2">
           <div className="glass p-5">
