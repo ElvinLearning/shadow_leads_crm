@@ -1,20 +1,22 @@
 import DashboardShell from "@/components/dashboard/shell";
 import { barberMvpTasks, barberOffer, barberOutreachScript, barberPositioning, moneyPlan14Days } from "@/lib/marketing";
 import { prisma } from "@/lib/prisma";
-import { markMarketingTaskDone, markMarketingTaskTodo } from "@/actions/marketing";
+import { markMarketingTaskDone, markMarketingTaskTodo, saveMarketingTaskNote } from "@/actions/marketing";
 
 export default async function MarketingPage() {
   const progress = await prisma.marketingTaskProgress.findMany();
-  const statusMap = new Map(progress.map((p) => [p.taskId, p.status]));
+  const map = new Map(progress.map((p) => [p.taskId, p]));
 
   const planTasks = moneyPlan14Days.map((t) => ({
     ...t,
-    status: (statusMap.get(t.id) as "todo" | "done" | undefined) ?? "todo",
+    progress: map.get(t.id),
+    status: (map.get(t.id)?.status as "todo" | "done" | undefined) ?? "todo",
   }));
 
   const mvpTasks = barberMvpTasks.map((t) => ({
     ...t,
-    status: (statusMap.get(t.id) as "todo" | "done" | undefined) ?? "todo",
+    progress: map.get(t.id),
+    status: (map.get(t.id)?.status as "todo" | "done" | undefined) ?? "todo",
   }));
 
   const doneCount = planTasks.filter((t) => t.status === "done").length;
@@ -77,29 +79,7 @@ export default async function MarketingPage() {
                 <div key={phase} className="rounded-xl border border-white/10 bg-black/20 p-3">
                   <h3 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">{phase}</h3>
                   <div className="mt-2 space-y-2">
-                    {mvpTasks
-                      .filter((t) => t.phase === phase)
-                      .map((task) => (
-                        <div key={task.id} className="rounded-lg border border-white/10 bg-zinc-950/40 p-2">
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <p className={`text-sm ${task.status === "done" ? "line-through text-zinc-500" : "text-zinc-100"}`}>{task.title}</p>
-                              <p className="text-xs text-zinc-400">{task.details}</p>
-                            </div>
-                            {task.status === "done" ? (
-                              <form action={markMarketingTaskTodo}>
-                                <input type="hidden" name="taskId" value={task.id} />
-                                <button className="btn" type="submit">Undo</button>
-                              </form>
-                            ) : (
-                              <form action={markMarketingTaskDone}>
-                                <input type="hidden" name="taskId" value={task.id} />
-                                <button className="btn btn-primary" type="submit">Done</button>
-                              </form>
-                            )}
-                          </div>
-                        </div>
-                      ))}
+                    {mvpTasks.filter((t) => t.phase === phase).map((task) => <TaskCard key={task.id} task={task} />)}
                   </div>
                 </div>
               ))}
@@ -116,42 +96,14 @@ export default async function MarketingPage() {
           </div>
 
           <div className="space-y-4">
-            {Object.keys(grouped)
-              .map(Number)
-              .sort((a, b) => a - b)
-              .map((day) => (
-                <div key={day} className="glass p-5">
-                  <h2 className="mb-3 text-lg font-semibold">Day {day}</h2>
-                  <div className="space-y-2">
-                    {grouped[day].map((task) => (
-                      <div key={task.id} className="rounded-xl border border-white/10 bg-black/20 p-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <p className={`text-sm font-medium ${task.status === "done" ? "line-through text-zinc-500" : "text-zinc-100"}`}>
-                              {task.title}
-                            </p>
-                            <p className="text-xs text-zinc-400">{task.details}</p>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <PriorityBadge priority={task.priority} />
-                            {task.status === "done" ? (
-                              <form action={markMarketingTaskTodo}>
-                                <input type="hidden" name="taskId" value={task.id} />
-                                <button className="btn" type="submit">Undo</button>
-                              </form>
-                            ) : (
-                              <form action={markMarketingTaskDone}>
-                                <input type="hidden" name="taskId" value={task.id} />
-                                <button className="btn btn-primary" type="submit">Done</button>
-                              </form>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+            {Object.keys(grouped).map(Number).sort((a, b) => a - b).map((day) => (
+              <div key={day} className="glass p-5">
+                <h2 className="mb-3 text-lg font-semibold">Day {day}</h2>
+                <div className="space-y-2">
+                  {grouped[day].map((task) => <TaskCard key={task.id} task={task} showDay={false} />)}
                 </div>
-              ))}
+              </div>
+            ))}
           </div>
         </section>
 
@@ -174,6 +126,47 @@ export default async function MarketingPage() {
         </aside>
       </div>
     </DashboardShell>
+  );
+}
+
+function TaskCard({ task, showDay = true }: { task: any; showDay?: boolean }) {
+  return (
+    <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className={`text-sm font-medium ${task.status === "done" ? "line-through text-zinc-500" : "text-zinc-100"}`}>
+            {showDay ? `Day ${task.day} · ` : ""}{task.title}
+          </p>
+          <p className="text-xs text-zinc-400">{task.details}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <PriorityBadge priority={task.priority} />
+          {task.status === "done" ? (
+            <form action={markMarketingTaskTodo}>
+              <input type="hidden" name="taskId" value={task.id} />
+              <button className="btn" type="submit">Undo</button>
+            </form>
+          ) : (
+            <form action={markMarketingTaskDone}>
+              <input type="hidden" name="taskId" value={task.id} />
+              <input type="hidden" name="resolution" value={task.progress?.resolution || "Completed"} />
+              <button className="btn btn-primary" type="submit">Done</button>
+            </form>
+          )}
+        </div>
+      </div>
+
+      <form action={saveMarketingTaskNote} className="mt-2 space-y-2">
+        <input type="hidden" name="taskId" value={task.id} />
+        <textarea className="input" name="note" rows={2} defaultValue={task.progress?.note || ""} placeholder="Log notes/what you did for this step..." />
+        <textarea className="input" name="resolution" rows={2} defaultValue={task.progress?.resolution || ""} placeholder="Resolution/outcome (what happened?)" />
+        <button className="btn" type="submit">Save log</button>
+      </form>
+
+      {task.progress?.resolution ? (
+        <p className="mt-2 text-xs text-emerald-300">Last resolution: {task.progress.resolution}</p>
+      ) : null}
+    </div>
   );
 }
 

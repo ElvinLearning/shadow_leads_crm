@@ -9,12 +9,13 @@ function clean(v: FormDataEntryValue | null) {
 
 export async function markMarketingTaskDone(formData: FormData) {
   const taskId = clean(formData.get("taskId"));
+  const resolution = clean(formData.get("resolution")) || null;
   if (!taskId) return;
 
   await prisma.marketingTaskProgress.upsert({
     where: { taskId },
-    create: { taskId, status: "done", completedAt: new Date() },
-    update: { status: "done", completedAt: new Date() },
+    create: { taskId, status: "done", completedAt: new Date(), resolution },
+    update: { status: "done", completedAt: new Date(), resolution },
   });
 
   revalidatePath("/marketing");
@@ -33,4 +34,19 @@ export async function markMarketingTaskTodo(formData: FormData) {
 
   revalidatePath("/marketing");
   revalidatePath("/dashboard");
+}
+
+export async function saveMarketingTaskNote(formData: FormData) {
+  const taskId = clean(formData.get("taskId"));
+  const note = clean(formData.get("note")) || null;
+  const resolution = clean(formData.get("resolution")) || null;
+  if (!taskId) return;
+
+  await prisma.marketingTaskProgress.upsert({
+    where: { taskId },
+    create: { taskId, status: "todo", note, resolution },
+    update: { note, resolution },
+  });
+
+  revalidatePath("/marketing");
 }
