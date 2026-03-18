@@ -1,22 +1,20 @@
 import DashboardShell from "@/components/dashboard/shell";
 import { barberMvpTasks, barberOffer, barberOutreachScript, barberPositioning, moneyPlan14Days } from "@/lib/marketing";
 import { prisma } from "@/lib/prisma";
-import { markMarketingTaskDone, markMarketingTaskTodo, saveMarketingTaskNote } from "@/actions/marketing";
+import { markMarketingTaskDone, markMarketingTaskTodo } from "@/actions/marketing";
 
 export default async function MarketingPage() {
   const progress = await prisma.marketingTaskProgress.findMany();
-  const map = new Map(progress.map((p) => [p.taskId, p]));
+  const map = new Map(progress.map((p) => [p.taskId, p.status]));
 
   const planTasks = moneyPlan14Days.map((t) => ({
     ...t,
-    progress: map.get(t.id),
-    status: (map.get(t.id)?.status as "todo" | "done" | undefined) ?? "todo",
+    status: (map.get(t.id) as "todo" | "done" | undefined) ?? "todo",
   }));
 
   const mvpTasks = barberMvpTasks.map((t) => ({
     ...t,
-    progress: map.get(t.id),
-    status: (map.get(t.id)?.status as "todo" | "done" | undefined) ?? "todo",
+    status: (map.get(t.id) as "todo" | "done" | undefined) ?? "todo",
   }));
 
   const doneCount = planTasks.filter((t) => t.status === "done").length;
@@ -25,7 +23,10 @@ export default async function MarketingPage() {
   const mvpDone = mvpTasks.filter((t) => t.status === "done").length;
   const mvpPct = Math.round((mvpDone / mvpTasks.length) * 100);
 
-  const nextTasks = planTasks.filter((t) => t.status !== "done").slice(0, 3);
+  const nextActions = [
+    ...mvpTasks.filter((t) => t.status !== "done").slice(0, 2),
+    ...planTasks.filter((t) => t.status !== "done").slice(0, 2),
+  ].slice(0, 4);
 
   const grouped = planTasks.reduce<Record<number, typeof planTasks>>((acc, task) => {
     if (!acc[task.day]) acc[task.day] = [];
@@ -38,18 +39,32 @@ export default async function MarketingPage() {
       <div className="grid gap-6 lg:grid-cols-4">
         <section className="space-y-4 lg:col-span-3">
           <div className="glass p-5">
-            <h1 className="text-xl font-semibold">14-Day Money Plan (Digital Marketing)</h1>
-            <p className="mt-1 text-sm text-zinc-300">Fastest path to first clients and recurring income.</p>
-            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
-              <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
-            </div>
-            <p className="mt-2 text-xs text-zinc-400">{doneCount}/{planTasks.length} tasks complete · {pct}%</p>
+            <h1 className="text-2xl font-semibold">Marketing Command (Barbershop Niche)</h1>
+            <p className="mt-2 text-sm text-zinc-300">Goal: close your first paying barbershop client and launch the no-show reducer MVP.</p>
+            <p className="mt-2 text-xs text-zinc-400">North Star: more booked appointments, fewer no-shows, recurring monthly revenue.</p>
           </div>
 
           <div className="glass p-5">
-            <h2 className="text-lg font-semibold">Barber Launch Pack</h2>
+            <h2 className="text-lg font-semibold">Pipeline Path (Clear Sequence)</h2>
+            <div className="mt-3 grid gap-3 md:grid-cols-4">
+              {[
+                ["1. Offer", "Barber lead-gen + no-show reducer package"],
+                ["2. Outreach", "Contact shops with quick audit message"],
+                ["3. Pilot", "Install MVP + track results for 7 days"],
+                ["4. Convert", "Turn pilot into monthly retainer"],
+              ].map(([title, text]) => (
+                <div key={title} className="rounded-xl border border-white/10 bg-black/20 p-3">
+                  <p className="text-sm font-semibold text-zinc-100">{title}</p>
+                  <p className="mt-1 text-xs text-zinc-400">{text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="glass p-5">
+            <h2 className="text-lg font-semibold">Offer Snapshot</h2>
             <p className="mt-2 text-sm text-zinc-300">{barberPositioning}</p>
-            <p className="mt-2 text-xs text-zinc-400">Offer: {barberOffer.name} · Setup {barberOffer.setup} · Monthly {barberOffer.monthly}</p>
+            <p className="mt-2 text-xs text-zinc-400">{barberOffer.name} · Setup {barberOffer.setup} · Monthly {barberOffer.monthly}</p>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-zinc-300">
               {barberOffer.includes.map((i) => (
                 <li key={i}>{i}</li>
@@ -62,9 +77,22 @@ export default async function MarketingPage() {
           </div>
 
           <div className="glass p-5">
-            <h2 className="text-lg font-semibold">Product Demo</h2>
-            <p className="mt-1 text-sm text-zinc-300">Open your working MVP page to demo/sell the system.</p>
-            <a href="/product/no-show-reducer" className="btn btn-primary mt-3 inline-block">Open No-Show Reducer MVP</a>
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold">Today / Next Actions</h2>
+              <a href="/product/no-show-reducer" className="btn btn-primary">Open MVP Page</a>
+            </div>
+            <ul className="mt-3 space-y-2 text-sm text-zinc-200">
+              {nextActions.length ? (
+                nextActions.map((task) => (
+                  <li key={task.id} className="rounded-lg border border-white/10 bg-black/20 p-2">
+                    {"day" in task ? `Day ${task.day} · ` : ""}
+                    {task.title}
+                  </li>
+                ))
+              ) : (
+                <li className="text-zinc-400">Everything is complete — scale outreach and pricing.</li>
+              )}
+            </ul>
           </div>
 
           <div className="glass p-5">
@@ -79,7 +107,11 @@ export default async function MarketingPage() {
                 <div key={phase} className="rounded-xl border border-white/10 bg-black/20 p-3">
                   <h3 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">{phase}</h3>
                   <div className="mt-2 space-y-2">
-                    {mvpTasks.filter((t) => t.phase === phase).map((task) => <TaskCard key={task.id} task={task} />)}
+                    {mvpTasks
+                      .filter((t) => t.phase === phase)
+                      .map((task) => (
+                        <TaskRow key={task.id} task={task} />
+                      ))}
                   </div>
                 </div>
               ))}
@@ -87,23 +119,27 @@ export default async function MarketingPage() {
           </div>
 
           <div className="glass p-5">
-            <h2 className="text-lg font-semibold">Next 3 Actions</h2>
-            <ul className="mt-2 space-y-2 text-sm text-zinc-200">
-              {nextTasks.length ? nextTasks.map((t) => (
-                <li key={t.id} className="rounded-lg border border-white/10 bg-black/20 p-2">Day {t.day} · {t.title}</li>
-              )) : <li className="text-zinc-400">Plan complete. Time to scale outreach and close rate.</li>}
-            </ul>
-          </div>
+            <h2 className="text-lg font-semibold">14-Day Execution Plan</h2>
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+              <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
+            </div>
+            <p className="mt-2 text-xs text-zinc-400">{doneCount}/{planTasks.length} tasks complete · {pct}%</p>
 
-          <div className="space-y-4">
-            {Object.keys(grouped).map(Number).sort((a, b) => a - b).map((day) => (
-              <div key={day} className="glass p-5">
-                <h2 className="mb-3 text-lg font-semibold">Day {day}</h2>
-                <div className="space-y-2">
-                  {grouped[day].map((task) => <TaskCard key={task.id} task={task} showDay={false} />)}
-                </div>
-              </div>
-            ))}
+            <div className="mt-4 space-y-3">
+              {Object.keys(grouped)
+                .map(Number)
+                .sort((a, b) => a - b)
+                .map((day) => (
+                  <div key={day} className="rounded-xl border border-white/10 bg-black/20 p-3">
+                    <p className="mb-2 text-sm font-semibold text-zinc-100">Day {day}</p>
+                    <div className="space-y-2">
+                      {grouped[day].map((task) => (
+                        <TaskRow key={task.id} task={task} compact />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+            </div>
           </div>
         </section>
 
@@ -129,15 +165,13 @@ export default async function MarketingPage() {
   );
 }
 
-function TaskCard({ task, showDay = true }: { task: any; showDay?: boolean }) {
+function TaskRow({ task, compact = false }: { task: any; compact?: boolean }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+    <div className="rounded-lg border border-white/10 bg-zinc-950/40 p-2">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className={`text-sm font-medium ${task.status === "done" ? "line-through text-zinc-500" : "text-zinc-100"}`}>
-            {showDay ? `Day ${task.day} · ` : ""}{task.title}
-          </p>
-          <p className="text-xs text-zinc-400">{task.details}</p>
+          <p className={`text-sm ${task.status === "done" ? "line-through text-zinc-500" : "text-zinc-100"}`}>{task.title}</p>
+          {!compact ? <p className="text-xs text-zinc-400">{task.details}</p> : null}
         </div>
         <div className="flex items-center gap-2">
           <PriorityBadge priority={task.priority} />
@@ -149,23 +183,11 @@ function TaskCard({ task, showDay = true }: { task: any; showDay?: boolean }) {
           ) : (
             <form action={markMarketingTaskDone}>
               <input type="hidden" name="taskId" value={task.id} />
-              <input type="hidden" name="resolution" value={task.progress?.resolution || "Completed"} />
               <button className="btn btn-primary" type="submit">Done</button>
             </form>
           )}
         </div>
       </div>
-
-      <form action={saveMarketingTaskNote} className="mt-2 space-y-2">
-        <input type="hidden" name="taskId" value={task.id} />
-        <textarea className="input" name="note" rows={2} defaultValue={task.progress?.note || ""} placeholder="Log notes/what you did for this step..." />
-        <textarea className="input" name="resolution" rows={2} defaultValue={task.progress?.resolution || ""} placeholder="Resolution/outcome (what happened?)" />
-        <button className="btn" type="submit">Save log</button>
-      </form>
-
-      {task.progress?.resolution ? (
-        <p className="mt-2 text-xs text-emerald-300">Last resolution: {task.progress.resolution}</p>
-      ) : null}
     </div>
   );
 }
