@@ -1,5 +1,5 @@
 import DashboardShell from "@/components/dashboard/shell";
-import { barberOffer, barberOutreachScript, barberPositioning, moneyPlan14Days } from "@/lib/marketing";
+import { barberMvpTasks, barberOffer, barberOutreachScript, barberPositioning, moneyPlan14Days } from "@/lib/marketing";
 import { prisma } from "@/lib/prisma";
 import { markMarketingTaskDone, markMarketingTaskTodo } from "@/actions/marketing";
 
@@ -7,17 +7,25 @@ export default async function MarketingPage() {
   const progress = await prisma.marketingTaskProgress.findMany();
   const statusMap = new Map(progress.map((p) => [p.taskId, p.status]));
 
-  const tasks = moneyPlan14Days.map((t) => ({
+  const planTasks = moneyPlan14Days.map((t) => ({
     ...t,
     status: (statusMap.get(t.id) as "todo" | "done" | undefined) ?? "todo",
   }));
 
-  const doneCount = tasks.filter((t) => t.status === "done").length;
-  const pct = Math.round((doneCount / tasks.length) * 100);
+  const mvpTasks = barberMvpTasks.map((t) => ({
+    ...t,
+    status: (statusMap.get(t.id) as "todo" | "done" | undefined) ?? "todo",
+  }));
 
-  const nextTasks = tasks.filter((t) => t.status !== "done").slice(0, 3);
+  const doneCount = planTasks.filter((t) => t.status === "done").length;
+  const pct = Math.round((doneCount / planTasks.length) * 100);
 
-  const grouped = tasks.reduce<Record<number, typeof tasks>>((acc, task) => {
+  const mvpDone = mvpTasks.filter((t) => t.status === "done").length;
+  const mvpPct = Math.round((mvpDone / mvpTasks.length) * 100);
+
+  const nextTasks = planTasks.filter((t) => t.status !== "done").slice(0, 3);
+
+  const grouped = planTasks.reduce<Record<number, typeof planTasks>>((acc, task) => {
     if (!acc[task.day]) acc[task.day] = [];
     acc[task.day].push(task);
     return acc;
@@ -33,7 +41,7 @@ export default async function MarketingPage() {
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
               <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
             </div>
-            <p className="mt-2 text-xs text-zinc-400">{doneCount}/{tasks.length} tasks complete · {pct}%</p>
+            <p className="mt-2 text-xs text-zinc-400">{doneCount}/{planTasks.length} tasks complete · {pct}%</p>
           </div>
 
           <div className="glass p-5">
@@ -48,6 +56,47 @@ export default async function MarketingPage() {
             <div className="mt-3 rounded-xl border border-white/10 bg-zinc-950/70 p-3">
               <p className="text-[11px] uppercase tracking-wide text-zinc-500">Outreach Script</p>
               <pre className="mt-1 whitespace-pre-wrap text-xs text-zinc-300">{barberOutreachScript}</pre>
+            </div>
+          </div>
+
+          <div className="glass p-5">
+            <h2 className="text-lg font-semibold">Product Build Tracker (No-Show Reducer MVP)</h2>
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+              <div className="h-full rounded-full bg-blue-500" style={{ width: `${mvpPct}%` }} />
+            </div>
+            <p className="mt-2 text-xs text-zinc-400">{mvpDone}/{mvpTasks.length} tasks complete · {mvpPct}%</p>
+
+            <div className="mt-4 grid gap-3 lg:grid-cols-2">
+              {["build", "launch"].map((phase) => (
+                <div key={phase} className="rounded-xl border border-white/10 bg-black/20 p-3">
+                  <h3 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">{phase}</h3>
+                  <div className="mt-2 space-y-2">
+                    {mvpTasks
+                      .filter((t) => t.phase === phase)
+                      .map((task) => (
+                        <div key={task.id} className="rounded-lg border border-white/10 bg-zinc-950/40 p-2">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <p className={`text-sm ${task.status === "done" ? "line-through text-zinc-500" : "text-zinc-100"}`}>{task.title}</p>
+                              <p className="text-xs text-zinc-400">{task.details}</p>
+                            </div>
+                            {task.status === "done" ? (
+                              <form action={markMarketingTaskTodo}>
+                                <input type="hidden" name="taskId" value={task.id} />
+                                <button className="btn" type="submit">Undo</button>
+                              </form>
+                            ) : (
+                              <form action={markMarketingTaskDone}>
+                                <input type="hidden" name="taskId" value={task.id} />
+                                <button className="btn btn-primary" type="submit">Done</button>
+                              </form>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -105,7 +154,7 @@ export default async function MarketingPage() {
             <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Timeline</h2>
             <div className="mt-3 space-y-2">
               {Array.from({ length: 14 }, (_, i) => i + 1).map((day) => {
-                const dayTasks = tasks.filter((t) => t.day === day);
+                const dayTasks = planTasks.filter((t) => t.day === day);
                 const dayDone = dayTasks.filter((t) => t.status === "done").length;
                 const complete = dayTasks.length > 0 && dayDone === dayTasks.length;
                 return (

@@ -6,6 +6,14 @@ export type MoneyPlanTask = {
   priority: "high" | "medium" | "low";
 };
 
+export type MvpTask = {
+  id: string;
+  phase: "build" | "launch";
+  title: string;
+  details: string;
+  priority: "high" | "medium" | "low";
+};
+
 export const barberPositioning = "I help barbershops book more appointments with a simple funnel: landing page + ads + follow-up.";
 
 export const barberOffer = {
@@ -39,4 +47,15 @@ export const moneyPlan14Days: MoneyPlanTask[] = [
   { id: "d12-report", day: 12, title: "Create weekly barber report", details: "Spend, CPL, leads, bookings, show rate.", priority: "medium" },
   { id: "d13-proof", day: 13, title: "Capture proof asset", details: "Screenshot booked appointments + testimonial.", priority: "medium" },
   { id: "d14-scale", day: 14, title: "Scale outreach and pricing", details: "Increase volume, tighten pitch, raise anchor price.", priority: "high" },
+];
+
+export const barberMvpTasks: MvpTask[] = [
+  { id: "mvp-build-1", phase: "build", title: "Create intake form", details: "Collect client name, phone, appointment date/time, barber location.", priority: "high" },
+  { id: "mvp-build-2", phase: "build", title: "Set reminder automation", details: "Send reminders at T-24h and T-2h with confirmation link/text.", priority: "high" },
+  { id: "mvp-build-3", phase: "build", title: "Handle no-response branch", details: "If no confirm, send follow-up and offer quick reschedule.", priority: "high" },
+  { id: "mvp-build-4", phase: "build", title: "Build mini reporting sheet", details: "Track booked, confirmed, no-show, rescheduled by day.", priority: "medium" },
+  { id: "mvp-launch-1", phase: "launch", title: "Create one-page product pitch", details: "Clear promise: reduce no-shows + boost kept appointments.", priority: "high" },
+  { id: "mvp-launch-2", phase: "launch", title: "Offer 3 pilot installs", details: "Target 3 shops with a low-risk trial.", priority: "high" },
+  { id: "mvp-launch-3", phase: "launch", title: "Collect proof in 7 days", details: "Capture baseline no-show rate vs after-install outcomes.", priority: "high" },
+  { id: "mvp-launch-4", phase: "launch", title: "Package recurring plan", details: "Convert pilots into monthly support + optimization.", priority: "medium" },
 ];
