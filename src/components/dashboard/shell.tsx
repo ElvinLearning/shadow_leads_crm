@@ -15,6 +15,7 @@ const nav = [
   { href: "/site", label: "Site Notes" },
   { href: "/marketing", label: "Marketing" },
   { href: "/agents", label: "Agents" },
+  { href: "/boss", label: "Boss" },
 ];
 
 export default function DashboardShell({ children }: { children: React.ReactNode }) {
