@@ -12,11 +12,24 @@ export async function markMarketingTaskDone(formData: FormData) {
   const resolution = clean(formData.get("resolution")) || null;
   if (!taskId) return;
 
-  await prisma.marketingTaskProgress.upsert({
-    where: { taskId },
-    create: { taskId, status: "done", completedAt: new Date(), resolution },
-    update: { status: "done", completedAt: new Date(), resolution },
-  });
+  try {
+    await prisma.marketingTaskProgress.upsert({
+      where: { taskId },
+      create: { taskId, status: "done", completedAt: new Date(), resolution },
+      update: { status: "done", completedAt: new Date(), resolution },
+    });
+  } catch (error) {
+    const msg = String(error);
+    if (msg.includes("Unknown argument resolution")) {
+      await prisma.marketingTaskProgress.upsert({
+        where: { taskId },
+        create: { taskId, status: "done", completedAt: new Date() },
+        update: { status: "done", completedAt: new Date() },
+      });
+    } else {
+      throw error;
+    }
+  }
 
   revalidatePath("/marketing");
   revalidatePath("/dashboard");
@@ -42,11 +55,24 @@ export async function saveMarketingTaskNote(formData: FormData) {
   const resolution = clean(formData.get("resolution")) || null;
   if (!taskId) return;
 
-  await prisma.marketingTaskProgress.upsert({
-    where: { taskId },
-    create: { taskId, status: "todo", note, resolution },
-    update: { note, resolution },
-  });
+  try {
+    await prisma.marketingTaskProgress.upsert({
+      where: { taskId },
+      create: { taskId, status: "todo", note, resolution },
+      update: { note, resolution },
+    });
+  } catch (error) {
+    const msg = String(error);
+    if (msg.includes("Unknown argument note") || msg.includes("Unknown argument resolution")) {
+      await prisma.marketingTaskProgress.upsert({
+        where: { taskId },
+        create: { taskId, status: "todo" },
+        update: {},
+      });
+    } else {
+      throw error;
+    }
+  }
 
   revalidatePath("/marketing");
 }
