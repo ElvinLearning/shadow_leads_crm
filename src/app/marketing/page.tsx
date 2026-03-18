@@ -60,6 +60,12 @@ export default async function MarketingPage() {
           </div>
 
           <div className="glass p-5">
+            <h2 className="text-lg font-semibold">Product Demo</h2>
+            <p className="mt-1 text-sm text-zinc-300">Open your working MVP page to demo/sell the system.</p>
+            <a href="/product/no-show-reducer" className="btn btn-primary mt-3 inline-block">Open No-Show Reducer MVP</a>
+          </div>
+
+          <div className="glass p-5">
             <h2 className="text-lg font-semibold">Product Build Tracker (No-Show Reducer MVP)</h2>
             <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
               <div className="h-full rounded-full bg-blue-500" style={{ width: `${mvpPct}%` }} />
