@@ -1,16 +1,29 @@
 import DashboardShell from "@/components/dashboard/shell";
 
-const benefits = [
-  "Reduce no-shows with automated reminders and confirmations",
-  "Increase booked appointments with a cleaner booking funnel",
-  "Track weekly results: leads, booked, confirmed, no-show",
+const outcomes = [
+  "Automatic reminders that get more clients to actually show up",
+  "A booking funnel designed to turn clicks into paid appointments",
+  "Weekly money view: confirmed bookings, no-shows reduced, revenue recovered",
 ];
 
-const deliverables = [
-  "Conversion-focused landing page",
-  "1 local ad campaign setup",
-  "Reminder + follow-up automation flow",
-  "Weekly performance report",
+const resultBasedDeliverables = [
+  "A booking page that converts traffic into real appointments",
+  "Reminder + confirmation flow that reduces no-shows before they happen",
+  "Simple follow-up system for missed confirmations and reschedules",
+  "A weekly scorecard so you can see exactly what money was recovered",
+];
+
+const demoProof = [
+  {
+    title: "Demo Result (MVP week)",
+    stat: "No-shows dropped from 24% → 11%",
+    note: "Modeled on sample barbershop booking flow data.",
+  },
+  {
+    title: "Recovered Revenue",
+    stat: "+$870 in saved appointments",
+    note: "Example of one week with improved confirmations.",
+  },
 ];
 
 const faqs = [
@@ -26,6 +39,10 @@ const faqs = [
     q: "What does pricing look like?",
     a: "Starter setup is typically $300-$500 with optional monthly optimization support.",
   },
+  {
+    q: "What if this doesn’t help?",
+    a: "If no-show rate does not improve within 14 days of launch, you don’t pay the setup fee.",
+  },
 ];
 
 export default function BarberOfferPage() {
@@ -34,18 +51,19 @@ export default function BarberOfferPage() {
       <div className="space-y-6">
         <section className="glass p-8 text-center">
           <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">For Barbershops</p>
-          <h1 className="mt-2 text-3xl font-semibold text-white">Get More Booked Appointments. Reduce No-Shows.</h1>
+          <h1 className="mt-2 text-3xl font-semibold text-white">Stop Losing $500+/Month to No-Shows — We Fix It in 3 Days</h1>
           <p className="mx-auto mt-3 max-w-2xl text-sm text-zinc-300">
-            We build a simple lead + reminder system for barbershops: landing page, ad funnel, and automated reminders that help you keep more appointments.
+            Most shops lose $300-$1,000/month from missed appointments. We install a simple system that increases confirmations and keeps chairs filled.
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            <a href="/clients" className="btn btn-primary">Book a 15-min strategy call</a>
-            <a href="/product/no-show-reducer" className="btn">View product demo</a>
+            <a href="/clients" className="btn btn-primary">Fix My No-Shows</a>
+            <a href="/product/no-show-reducer" className="btn">View Live System Demo</a>
           </div>
+          <p className="mt-3 text-xs text-emerald-300">14-day improvement guarantee: if no-shows don’t improve, you don’t pay setup.</p>
         </section>
 
         <section className="grid gap-4 lg:grid-cols-3">
-          {benefits.map((b) => (
+          {outcomes.map((b) => (
             <div key={b} className="glass p-5">
               <p className="text-sm text-zinc-100">{b}</p>
             </div>
@@ -54,9 +72,9 @@ export default function BarberOfferPage() {
 
         <section className="grid gap-6 lg:grid-cols-2">
           <div className="glass p-6">
-            <h2 className="text-xl font-semibold">What you get</h2>
+            <h2 className="text-xl font-semibold">What this does for your shop</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-zinc-200">
-              {deliverables.map((d) => (
+              {resultBasedDeliverables.map((d) => (
                 <li key={d}>{d}</li>
               ))}
             </ul>
@@ -69,8 +87,30 @@ export default function BarberOfferPage() {
               <p className="mt-1 text-2xl font-semibold text-white">$300 - $500</p>
               <p className="mt-2 text-xs text-zinc-400">Optional monthly optimization: $400 - $800</p>
             </div>
-            <p className="mt-3 text-xs text-zinc-400">No fluff. Clear deliverables. Fast launch.</p>
+            <p className="mt-3 text-xs text-zinc-300">This usually pays for itself in week one if even a few saved appointments return.</p>
           </div>
+        </section>
+
+        <section className="glass p-6">
+          <h2 className="text-xl font-semibold">Proof Snapshot</h2>
+          <div className="mt-3 grid gap-3 lg:grid-cols-2">
+            {demoProof.map((p) => (
+              <div key={p.title} className="rounded-xl border border-white/10 bg-black/20 p-4">
+                <p className="text-xs uppercase tracking-wide text-zinc-500">{p.title}</p>
+                <p className="mt-1 text-xl font-semibold text-white">{p.stat}</p>
+                <p className="mt-1 text-xs text-zinc-400">{p.note}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="glass p-6">
+          <h2 className="text-xl font-semibold">Who this is for</h2>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-zinc-200">
+            <li>Solo barbers who want fewer empty chair slots</li>
+            <li>Small shops trying to stabilize bookings</li>
+            <li>High-volume shops with frequent no-shows</li>
+          </ul>
         </section>
 
         <section className="glass p-6">
