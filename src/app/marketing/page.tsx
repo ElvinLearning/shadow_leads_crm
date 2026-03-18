@@ -79,7 +79,10 @@ export default async function MarketingPage() {
           <div className="glass p-5">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">Today / Next Actions</h2>
-              <a href="/product/no-show-reducer" className="btn btn-primary">Open MVP Page</a>
+              <div className="flex gap-2">
+                <a href="/barber-offer" className="btn btn-primary">Open Sales Page</a>
+                <a href="/product/no-show-reducer" className="btn">Open MVP Page</a>
+              </div>
             </div>
             <ul className="mt-3 space-y-2 text-sm text-zinc-200">
               {nextActions.length ? (
