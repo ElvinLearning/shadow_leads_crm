@@ -93,8 +93,10 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
 
           <section className="glass p-5">
             <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-400">Actions</h2>
-            <form action={deleteJob}>
+            <form action={deleteJob} className="space-y-2">
               <input type="hidden" name="id" value={job.id} />
+              <p className="text-xs text-zinc-400">Type <span className="font-semibold text-zinc-200">DELETE</span> to confirm removal.</p>
+              <input className="input" name="confirmText" placeholder="Type DELETE" />
               <button className="btn w-full" type="submit">Delete job</button>
             </form>
           </section>

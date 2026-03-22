@@ -99,7 +99,9 @@ export async function updateJobDetails(formData: FormData) {
 
 export async function deleteJob(formData: FormData) {
   const id = clean(formData.get("id"));
+  const confirmText = clean(formData.get("confirmText"));
   if (!id) return;
+  if (confirmText !== "DELETE") return;
 
   await prisma.draftItem.deleteMany({ where: { kind: "job_resume", sourceId: id } });
   await prisma.jobApplication.delete({ where: { id } });
