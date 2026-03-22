@@ -46,6 +46,7 @@ export async function createJob(formData: FormData) {
       throw error;
     }
   }
+
   revalidatePath("/jobs");
   revalidatePath("/dashboard");
   revalidatePath("/inbox");
@@ -94,6 +95,19 @@ export async function updateJobDetails(formData: FormData) {
   revalidatePath("/jobs");
   revalidatePath(`/jobs/${id}`);
   revalidatePath("/dashboard");
+}
+
+export async function deleteJob(formData: FormData) {
+  const id = clean(formData.get("id"));
+  if (!id) return;
+
+  await prisma.draftItem.deleteMany({ where: { kind: "job_resume", sourceId: id } });
+  await prisma.jobApplication.delete({ where: { id } });
+
+  revalidatePath("/jobs");
+  revalidatePath("/dashboard");
+  revalidatePath("/approvals");
+  revalidatePath("/inbox");
 }
 
 export async function createStudySession(formData: FormData) {

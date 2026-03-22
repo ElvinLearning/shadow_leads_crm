@@ -2,7 +2,7 @@ import DashboardShell from "@/components/dashboard/shell";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
-import { updateJobDetails, updateJobStage } from "@/actions/tracker";
+import { deleteJob, updateJobDetails, updateJobStage } from "@/actions/tracker";
 import { generateTailoredResume } from "@/actions/resume";
 import { calculateJobWinScore } from "@/lib/job-score";
 
@@ -89,6 +89,14 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
                 <li key={r}>{r}</li>
               ))}
             </ul>
+          </section>
+
+          <section className="glass p-5">
+            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-400">Actions</h2>
+            <form action={deleteJob}>
+              <input type="hidden" name="id" value={job.id} />
+              <button className="btn w-full" type="submit">Delete job</button>
+            </form>
           </section>
 
           <section className="glass p-5">
