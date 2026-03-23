@@ -7,6 +7,12 @@ function clean(v: FormDataEntryValue | null) {
   return String(v ?? "").trim();
 }
 
+function appendContactedNote(existing?: string | null) {
+  const stamp = `Contacted: ${new Date().toISOString()}`;
+  const base = String(existing || "").trim();
+  return base ? `${base}\n${stamp}` : stamp;
+}
+
 export async function createJob(formData: FormData) {
   const company = clean(formData.get("company"));
   const role = clean(formData.get("role"));
@@ -160,9 +166,17 @@ export async function updateClientStage(formData: FormData) {
   const stage = clean(formData.get("stage"));
   if (!id || !stage) return;
 
-  await prisma.clientLead.update({ where: { id }, data: { stage } });
+  const current = await prisma.clientLead.findUnique({ where: { id }, select: { notes: true } });
+  await prisma.clientLead.update({
+    where: { id },
+    data: {
+      stage,
+      ...(stage === "contacted" ? { notes: appendContactedNote(current?.notes) } : {}),
+    },
+  });
   revalidatePath("/clients");
   revalidatePath(`/clients/${id}`);
+  revalidatePath("/barber-leads");
   revalidatePath("/dashboard");
   revalidatePath("/inbox");
 }
@@ -197,6 +211,49 @@ export async function deleteClientLead(formData: FormData) {
 
   await prisma.draftItem.deleteMany({ where: { kind: "client_outreach", sourceId: id } });
   await prisma.clientLead.delete({ where: { id } });
+
+  revalidatePath("/clients");
+  revalidatePath("/barber-leads");
+  revalidatePath("/dashboard");
+  revalidatePath("/approvals");
+  revalidatePath("/inbox");
+}
+
+export async function bulkUpdateClientStage(formData: FormData) {
+  const ids = formData
+    .getAll("ids")
+    .map((v) => clean(v))
+    .filter(Boolean);
+  const stage = clean(formData.get("bulkStage"));
+  if (!ids.length || !stage) return;
+
+  if (stage === "contacted") {
+    const rows = await prisma.clientLead.findMany({ where: { id: { in: ids } }, select: { id: true, notes: true } });
+    for (const row of rows) {
+      await prisma.clientLead.update({
+        where: { id: row.id },
+        data: { stage, notes: appendContactedNote(row.notes) },
+      });
+    }
+  } else {
+    await prisma.clientLead.updateMany({ where: { id: { in: ids } }, data: { stage } });
+  }
+
+  revalidatePath("/clients");
+  revalidatePath("/barber-leads");
+  revalidatePath("/dashboard");
+  revalidatePath("/inbox");
+}
+
+export async function bulkDeleteClientLeads(formData: FormData) {
+  const ids = formData
+    .getAll("ids")
+    .map((v) => clean(v))
+    .filter(Boolean);
+  if (!ids.length) return;
+
+  await prisma.draftItem.deleteMany({ where: { kind: "client_outreach", sourceId: { in: ids } } });
+  await prisma.clientLead.deleteMany({ where: { id: { in: ids } } });
 
   revalidatePath("/clients");
   revalidatePath("/barber-leads");

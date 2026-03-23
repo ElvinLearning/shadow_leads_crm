@@ -1,5 +1,5 @@
 import DashboardShell from "@/components/dashboard/shell";
-import { createClientLead, deleteClientLead, updateClientStage } from "@/actions/tracker";
+import { bulkDeleteClientLeads, bulkUpdateClientStage, createClientLead } from "@/actions/tracker";
 import { prisma } from "@/lib/prisma";
 
 const stages = ["lead", "contacted", "proposal", "won", "lost"] as const;
@@ -159,16 +159,30 @@ export default async function BarberLeadsPage({
               </form>
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
               <a href={stageHref("all", sort, q)} className={`btn ${stage === "all" ? "btn-primary" : ""}`}>All</a>
               {stages.map((s) => (
                 <a key={s} href={stageHref(s, sort, q)} className={`btn ${stage === s ? "btn-primary" : ""}`}>{s}</a>
               ))}
+              <a className="btn" href={`/api/barber-leads/export?stage=${encodeURIComponent(stage)}&q=${encodeURIComponent(q)}`}>Export CSV</a>
             </div>
 
-            <table className="mt-3 w-full min-w-[980px] text-sm">
+            <form className="mt-3 space-y-3">
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-black/20 p-2">
+                <select className="input" name="bulkStage" defaultValue="contacted">
+                  {stages.map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
+                <button className="btn" type="submit" formAction={bulkUpdateClientStage}>Set stage for selected</button>
+                <button className="btn" type="submit" formAction={bulkDeleteClientLeads}>Delete selected</button>
+                <span className="text-xs text-zinc-500">Tip: check rows below, then run a bulk action.</span>
+              </div>
+
+            <table className="w-full min-w-[980px] text-sm">
               <thead>
                 <tr className="border-b border-white/10 text-left text-zinc-400">
+                  <th className="p-2">Pick</th>
                   <th className="p-2">Business</th>
                   <th className="p-2">Contact</th>
                   <th className="p-2">Email</th>
@@ -182,7 +196,7 @@ export default async function BarberLeadsPage({
               <tbody>
                 {leads.length === 0 ? (
                   <tr>
-                    <td className="p-3 text-zinc-500" colSpan={8}>No leads in this filter yet.</td>
+                    <td className="p-3 text-zinc-500" colSpan={9}>No leads in this filter yet.</td>
                   </tr>
                 ) : (
                   leads.map((lead) => {
@@ -192,6 +206,9 @@ export default async function BarberLeadsPage({
 
                     return (
                       <tr key={lead.id} className="border-b border-white/5 align-top">
+                        <td className="p-2">
+                          <input type="checkbox" name="ids" value={lead.id} />
+                        </td>
                         <td className="p-2">
                           <p className="font-medium text-zinc-100">{lead.business}</p>
                           <p className="text-xs text-zinc-500">Updated {new Date(lead.updatedAt).toLocaleString()}</p>
@@ -208,17 +225,7 @@ export default async function BarberLeadsPage({
                             <span className="text-zinc-500">—</span>
                           )}
                         </td>
-                        <td className="p-2">
-                          <form action={updateClientStage} className="flex gap-2">
-                            <input type="hidden" name="id" value={lead.id} />
-                            <select className="input" name="stage" defaultValue={lead.stage}>
-                              {stages.map((s) => (
-                                <option key={s} value={s}>{s}</option>
-                              ))}
-                            </select>
-                            <button className="btn" type="submit">Save</button>
-                          </form>
-                        </td>
+                        <td className="p-2 text-zinc-300">{lead.stage}</td>
                         <td className="p-2 text-zinc-300">{lead.value ? `$${lead.value}` : "—"}</td>
                         <td className="p-2">
                           <div className="flex flex-col gap-2">
@@ -229,10 +236,7 @@ export default async function BarberLeadsPage({
                             ) : (
                               <span className="text-[11px] text-yellow-300">Needs valid email</span>
                             )}
-                            <form action={deleteClientLead}>
-                              <input type="hidden" name="id" value={lead.id} />
-                              <button className="btn" type="submit">Delete</button>
-                            </form>
+                            <span className="text-[11px] text-zinc-500">Use checkbox + Delete selected</span>
                           </div>
                         </td>
                       </tr>
@@ -241,6 +245,7 @@ export default async function BarberLeadsPage({
                 )}
               </tbody>
             </table>
+            </form>
           </div>
         </section>
       </div>
