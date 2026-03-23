@@ -4,6 +4,25 @@ import { prisma } from "@/lib/prisma";
 
 const stages = ["lead", "contacted", "proposal", "won", "lost"] as const;
 
+function outreachSubject(business: string) {
+  return `Quick idea to reduce no-shows at ${business}`;
+}
+
+function outreachBody(name: string, business: string) {
+  return `Hi ${name || "there"},
+
+Quick idea for ${business}: I help barbershops reduce no-shows and increase kept appointments with a simple reminder + follow-up system.
+
+If helpful, I can send a free 3-point booking flow audit for your shop.
+
+Best,
+Toluwani`;
+}
+
+function mailtoLink(email: string, subject: string, body: string) {
+  return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 export default async function BarberLeadsPage() {
   const allLeads = await prisma.clientLead.findMany({ orderBy: { updatedAt: "desc" } });
 
@@ -57,22 +76,41 @@ export default async function BarberLeadsPage() {
                     <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-300">{stage} ({stageLeads.length})</p>
                     <div className="space-y-2">
                       {stageLeads.length === 0 ? <p className="text-xs text-zinc-500">No leads</p> : null}
-                      {stageLeads.map((lead) => (
-                        <div key={lead.id} className="rounded-lg border border-white/10 bg-zinc-950/50 p-2">
-                          <p className="text-sm font-medium text-zinc-100">{lead.business}</p>
-                          <p className="text-xs text-zinc-400">{lead.name}</p>
-                          <p className="text-xs text-zinc-500">{lead.value ? `$${lead.value}` : "No value"}</p>
-                          <form action={updateClientStage} className="mt-2 flex gap-2">
-                            <input type="hidden" name="id" value={lead.id} />
-                            <select className="input" name="stage" defaultValue={lead.stage}>
-                              {stages.map((s) => (
-                                <option key={s} value={s}>{s}</option>
-                              ))}
-                            </select>
-                            <button className="btn" type="submit">Move</button>
-                          </form>
-                        </div>
-                      ))}
+                      {stageLeads.map((lead) => {
+                        const subject = outreachSubject(lead.business);
+                        const body = outreachBody(lead.name, lead.business);
+                        const canEmail = Boolean(lead.contactEmail);
+                        return (
+                          <div key={lead.id} className="rounded-lg border border-white/10 bg-zinc-950/50 p-2">
+                            <p className="text-sm font-medium text-zinc-100">{lead.business}</p>
+                            <p className="text-xs text-zinc-400">{lead.name}</p>
+                            <p className="text-xs text-zinc-500">{lead.value ? `$${lead.value}` : "No value"}</p>
+
+                            <div className="mt-2 space-y-1">
+                              {canEmail ? (
+                                <a
+                                  href={mailtoLink(lead.contactEmail || "", subject, body)}
+                                  className="btn inline-block w-full text-center"
+                                >
+                                  Compose Outreach Email
+                                </a>
+                              ) : (
+                                <p className="text-[11px] text-yellow-300">Add contact email to send outreach.</p>
+                              )}
+                            </div>
+
+                            <form action={updateClientStage} className="mt-2 flex gap-2">
+                              <input type="hidden" name="id" value={lead.id} />
+                              <select className="input" name="stage" defaultValue={lead.stage}>
+                                {stages.map((s) => (
+                                  <option key={s} value={s}>{s}</option>
+                                ))}
+                              </select>
+                              <button className="btn" type="submit">Move</button>
+                            </form>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 );
