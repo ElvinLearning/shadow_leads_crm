@@ -6,6 +6,12 @@ const CITY = process.env.BARBER_CITY || "Chicago, IL";
 const RADIUS_METERS = Number(process.env.BARBER_RADIUS_METERS || 25000);
 const LIMIT = Number(process.env.BARBER_LIMIT || 120);
 
+const OVERPASS_ENDPOINTS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass.openstreetmap.ru/api/interpreter",
+];
+
 function compact(s) {
   return String(s || "").trim();
 }
@@ -34,7 +40,6 @@ async function findEmailFromWebsite(website) {
 
     const html = await res.text();
 
-    // mailto first
     const mailto = html.match(/mailto:([^"'\s>]+)/i);
     if (mailto?.[1]) return compact(mailto[1]).toLowerCase();
 
@@ -55,9 +60,9 @@ async function geocodeCity(city) {
   return { lat: Number(data[0].lat), lon: Number(data[0].lon) };
 }
 
-async function fetchBarbersNear(lat, lon, radiusMeters, limit) {
-  const query = `
-[out:json][timeout:60];
+function buildOverpassQuery(lat, lon, radiusMeters, limit) {
+  return `
+[out:json][timeout:70];
 (
   node["shop"="hairdresser"](around:${radiusMeters},${lat},${lon});
   node["shop"="barber"](around:${radiusMeters},${lat},${lon});
@@ -68,8 +73,10 @@ async function fetchBarbersNear(lat, lon, radiusMeters, limit) {
 );
 out tags center ${limit};
 `;
+}
 
-  const res = await fetch("https://overpass-api.de/api/interpreter", {
+async function tryOverpass(endpoint, query) {
+  const res = await fetch(endpoint, {
     method: "POST",
     headers: {
       "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
@@ -77,10 +84,29 @@ out tags center ${limit};
     },
     body: `data=${encodeURIComponent(query)}`,
   });
-
-  if (!res.ok) throw new Error(`Overpass failed: ${res.status}`);
+  if (!res.ok) throw new Error(`${endpoint} -> ${res.status}`);
   const json = await res.json();
   return Array.isArray(json?.elements) ? json.elements : [];
+}
+
+async function fetchBarbersNear(lat, lon, radiusMeters, limit) {
+  const radiusCandidates = [radiusMeters, Math.round(radiusMeters * 0.6), Math.round(radiusMeters * 0.4)];
+
+  let lastErr = null;
+  for (const r of radiusCandidates) {
+    const query = buildOverpassQuery(lat, lon, r, limit);
+
+    for (const endpoint of OVERPASS_ENDPOINTS) {
+      try {
+        const elements = await tryOverpass(endpoint, query);
+        return { elements, endpoint, radius: r };
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+  }
+
+  throw new Error(`Overpass failed after retries: ${String(lastErr)}`);
 }
 
 function normalizeLead(el) {
@@ -153,7 +179,8 @@ async function upsertLead(lead) {
 async function main() {
   const startedAt = new Date();
   const { lat, lon } = await geocodeCity(CITY);
-  const raw = await fetchBarbersNear(lat, lon, RADIUS_METERS, LIMIT);
+  const fetched = await fetchBarbersNear(lat, lon, RADIUS_METERS, LIMIT);
+  const raw = fetched.elements;
 
   const normalized = raw.map(normalizeLead).filter((l) => l.business && (l.website || l.email));
 
@@ -162,10 +189,8 @@ async function main() {
 
   for (const lead of normalized) {
     let email = lead.email;
-    if (!email) {
-      email = await findEmailFromWebsite(lead.website);
-    }
-    if (!email) continue; // strict requirement
+    if (!email) email = await findEmailFromWebsite(lead.website);
+    if (!email) continue;
 
     const ok = await upsertLead({ ...lead, email });
     if (ok) inserted += 1;
@@ -175,6 +200,8 @@ async function main() {
   console.log("✅ Barber lead sync complete");
   console.table({
     city: CITY,
+    endpoint: fetched.endpoint,
+    radius_used: fetched.radius,
     fetched: raw.length,
     normalized: normalized.length,
     with_email: withEmail,
