@@ -19,10 +19,6 @@ Best,
 Toluwani`;
 }
 
-function mailtoLink(email: string, subject: string, body: string) {
-  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
-
 function gmailComposeLink(email: string, subject: string, body: string) {
   return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
@@ -95,9 +91,6 @@ export default async function BarberLeadsPage() {
                                 <>
                                   <a href={gmailComposeLink(lead.contactEmail || "", subject, body)} target="_blank" className="btn inline-block w-full text-center" rel="noreferrer">
                                     Open in Gmail
-                                  </a>
-                                  <a href={mailtoLink(lead.contactEmail || "", subject, body)} className="btn inline-block w-full text-center">
-                                    Open default Mail app
                                   </a>
                                 </>
                               ) : (
