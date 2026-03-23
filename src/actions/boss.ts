@@ -5,6 +5,11 @@ import { revalidatePath } from "next/cache";
 
 const JOB_QUERY = "data analyst cyber security junior software python sql";
 const BARBER_CITY = process.env.BARBER_CITY || "Chicago, IL";
+const OVERPASS_ENDPOINTS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass.openstreetmap.ru/api/interpreter",
+];
 
 function scoreJob(job: any) {
   const text = `${job.title} ${job.company_name} ${job.candidate_required_location || ""}`.toLowerCase();
@@ -112,6 +117,52 @@ async function refreshJobs() {
   return { fetched: jobs.length, inserted, error: null as string | null };
 }
 
+function buildOverpassQuery(lat: number, lon: number, radiusMeters: number, limit: number) {
+  return `
+[out:json][timeout:70];
+(
+  node["shop"="hairdresser"](around:${radiusMeters},${lat},${lon});
+  node["shop"="barber"](around:${radiusMeters},${lat},${lon});
+  node["amenity"="barber"](around:${radiusMeters},${lat},${lon});
+  way["shop"="hairdresser"](around:${radiusMeters},${lat},${lon});
+  way["shop"="barber"](around:${radiusMeters},${lat},${lon});
+  way["amenity"="barber"](around:${radiusMeters},${lat},${lon});
+);
+out tags center ${limit};
+`;
+}
+
+async function tryOverpass(endpoint: string, query: string) {
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded; charset=UTF-8", "user-agent": "life-os-boss/1.0" },
+    body: `data=${encodeURIComponent(query)}`,
+  });
+  if (!res.ok) throw new Error(`${endpoint} -> ${res.status}`);
+  const json = await res.json();
+  return Array.isArray(json?.elements) ? json.elements : [];
+}
+
+async function fetchBarbersNear(lat: number, lon: number, radiusMeters: number, limit: number) {
+  const radiusCandidates = [radiusMeters, Math.round(radiusMeters * 0.6), Math.round(radiusMeters * 0.4)];
+
+  let lastErr: unknown = null;
+  for (const r of radiusCandidates) {
+    const query = buildOverpassQuery(lat, lon, r, limit);
+
+    for (const endpoint of OVERPASS_ENDPOINTS) {
+      try {
+        const elements = await tryOverpass(endpoint, query);
+        return { elements, endpoint, radius: r };
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+  }
+
+  throw new Error(`Overpass failed after retries: ${String(lastErr)}`);
+}
+
 async function refreshBarberLeads() {
   try {
     const geocode = await fetch(
@@ -124,28 +175,7 @@ async function refreshBarberLeads() {
     const lon = Number(gjson?.[0]?.lon);
     if (!lat || !lon) return { fetched: 0, inserted: 0, error: "no geocode result" };
 
-    const query = `
-[out:json][timeout:60];
-(
-  node["shop"="hairdresser"](around:25000,${lat},${lon});
-  node["shop"="barber"](around:25000,${lat},${lon});
-  node["amenity"="barber"](around:25000,${lat},${lon});
-  way["shop"="hairdresser"](around:25000,${lat},${lon});
-  way["shop"="barber"](around:25000,${lat},${lon});
-  way["amenity"="barber"](around:25000,${lat},${lon});
-);
-out tags center 120;
-`;
-
-    const overpass = await fetch("https://overpass-api.de/api/interpreter", {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded; charset=UTF-8", "user-agent": "life-os-boss/1.0" },
-      body: `data=${encodeURIComponent(query)}`,
-    });
-    if (!overpass.ok) return { fetched: 0, inserted: 0, error: `overpass ${overpass.status}` };
-
-    const ojson = await overpass.json();
-    const elements = Array.isArray(ojson?.elements) ? ojson.elements : [];
+    const { elements } = await fetchBarbersNear(lat, lon, 25000, 120);
 
     let inserted = 0;
 
@@ -165,10 +195,7 @@ out tags center 120;
 
       const exists = await prisma.clientLead.findFirst({
         where: {
-          OR: [
-            { source: "osm-overpass", externalId },
-            { business, contactEmail: email },
-          ],
+          OR: [{ source: "osm-overpass", externalId }, { business, contactEmail: email }],
         },
         select: { id: true },
       });
