@@ -169,15 +169,17 @@ async function refreshBarberLeads() {
       `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(BARBER_CITY)}&limit=1`,
       { headers: { "user-agent": "life-os-boss/1.0" } }
     );
-    if (!geocode.ok) return { fetched: 0, inserted: 0, error: `geocode ${geocode.status}` };
+    if (!geocode.ok) return { fetched: 0, validEmail: 0, duplicates: 0, inserted: 0, error: `geocode ${geocode.status}` };
     const gjson = await geocode.json();
     const lat = Number(gjson?.[0]?.lat);
     const lon = Number(gjson?.[0]?.lon);
-    if (!lat || !lon) return { fetched: 0, inserted: 0, error: "no geocode result" };
+    if (!lat || !lon) return { fetched: 0, validEmail: 0, duplicates: 0, inserted: 0, error: "no geocode result" };
 
     const { elements } = await fetchBarbersNear(lat, lon, 25000, 120);
 
     let inserted = 0;
+    let validEmail = 0;
+    let duplicates = 0;
 
     for (const el of elements) {
       const t = el.tags || {};
@@ -190,6 +192,7 @@ async function refreshBarberLeads() {
         email = await findEmailFromWebsite(website);
       }
       if (!isValidEmail(email)) continue; // strict: only keep leads with email
+      validEmail += 1;
 
       const externalId = `${el.type}-${el.id}`;
 
@@ -199,7 +202,10 @@ async function refreshBarberLeads() {
         },
         select: { id: true },
       });
-      if (exists) continue;
+      if (exists) {
+        duplicates += 1;
+        continue;
+      }
 
       await prisma.clientLead.create({
         data: {
@@ -219,9 +225,9 @@ async function refreshBarberLeads() {
       inserted += 1;
     }
 
-    return { fetched: elements.length, inserted, error: null as string | null };
+    return { fetched: elements.length, validEmail, duplicates, inserted, error: null as string | null };
   } catch (e) {
-    return { fetched: 0, inserted: 0, error: String(e) };
+    return { fetched: 0, validEmail: 0, duplicates: 0, inserted: 0, error: String(e) };
   }
 }
 
@@ -299,7 +305,7 @@ export async function runLeadRefreshOnly() {
 
   const summary = barber.error
     ? `Lead refresh failed · ${barber.error}`
-    : `Lead refresh complete · +${barber.inserted} barber leads`;
+    : `Lead refresh · fetched ${barber.fetched} · valid ${barber.validEmail} · dupes ${barber.duplicates} · +${barber.inserted} new`;
 
   await prisma.missionRun.create({
     data: {
