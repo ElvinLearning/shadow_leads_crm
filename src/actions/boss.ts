@@ -5,6 +5,9 @@ import { revalidatePath } from "next/cache";
 
 const JOB_QUERY = "data analyst cyber security junior software python sql";
 const BARBER_CITY = process.env.BARBER_CITY || "Chicago, IL";
+const BARBER_CITIES =
+  process.env.BARBER_CITIES ||
+  [BARBER_CITY, "Evanston, IL", "Oak Park, IL", "Skokie, IL", "Cicero, IL"].join(";");
 const OVERPASS_ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",
   "https://overpass.kumi.systems/api/interpreter",
@@ -163,69 +166,93 @@ async function fetchBarbersNear(lat: number, lon: number, radiusMeters: number, 
   throw new Error(`Overpass failed after retries: ${String(lastErr)}`);
 }
 
+async function geocodeCity(city: string) {
+  const geocode = await fetch(
+    `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(city)}&limit=1`,
+    { headers: { "user-agent": "life-os-boss/1.0" } }
+  );
+  if (!geocode.ok) throw new Error(`geocode ${geocode.status}`);
+  const gjson = await geocode.json();
+  const lat = Number(gjson?.[0]?.lat);
+  const lon = Number(gjson?.[0]?.lon);
+  if (!lat || !lon) throw new Error(`no geocode result for ${city}`);
+  return { lat, lon };
+}
+
 async function refreshBarberLeads() {
   try {
-    const geocode = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(BARBER_CITY)}&limit=1`,
-      { headers: { "user-agent": "life-os-boss/1.0" } }
-    );
-    if (!geocode.ok) return { fetched: 0, validEmail: 0, duplicates: 0, inserted: 0, error: `geocode ${geocode.status}` };
-    const gjson = await geocode.json();
-    const lat = Number(gjson?.[0]?.lat);
-    const lon = Number(gjson?.[0]?.lon);
-    if (!lat || !lon) return { fetched: 0, validEmail: 0, duplicates: 0, inserted: 0, error: "no geocode result" };
-
-    const { elements } = await fetchBarbersNear(lat, lon, 25000, 120);
+    const searchCities = Array.from(
+      new Set(
+        String(BARBER_CITIES)
+          .split(";")
+          .map((c) => c.trim())
+          .filter(Boolean)
+      )
+    ).slice(0, 6);
 
     let inserted = 0;
     let validEmail = 0;
     let duplicates = 0;
+    let fetched = 0;
 
-    for (const el of elements) {
-      const t = el.tags || {};
-      const business = String(t.name || t.brand || "").trim();
-      const phone = String(t.phone || t["contact:phone"] || "").trim();
-      const website = String(t.website || t["contact:website"] || "").trim();
-      let email = String(t.email || t["contact:email"] || "").trim().toLowerCase();
-      if (!business) continue;
-      if (!email) {
-        email = await findEmailFromWebsite(website);
-      }
-      if (!isValidEmail(email)) continue; // strict: only keep leads with email
-      validEmail += 1;
-
-      const externalId = `${el.type}-${el.id}`;
-
-      const exists = await prisma.clientLead.findFirst({
-        where: {
-          OR: [{ source: "osm-overpass", externalId }, { business, contactEmail: email }],
-        },
-        select: { id: true },
-      });
-      if (exists) {
-        duplicates += 1;
+    for (const city of searchCities) {
+      let elements: any[] = [];
+      try {
+        const { lat, lon } = await geocodeCity(city);
+        const result = await fetchBarbersNear(lat, lon, 25000, 120);
+        elements = result.elements;
+      } catch {
         continue;
       }
 
-      await prisma.clientLead.create({
-        data: {
-          name: "Owner/Manager",
-          business,
-          stage: "lead",
-          value: 500,
-          notes: `[barber] source: osm-overpass | city: ${BARBER_CITY}`,
-          contactEmail: email,
-          contactPhone: phone || null,
-          website: website || null,
-          source: "osm-overpass",
-          externalId,
-          matchScore: scoreLead({ website, phone }),
-        },
-      });
-      inserted += 1;
+      fetched += elements.length;
+
+      for (const el of elements) {
+        const t = el.tags || {};
+        const business = String(t.name || t.brand || "").trim();
+        const phone = String(t.phone || t["contact:phone"] || "").trim();
+        const website = String(t.website || t["contact:website"] || "").trim();
+        let email = String(t.email || t["contact:email"] || "").trim().toLowerCase();
+        if (!business) continue;
+        if (!email) {
+          email = await findEmailFromWebsite(website);
+        }
+        if (!isValidEmail(email)) continue; // strict: only keep leads with email
+        validEmail += 1;
+
+        const externalId = `${el.type}-${el.id}`;
+
+        const exists = await prisma.clientLead.findFirst({
+          where: {
+            OR: [{ source: "osm-overpass", externalId }, { business, contactEmail: email }],
+          },
+          select: { id: true },
+        });
+        if (exists) {
+          duplicates += 1;
+          continue;
+        }
+
+        await prisma.clientLead.create({
+          data: {
+            name: "Owner/Manager",
+            business,
+            stage: "lead",
+            value: 500,
+            notes: `[barber] source: osm-overpass | city: ${city}`,
+            contactEmail: email,
+            contactPhone: phone || null,
+            website: website || null,
+            source: "osm-overpass",
+            externalId,
+            matchScore: scoreLead({ website, phone }),
+          },
+        });
+        inserted += 1;
+      }
     }
 
-    return { fetched: elements.length, validEmail, duplicates, inserted, error: null as string | null };
+    return { fetched, validEmail, duplicates, inserted, error: null as string | null };
   } catch (e) {
     return { fetched: 0, validEmail: 0, duplicates: 0, inserted: 0, error: String(e) };
   }
