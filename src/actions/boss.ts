@@ -57,7 +57,7 @@ async function findEmailFromWebsite(website?: string | null) {
 }
 
 function outreachDraft(lead: any) {
-  return `Subject: Quick idea for ${lead.business}'s bookings\n\nHi ${lead.name},\n\nI help barbershops reduce no-shows and increase booked appointments with a simple system: reminders + confirmations + follow-up.\n\nIf useful, I can send a free 3-point audit for your booking flow.\n\nBest,\nToluwani`;
+  return `Subject: Quick idea for ${lead.business}'s bookings\n\nHi ${lead.name},\n\nI help barbershops reduce no-shows and increase booked appointments with a simple system: reminders + confirmations + follow-up.\n\nIf useful, I can send a free 3-point audit for your booking flow.\n\nBest regards,\nCozy Digital\nhello@cozydigital.org`;
 }
 
 async function refreshJobs() {

@@ -23,8 +23,9 @@ Quick idea for ${business}: I help barbershops reduce no-shows and increase kept
 
 If helpful, I can send a free 3-point booking flow audit for your shop.
 
-Best,
-Toluwani`;
+Best regards,
+Cozy Digital
+hello@cozydigital.org`;
 }
 
 function gmailComposeLink(email: string, subject: string, body: string) {

@@ -7,7 +7,7 @@ function resumeDraft(job) {
 }
 
 function outreachDraft(lead) {
-  return `Subject: Quick idea for ${lead.business}'s website performance\n\nHi ${lead.name},\n\nI’m a local web builder in Chicago and noticed ${lead.business} may have room to improve online conversion flow. I help businesses improve:\n- mobile speed + cleaner first impression\n- clearer calls-to-action\n- lead/booking conversion\n\nIf useful, I can send a no-pressure mini audit with 3 improvements specific to your site.\n\nBest,\nToluwani\n\nOffer Angle:\n- Starter single-page redesign\n- Fast turnaround\n- Optional monthly maintenance`;
+  return `Subject: Quick idea for ${lead.business}'s website performance\n\nHi ${lead.name},\n\nI’m a local web builder in Chicago and noticed ${lead.business} may have room to improve online conversion flow. I help businesses improve:\n- mobile speed + cleaner first impression\n- clearer calls-to-action\n- lead/booking conversion\n\nIf useful, I can send a no-pressure mini audit with 3 improvements specific to your site.\n\nBest regards,\nCozy Digital\nhello@cozydigital.org\n\nOffer Angle:\n- Starter single-page redesign\n- Fast turnaround\n- Optional monthly maintenance`;
 }
 
 async function run() {
