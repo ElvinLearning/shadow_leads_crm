@@ -4,6 +4,14 @@ import { prisma } from "@/lib/prisma";
 
 const stages = ["lead", "contacted", "proposal", "won", "lost"] as const;
 
+
+function isValidEmail(email?: string | null) {
+  if (!email) return false;
+  const e = email.trim();
+  if (e.length < 6 || e.length > 254) return false;
+  return /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(e);
+}
+
 function outreachSubject(business: string) {
   return `Quick idea to reduce no-shows at ${business}`;
 }
@@ -79,7 +87,7 @@ export default async function BarberLeadsPage() {
                       {stageLeads.map((lead) => {
                         const subject = outreachSubject(lead.business);
                         const body = outreachBody(lead.name, lead.business);
-                        const canEmail = Boolean(lead.contactEmail);
+                        const canEmail = isValidEmail(lead.contactEmail);
                         return (
                           <div key={lead.id} className="rounded-lg border border-white/10 bg-zinc-950/50 p-2">
                             <p className="text-sm font-medium text-zinc-100">{lead.business}</p>

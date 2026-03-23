@@ -24,6 +24,13 @@ function scoreLead({ website, phone, ratingHint }) {
   return Math.min(99, Math.max(1, score));
 }
 
+function isValidEmail(email) {
+  if (!email) return false;
+  const e = String(email).trim();
+  if (e.length < 6 || e.length > 254) return false;
+  return /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(e);
+}
+
 function extractFirstEmail(text) {
   const m = String(text || "").match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
   return m?.[0]?.toLowerCase() || "";
@@ -190,7 +197,7 @@ async function main() {
   for (const lead of normalized) {
     let email = lead.email;
     if (!email) email = await findEmailFromWebsite(lead.website);
-    if (!email) continue;
+    if (!isValidEmail(email)) continue;
 
     const ok = await upsertLead({ ...lead, email });
     if (ok) inserted += 1;

@@ -30,6 +30,13 @@ function resumeDraft(job: any) {
 }
 
 
+function isValidEmail(email?: string | null) {
+  if (!email) return false;
+  const e = String(email).trim();
+  if (e.length < 6 || e.length > 254) return false;
+  return /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(e);
+}
+
 function extractFirstEmail(text: string) {
   const m = String(text || "").match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
   return m?.[0]?.toLowerCase() || "";
@@ -138,7 +145,7 @@ out tags center 120;
       if (!email) {
         email = await findEmailFromWebsite(website);
       }
-      if (!email) continue; // strict: only keep leads with email
+      if (!isValidEmail(email)) continue; // strict: only keep leads with email
 
       const externalId = `${el.type}-${el.id}`;
 
