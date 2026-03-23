@@ -191,6 +191,20 @@ export async function updateClientDetails(formData: FormData) {
   revalidatePath("/dashboard");
 }
 
+export async function deleteClientLead(formData: FormData) {
+  const id = clean(formData.get("id"));
+  if (!id) return;
+
+  await prisma.draftItem.deleteMany({ where: { kind: "client_outreach", sourceId: id } });
+  await prisma.clientLead.delete({ where: { id } });
+
+  revalidatePath("/clients");
+  revalidatePath("/barber-leads");
+  revalidatePath("/dashboard");
+  revalidatePath("/approvals");
+  revalidatePath("/inbox");
+}
+
 export async function createWeeklyReview(formData: FormData) {
   const wins = clean(formData.get("wins"));
   const blockers = clean(formData.get("blockers"));

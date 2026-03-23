@@ -1,9 +1,12 @@
 import DashboardShell from "@/components/dashboard/shell";
-import { createClientLead, updateClientStage } from "@/actions/tracker";
+import { createClientLead, deleteClientLead, updateClientStage } from "@/actions/tracker";
 import { prisma } from "@/lib/prisma";
 
 const stages = ["lead", "contacted", "proposal", "won", "lost"] as const;
+const sortOptions = ["updated_desc", "updated_asc", "business_asc", "business_desc", "value_desc", "value_asc"] as const;
 
+type StageFilter = "all" | (typeof stages)[number];
+type SortFilter = (typeof sortOptions)[number];
 
 function isValidEmail(email?: string | null) {
   if (!email) return false;
@@ -50,13 +53,58 @@ function gmailComposeLink(email: string, subject: string, body: string) {
   return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-export default async function BarberLeadsPage() {
+function stageHref(stage: StageFilter, sort: SortFilter, q: string) {
+  const params = new URLSearchParams();
+  params.set("stage", stage);
+  params.set("sort", sort);
+  if (q) params.set("q", q);
+  return `/barber-leads?${params.toString()}`;
+}
+
+export default async function BarberLeadsPage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = (await searchParams) || {};
+  const stageParam = String(params.stage || "all") as StageFilter;
+  const sortParam = String(params.sort || "updated_desc") as SortFilter;
+  const q = String(params.q || "").trim().toLowerCase();
+
+  const stage = (["all", ...stages] as const).includes(stageParam) ? stageParam : "all";
+  const sort = sortOptions.includes(sortParam) ? sortParam : "updated_desc";
+
   const allLeads = await prisma.clientLead.findMany({ orderBy: { updatedAt: "desc" } });
 
-  const leads = allLeads.filter((l) => {
+  const barberLeads = allLeads.filter((l) => {
     const b = (l.business || "").toLowerCase();
     const n = (l.notes || "").toLowerCase();
     return b.includes("barber") || n.includes("[barber]") || n.includes("barbershop");
+  });
+
+  const filtered = barberLeads.filter((l) => {
+    if (stage !== "all" && l.stage !== stage) return false;
+    if (!q) return true;
+    const hay = `${l.business} ${l.name} ${l.contactEmail || ""} ${l.contactPhone || ""} ${l.website || ""} ${l.notes || ""}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  const leads = [...filtered].sort((a, b) => {
+    switch (sort) {
+      case "updated_asc":
+        return new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime();
+      case "business_asc":
+        return a.business.localeCompare(b.business);
+      case "business_desc":
+        return b.business.localeCompare(a.business);
+      case "value_desc":
+        return (b.value || 0) - (a.value || 0);
+      case "value_asc":
+        return (a.value || 0) - (b.value || 0);
+      case "updated_desc":
+      default:
+        return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+    }
   });
 
   const value = leads.reduce((sum, l) => sum + (l.value ?? 0), 0);
@@ -65,13 +113,13 @@ export default async function BarberLeadsPage() {
     <DashboardShell>
       <div className="space-y-6">
         <div className="glass p-5">
-          <h1 className="text-xl font-semibold">Barbershop Leads</h1>
-          <p className="mt-1 text-sm text-zinc-300">Add barber prospects, track stage movement, and manage outreach progress.</p>
+          <h1 className="text-xl font-semibold">Barbershop Leads Spreadsheet</h1>
+          <p className="mt-1 text-sm text-zinc-300">Table view with tabs, sorting, search, stage control, email compose, and delete.</p>
         </div>
 
         <section className="grid gap-4 sm:grid-cols-3">
-          <Stat title="Total Leads" value={String(leads.length)} />
-          <Stat title="Pipeline Value" value={`$${value.toLocaleString()}`} />
+          <Stat title="Visible Leads" value={String(leads.length)} />
+          <Stat title="Visible Pipeline Value" value={`$${value.toLocaleString()}`} />
           <Stat title="Won" value={String(leads.filter((l) => l.stage === "won").length)} />
         </section>
 
@@ -93,55 +141,106 @@ export default async function BarberLeadsPage() {
             <button className="btn btn-primary" type="submit">Add Lead</button>
           </form>
 
-          <div className="glass p-5 lg:col-span-2">
-            <h2 className="mb-3 text-lg font-semibold">Pipeline Board</h2>
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {stages.map((stage) => {
-                const stageLeads = leads.filter((l) => l.stage === stage);
-                return (
-                  <div key={stage} className="rounded-xl border border-white/10 bg-black/20 p-3">
-                    <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-300">{stage} ({stageLeads.length})</p>
-                    <div className="space-y-2">
-                      {stageLeads.length === 0 ? <p className="text-xs text-zinc-500">No leads</p> : null}
-                      {stageLeads.map((lead) => {
-                        const subject = outreachSubject(lead.business);
-                        const body = outreachBody(lead.name, lead.business);
-                        const canEmail = isValidEmail(lead.contactEmail);
-                        return (
-                          <div key={lead.id} className="rounded-lg border border-white/10 bg-zinc-950/50 p-2">
-                            <p className="text-sm font-medium text-zinc-100">{lead.business}</p>
-                            <p className="text-xs text-zinc-400">{lead.name}</p>
-                            <p className="text-xs text-zinc-500">{lead.value ? `$${lead.value}` : "No value"}</p>
+          <div className="glass p-5 lg:col-span-2 overflow-x-auto">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">Leads Table</h2>
+              <form method="get" className="flex flex-wrap gap-2">
+                <input type="hidden" name="stage" value={stage} />
+                <input name="q" defaultValue={q} className="input" placeholder="Search business/email/notes" />
+                <select name="sort" defaultValue={sort} className="input">
+                  <option value="updated_desc">Newest update</option>
+                  <option value="updated_asc">Oldest update</option>
+                  <option value="business_asc">Business A-Z</option>
+                  <option value="business_desc">Business Z-A</option>
+                  <option value="value_desc">Value high-low</option>
+                  <option value="value_asc">Value low-high</option>
+                </select>
+                <button className="btn" type="submit">Apply</button>
+              </form>
+            </div>
 
-                            <div className="mt-2 space-y-1">
-                              {canEmail ? (
-                                <>
-                                  <a href={gmailComposeLink(lead.contactEmail || "", subject, body)} target="_blank" className="btn inline-block w-full text-center" rel="noreferrer">
-                                    Open in Gmail
-                                  </a>
-                                </>
-                              ) : (
-                                <p className="text-[11px] text-yellow-300">Add contact email to send outreach.</p>
-                              )}
-                            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <a href={stageHref("all", sort, q)} className={`btn ${stage === "all" ? "btn-primary" : ""}`}>All</a>
+              {stages.map((s) => (
+                <a key={s} href={stageHref(s, sort, q)} className={`btn ${stage === s ? "btn-primary" : ""}`}>{s}</a>
+              ))}
+            </div>
 
-                            <form action={updateClientStage} className="mt-2 flex gap-2">
+            <table className="mt-3 w-full min-w-[980px] text-sm">
+              <thead>
+                <tr className="border-b border-white/10 text-left text-zinc-400">
+                  <th className="p-2">Business</th>
+                  <th className="p-2">Contact</th>
+                  <th className="p-2">Email</th>
+                  <th className="p-2">Phone</th>
+                  <th className="p-2">Website</th>
+                  <th className="p-2">Stage</th>
+                  <th className="p-2">Value</th>
+                  <th className="p-2">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {leads.length === 0 ? (
+                  <tr>
+                    <td className="p-3 text-zinc-500" colSpan={8}>No leads in this filter yet.</td>
+                  </tr>
+                ) : (
+                  leads.map((lead) => {
+                    const subject = outreachSubject(lead.business);
+                    const body = outreachBody(lead.name, lead.business);
+                    const canEmail = isValidEmail(lead.contactEmail);
+
+                    return (
+                      <tr key={lead.id} className="border-b border-white/5 align-top">
+                        <td className="p-2">
+                          <p className="font-medium text-zinc-100">{lead.business}</p>
+                          <p className="text-xs text-zinc-500">Updated {new Date(lead.updatedAt).toLocaleString()}</p>
+                        </td>
+                        <td className="p-2 text-zinc-300">{lead.name}</td>
+                        <td className="p-2">
+                          {canEmail ? <span className="text-zinc-200">{lead.contactEmail}</span> : <span className="text-yellow-300">Invalid / missing</span>}
+                        </td>
+                        <td className="p-2 text-zinc-300">{lead.contactPhone || "—"}</td>
+                        <td className="p-2">
+                          {lead.website ? (
+                            <a className="text-blue-300 underline" href={lead.website} target="_blank" rel="noreferrer">{lead.website}</a>
+                          ) : (
+                            <span className="text-zinc-500">—</span>
+                          )}
+                        </td>
+                        <td className="p-2">
+                          <form action={updateClientStage} className="flex gap-2">
+                            <input type="hidden" name="id" value={lead.id} />
+                            <select className="input" name="stage" defaultValue={lead.stage}>
+                              {stages.map((s) => (
+                                <option key={s} value={s}>{s}</option>
+                              ))}
+                            </select>
+                            <button className="btn" type="submit">Save</button>
+                          </form>
+                        </td>
+                        <td className="p-2 text-zinc-300">{lead.value ? `$${lead.value}` : "—"}</td>
+                        <td className="p-2">
+                          <div className="flex flex-col gap-2">
+                            {canEmail ? (
+                              <a href={gmailComposeLink(lead.contactEmail || "", subject, body)} target="_blank" className="btn text-center" rel="noreferrer">
+                                Open in Gmail
+                              </a>
+                            ) : (
+                              <span className="text-[11px] text-yellow-300">Needs valid email</span>
+                            )}
+                            <form action={deleteClientLead}>
                               <input type="hidden" name="id" value={lead.id} />
-                              <select className="input" name="stage" defaultValue={lead.stage}>
-                                {stages.map((s) => (
-                                  <option key={s} value={s}>{s}</option>
-                                ))}
-                              </select>
-                              <button className="btn" type="submit">Move</button>
+                              <button className="btn" type="submit">Delete</button>
                             </form>
                           </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
           </div>
         </section>
       </div>
