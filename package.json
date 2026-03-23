@@ -12,7 +12,9 @@
     "drafts": "node scripts/generate-drafts.mjs",
     "pipeline": "npm run sync && npm run drafts",
     "missions": "node scripts/run-missions.mjs",
-    "missions:loop": "while true; do npm run missions; sleep 21600; done"
+    "missions:loop": "while true; do npm run missions; sleep 21600; done",
+    "barber:sync": "node scripts/barber-leads-sync.mjs",
+    "barber:sync:daily": "while true; do npm run barber:sync; sleep 86400; done"
   },
   "dependencies": {
     "@prisma/client": "^6.7.0",

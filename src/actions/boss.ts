@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 
 const JOB_QUERY = "data analyst cyber security junior software python sql";
+const BARBER_CITY = process.env.BARBER_CITY || "Chicago, IL";
 
 function scoreJob(job: any) {
   const text = `${job.title} ${job.company_name} ${job.candidate_required_location || ""}`.toLowerCase();
@@ -14,6 +15,13 @@ function scoreJob(job: any) {
   if (text.includes("python") || text.includes("sql")) score += 10;
   if (text.includes("junior") || text.includes("entry")) score += 8;
   if (text.includes("intern")) score -= 10;
+  return Math.max(1, Math.min(99, score));
+}
+
+function scoreLead({ website, phone }: { website?: string; phone?: string }) {
+  let score = 55;
+  if (website) score += 15;
+  if (phone) score += 10;
   return Math.max(1, Math.min(99, score));
 }
 
@@ -63,6 +71,88 @@ async function refreshJobs() {
   return { fetched: jobs.length, inserted, error: null as string | null };
 }
 
+async function refreshBarberLeads() {
+  try {
+    const geocode = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(BARBER_CITY)}&limit=1`,
+      { headers: { "user-agent": "life-os-boss/1.0" } }
+    );
+    if (!geocode.ok) return { fetched: 0, inserted: 0, error: `geocode ${geocode.status}` };
+    const gjson = await geocode.json();
+    const lat = Number(gjson?.[0]?.lat);
+    const lon = Number(gjson?.[0]?.lon);
+    if (!lat || !lon) return { fetched: 0, inserted: 0, error: "no geocode result" };
+
+    const query = `
+[out:json][timeout:60];
+(
+  node["shop"="hairdresser"](around:25000,${lat},${lon});
+  node["shop"="barber"](around:25000,${lat},${lon});
+  node["amenity"="barber"](around:25000,${lat},${lon});
+  way["shop"="hairdresser"](around:25000,${lat},${lon});
+  way["shop"="barber"](around:25000,${lat},${lon});
+  way["amenity"="barber"](around:25000,${lat},${lon});
+);
+out tags center 120;
+`;
+
+    const overpass = await fetch("https://overpass-api.de/api/interpreter", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded; charset=UTF-8", "user-agent": "life-os-boss/1.0" },
+      body: `data=${encodeURIComponent(query)}`,
+    });
+    if (!overpass.ok) return { fetched: 0, inserted: 0, error: `overpass ${overpass.status}` };
+
+    const ojson = await overpass.json();
+    const elements = Array.isArray(ojson?.elements) ? ojson.elements : [];
+
+    let inserted = 0;
+
+    for (const el of elements) {
+      const t = el.tags || {};
+      const business = String(t.name || t.brand || "").trim();
+      const phone = String(t.phone || t["contact:phone"] || "").trim();
+      const website = String(t.website || t["contact:website"] || "").trim();
+      if (!business) continue;
+      if (!phone && !website) continue; // real contact signal only
+
+      const externalId = `${el.type}-${el.id}`;
+
+      const exists = await prisma.clientLead.findFirst({
+        where: {
+          OR: [
+            { source: "osm-overpass", externalId },
+            ...(phone ? [{ business, contactPhone: phone }] : []),
+            ...(website ? [{ business, website }] : []),
+          ],
+        },
+        select: { id: true },
+      });
+      if (exists) continue;
+
+      await prisma.clientLead.create({
+        data: {
+          name: "Owner/Manager",
+          business,
+          stage: "lead",
+          value: 500,
+          notes: `[barber] source: osm-overpass | city: ${BARBER_CITY}`,
+          contactPhone: phone || null,
+          website: website || null,
+          source: "osm-overpass",
+          externalId,
+          matchScore: scoreLead({ website, phone }),
+        },
+      });
+      inserted += 1;
+    }
+
+    return { fetched: elements.length, inserted, error: null as string | null };
+  } catch (e) {
+    return { fetched: 0, inserted: 0, error: String(e) };
+  }
+}
+
 async function generateDrafts() {
   const jobs = await prisma.jobApplication.findMany({
     where: { stage: "discovered", link: { startsWith: "http" }, source: { notIn: ["seed", "mock", "test"] } },
@@ -103,12 +193,13 @@ export async function runBossCycle() {
   const startedAt = new Date();
 
   const refresh = await refreshJobs();
+  const barber = await refreshBarberLeads();
   const drafts = await generateDrafts();
 
   const pendingApprovals = await prisma.draftItem.count({ where: { status: "pending" } });
   const discoveredJobs = await prisma.jobApplication.count({ where: { stage: "discovered" } });
 
-  const summary = `GO cycle complete · +${refresh.inserted} jobs imported · ${drafts.created} drafts refreshed · ${pendingApprovals} approvals pending`;
+  const summary = `GO cycle complete · +${refresh.inserted} jobs · +${barber.inserted} barber leads · ${drafts.created} drafts · ${pendingApprovals} approvals pending`;
 
   await prisma.missionRun.create({
     data: {
@@ -116,7 +207,7 @@ export async function runBossCycle() {
       mission: "go-cycle",
       status: "success",
       summary,
-      details: JSON.stringify({ refresh, drafts, pendingApprovals, discoveredJobs }, null, 2),
+      details: JSON.stringify({ refresh, barber, drafts, pendingApprovals, discoveredJobs }, null, 2),
       startedAt,
       finishedAt: new Date(),
     },
@@ -127,4 +218,5 @@ export async function runBossCycle() {
   revalidatePath("/missions");
   revalidatePath("/jobs");
   revalidatePath("/approvals");
+  revalidatePath("/barber-leads");
 }
