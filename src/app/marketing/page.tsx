@@ -62,6 +62,33 @@ export default async function MarketingPage() {
           </div>
 
           <div className="glass p-5">
+            <h2 className="text-lg font-semibold">Outreach Tool Decision (Locked)</h2>
+            <p className="mt-2 text-sm text-zinc-300">Use the lightest stack that gets replies fastest. Upgrade only when volume proves it.</p>
+            <div className="mt-3 grid gap-3 md:grid-cols-3">
+              <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+                <p className="text-xs uppercase tracking-wide text-zinc-500">Now</p>
+                <p className="mt-1 text-sm font-semibold text-zinc-100">Gmail + /barber-leads</p>
+                <p className="mt-1 text-xs text-zinc-400">Use hello@cozydigital.org and send 20-30/day manually.</p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+                <p className="text-xs uppercase tracking-wide text-zinc-500">When replies start</p>
+                <p className="mt-1 text-sm font-semibold text-zinc-100">Move to Saleshandy</p>
+                <p className="mt-1 text-xs text-zinc-400">At 40-120/day, add warmup, inbox rotation, and simple sequence automation.</p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+                <p className="text-xs uppercase tracking-wide text-zinc-500">Later scale</p>
+                <p className="mt-1 text-sm font-semibold text-zinc-100">Apollo (optional)</p>
+                <p className="mt-1 text-xs text-zinc-400">Only when you need heavier CRM + team workflows.</p>
+              </div>
+            </div>
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-zinc-300">
+              <li>Week 1 send cap: 20-30/day from one mailbox.</li>
+              <li>Include opt-out language in every cold email ("reply pass").</li>
+              <li>Primary KPI: replies and booked calls, not send volume.</li>
+            </ul>
+          </div>
+
+          <div className="glass p-5">
             <h2 className="text-lg font-semibold">Offer Snapshot</h2>
             <p className="mt-2 text-sm text-zinc-300">{barberPositioning}</p>
             <p className="mt-2 text-xs text-zinc-400">{barberOffer.name} · Setup {barberOffer.setup} · Monthly {barberOffer.monthly}</p>

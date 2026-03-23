@@ -32,9 +32,23 @@ function resumeDraft(job: any) {
 
 function isValidEmail(email?: string | null) {
   if (!email) return false;
-  const e = String(email).trim();
+  const e = String(email).trim().toLowerCase();
   if (e.length < 6 || e.length > 254) return false;
-  return /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(e);
+  if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(e)) return false;
+  if (e.includes("..")) return false;
+
+  const [local, domain] = e.split("@");
+  if (!local || !domain) return false;
+  if (local.startsWith(".") || local.endsWith(".")) return false;
+  if (domain.startsWith("-") || domain.endsWith("-")) return false;
+
+  const blockedDomains = new Set(["example.com", "test.com", "email.com", "domain.com"]);
+  if (blockedDomains.has(domain)) return false;
+
+  const labels = domain.split(".");
+  if (labels.some((l) => !l || l.startsWith("-") || l.endsWith("-"))) return false;
+
+  return true;
 }
 
 function extractFirstEmail(text: string) {
@@ -57,7 +71,7 @@ async function findEmailFromWebsite(website?: string | null) {
 }
 
 function outreachDraft(lead: any) {
-  return `Subject: Quick idea for ${lead.business}'s bookings\n\nHi ${lead.name},\n\nI help barbershops reduce no-shows and increase booked appointments with a simple system: reminders + confirmations + follow-up.\n\nIf useful, I can send a free 3-point audit for your booking flow.\n\nBest regards,\nCozy Digital\nhello@cozydigital.org`;
+  return `Subject: Quick idea to reduce no-shows at ${lead.business}\n\nHi ${lead.name},\n\nI took a quick look at ${lead.business} and saw an opportunity to recover missed appointments.\n\nI help barbershops reduce no-shows with a lightweight reminder + confirmation flow (no platform switch required).\n\nIf useful, I can send a free 3-point booking-flow audit for ${lead.business}.\n\nBest regards,\nCozy Digital\nhello@cozydigital.org\n\nP.S. If this isn't relevant, reply \"pass\" and I won't follow up again.`;
 }
 
 async function refreshJobs() {

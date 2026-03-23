@@ -7,7 +7,7 @@ function resumeDraft(job) {
 }
 
 function outreachDraft(lead) {
-  return `Subject: Quick idea for ${lead.business}'s website performance\n\nHi ${lead.name},\n\nI’m a local web builder in Chicago and noticed ${lead.business} may have room to improve online conversion flow. I help businesses improve:\n- mobile speed + cleaner first impression\n- clearer calls-to-action\n- lead/booking conversion\n\nIf useful, I can send a no-pressure mini audit with 3 improvements specific to your site.\n\nBest regards,\nCozy Digital\nhello@cozydigital.org\n\nOffer Angle:\n- Starter single-page redesign\n- Fast turnaround\n- Optional monthly maintenance`;
+  return `Subject: Quick idea to reduce no-shows at ${lead.business}\n\nHi ${lead.name},\n\nI took a quick look at ${lead.business} and saw an opportunity to recover missed appointments.\n\nI help barbershops reduce no-shows with a lightweight reminder + confirmation flow (no platform switch required).\n\nIf useful, I can send a free 3-point booking-flow audit for ${lead.business}.\n\nBest regards,\nCozy Digital\nhello@cozydigital.org\n\nP.S. If this isn't relevant, reply \"pass\" and I won't follow up again.`;
 }
 
 async function run() {

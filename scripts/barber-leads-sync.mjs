@@ -26,9 +26,23 @@ function scoreLead({ website, phone, ratingHint }) {
 
 function isValidEmail(email) {
   if (!email) return false;
-  const e = String(email).trim();
+  const e = String(email).trim().toLowerCase();
   if (e.length < 6 || e.length > 254) return false;
-  return /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(e);
+  if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(e)) return false;
+  if (e.includes("..")) return false;
+
+  const [local, domain] = e.split("@");
+  if (!local || !domain) return false;
+  if (local.startsWith(".") || local.endsWith(".")) return false;
+  if (domain.startsWith("-") || domain.endsWith("-")) return false;
+
+  const blockedDomains = new Set(["example.com", "test.com", "email.com", "domain.com"]);
+  if (blockedDomains.has(domain)) return false;
+
+  const labels = domain.split(".");
+  if (labels.some((l) => !l || l.startsWith("-") || l.endsWith("-"))) return false;
+
+  return true;
 }
 
 function extractFirstEmail(text) {
