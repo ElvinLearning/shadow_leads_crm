@@ -179,72 +179,80 @@ export default async function BarberLeadsPage({
                 <span className="text-xs text-zinc-500">Tip: check rows below, then run a bulk action.</span>
               </div>
 
-            <table className="w-full min-w-[980px] text-sm">
-              <thead>
-                <tr className="border-b border-white/10 text-left text-zinc-400">
-                  <th className="p-2">Pick</th>
-                  <th className="p-2">Business</th>
-                  <th className="p-2">Contact</th>
-                  <th className="p-2">Email</th>
-                  <th className="p-2">Phone</th>
-                  <th className="p-2">Website</th>
-                  <th className="p-2">Stage</th>
-                  <th className="p-2">Value</th>
-                  <th className="p-2">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {leads.length === 0 ? (
-                  <tr>
-                    <td className="p-3 text-zinc-500" colSpan={9}>No leads in this filter yet.</td>
-                  </tr>
-                ) : (
-                  leads.map((lead) => {
-                    const subject = outreachSubject(lead.business);
-                    const body = outreachBody(lead.name, lead.business);
-                    const canEmail = isValidEmail(lead.contactEmail);
-
-                    return (
-                      <tr key={lead.id} className="border-b border-white/5 align-top">
-                        <td className="p-2">
-                          <input type="checkbox" name="ids" value={lead.id} />
-                        </td>
-                        <td className="p-2">
-                          <p className="font-medium text-zinc-100">{lead.business}</p>
-                          <p className="text-xs text-zinc-500">Updated {new Date(lead.updatedAt).toLocaleString()}</p>
-                        </td>
-                        <td className="p-2 text-zinc-300">{lead.name}</td>
-                        <td className="p-2">
-                          {canEmail ? <span className="text-zinc-200">{lead.contactEmail}</span> : <span className="text-yellow-300">Invalid / missing</span>}
-                        </td>
-                        <td className="p-2 text-zinc-300">{lead.contactPhone || "—"}</td>
-                        <td className="p-2">
-                          {lead.website ? (
-                            <a className="text-blue-300 underline" href={lead.website} target="_blank" rel="noreferrer">{lead.website}</a>
-                          ) : (
-                            <span className="text-zinc-500">—</span>
-                          )}
-                        </td>
-                        <td className="p-2 text-zinc-300">{lead.stage}</td>
-                        <td className="p-2 text-zinc-300">{lead.value ? `$${lead.value}` : "—"}</td>
-                        <td className="p-2">
-                          <div className="flex flex-col gap-2">
-                            {canEmail ? (
-                              <a href={gmailComposeLink(lead.contactEmail || "", subject, body)} target="_blank" className="btn text-center" rel="noreferrer">
-                                Open in Gmail
-                              </a>
-                            ) : (
-                              <span className="text-[11px] text-yellow-300">Needs valid email</span>
-                            )}
-                            <span className="text-[11px] text-zinc-500">Use checkbox + Delete selected</span>
-                          </div>
-                        </td>
+              <div className="overflow-x-auto rounded-xl border border-white/10">
+                <table className="w-full min-w-[1100px] table-fixed text-sm">
+                  <thead>
+                    <tr className="border-b border-white/10 bg-zinc-900/70 text-left text-zinc-300">
+                      <th className="w-12 p-2">Pick</th>
+                      <th className="w-56 p-2">Business</th>
+                      <th className="w-40 p-2">Contact</th>
+                      <th className="w-56 p-2">Email</th>
+                      <th className="w-40 p-2">Phone</th>
+                      <th className="w-56 p-2">Website</th>
+                      <th className="w-28 p-2">Stage</th>
+                      <th className="w-24 p-2">Value</th>
+                      <th className="w-44 p-2">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {leads.length === 0 ? (
+                      <tr>
+                        <td className="p-3 text-zinc-500" colSpan={9}>No leads in this filter yet.</td>
                       </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
+                    ) : (
+                      leads.map((lead) => {
+                        const subject = outreachSubject(lead.business);
+                        const body = outreachBody(lead.name, lead.business);
+                        const canEmail = isValidEmail(lead.contactEmail);
+
+                        return (
+                          <tr key={lead.id} className="border-b border-white/5 align-top">
+                            <td className="p-2">
+                              <input type="checkbox" name="ids" value={lead.id} />
+                            </td>
+                            <td className="p-2">
+                              <p className="truncate font-medium text-zinc-100" title={lead.business}>{lead.business}</p>
+                              <p className="text-xs text-zinc-500">Updated {new Date(lead.updatedAt).toLocaleString()}</p>
+                            </td>
+                            <td className="truncate p-2 text-zinc-300" title={lead.name}>{lead.name}</td>
+                            <td className="p-2">
+                              {canEmail ? (
+                                <span className="block truncate text-zinc-200" title={lead.contactEmail || ""}>{lead.contactEmail}</span>
+                              ) : (
+                                <span className="text-yellow-300">Invalid / missing</span>
+                              )}
+                            </td>
+                            <td className="truncate p-2 text-zinc-300" title={lead.contactPhone || ""}>{lead.contactPhone || "—"}</td>
+                            <td className="p-2">
+                              {lead.website ? (
+                                <a className="block truncate text-blue-300 underline" href={lead.website} target="_blank" rel="noreferrer" title={lead.website}>
+                                  {lead.website}
+                                </a>
+                              ) : (
+                                <span className="text-zinc-500">—</span>
+                              )}
+                            </td>
+                            <td className="p-2 text-zinc-300">{lead.stage}</td>
+                            <td className="p-2 text-zinc-300">{lead.value ? `$${lead.value}` : "—"}</td>
+                            <td className="p-2">
+                              <div className="flex flex-col gap-2">
+                                {canEmail ? (
+                                  <a href={gmailComposeLink(lead.contactEmail || "", subject, body)} target="_blank" className="btn text-center" rel="noreferrer">
+                                    Open in Gmail
+                                  </a>
+                                ) : (
+                                  <span className="text-[11px] text-yellow-300">Needs valid email</span>
+                                )}
+                                <span className="text-[11px] text-zinc-500">Use checkbox + Delete selected</span>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </form>
           </div>
         </section>
