@@ -20,7 +20,11 @@ Toluwani`;
 }
 
 function mailtoLink(email: string, subject: string, body: string) {
-  return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+function gmailComposeLink(email: string, subject: string, body: string) {
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 export default async function BarberLeadsPage() {
@@ -88,12 +92,14 @@ export default async function BarberLeadsPage() {
 
                             <div className="mt-2 space-y-1">
                               {canEmail ? (
-                                <a
-                                  href={mailtoLink(lead.contactEmail || "", subject, body)}
-                                  className="btn inline-block w-full text-center"
-                                >
-                                  Compose Outreach Email
-                                </a>
+                                <>
+                                  <a href={gmailComposeLink(lead.contactEmail || "", subject, body)} target="_blank" className="btn inline-block w-full text-center" rel="noreferrer">
+                                    Open in Gmail
+                                  </a>
+                                  <a href={mailtoLink(lead.contactEmail || "", subject, body)} className="btn inline-block w-full text-center">
+                                    Open default Mail app
+                                  </a>
+                                </>
                               ) : (
                                 <p className="text-[11px] text-yellow-300">Add contact email to send outreach.</p>
                               )}
