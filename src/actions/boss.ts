@@ -29,6 +29,26 @@ function resumeDraft(job: any) {
   return `Target Role: ${job.role} at ${job.company}\n\nResume Summary (sample):\nOperations-focused Economics graduate (UIUC) with hands-on shift leadership, reporting, and KPI execution experience. Strong in SQL, Python, Excel, and dashboarding with proven ability to improve process visibility and decision speed.\n\nTailored Bullet Suggestions:\n- Led daily operations in high-volume environments and coordinated workflow across teams.\n- Built performance reporting workflows (Excel/Power BI) to improve labor allocation and reduce manual reporting.\n- Supported data validation and SQL reporting for production/operations investigations.\n\nMini Cover Note:\nI'm excited about this ${job.role} opportunity because it aligns with my operations analytics background and process improvement focus.`;
 }
 
+
+function extractFirstEmail(text: string) {
+  const m = String(text || "").match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+  return m?.[0]?.toLowerCase() || "";
+}
+
+async function findEmailFromWebsite(website?: string | null) {
+  try {
+    if (!website || !/^https?:\/\//i.test(website)) return "";
+    const res = await fetch(website, { headers: { "user-agent": "life-os-boss/1.0" } });
+    if (!res.ok) return "";
+    const html = await res.text();
+    const mailto = html.match(/mailto:([^"'\s>]+)/i);
+    if (mailto?.[1]) return String(mailto[1]).trim().toLowerCase();
+    return extractFirstEmail(html);
+  } catch {
+    return "";
+  }
+}
+
 function outreachDraft(lead: any) {
   return `Subject: Quick idea for ${lead.business}'s bookings\n\nHi ${lead.name},\n\nI help barbershops reduce no-shows and increase booked appointments with a simple system: reminders + confirmations + follow-up.\n\nIf useful, I can send a free 3-point audit for your booking flow.\n\nBest,\nToluwani`;
 }
@@ -113,8 +133,12 @@ out tags center 120;
       const business = String(t.name || t.brand || "").trim();
       const phone = String(t.phone || t["contact:phone"] || "").trim();
       const website = String(t.website || t["contact:website"] || "").trim();
+      let email = String(t.email || t["contact:email"] || "").trim().toLowerCase();
       if (!business) continue;
-      if (!phone && !website) continue; // real contact signal only
+      if (!email) {
+        email = await findEmailFromWebsite(website);
+      }
+      if (!email) continue; // strict: only keep leads with email
 
       const externalId = `${el.type}-${el.id}`;
 
@@ -122,8 +146,7 @@ out tags center 120;
         where: {
           OR: [
             { source: "osm-overpass", externalId },
-            ...(phone ? [{ business, contactPhone: phone }] : []),
-            ...(website ? [{ business, website }] : []),
+            { business, contactEmail: email },
           ],
         },
         select: { id: true },
@@ -137,6 +160,7 @@ out tags center 120;
           stage: "lead",
           value: 500,
           notes: `[barber] source: osm-overpass | city: ${BARBER_CITY}`,
+          contactEmail: email,
           contactPhone: phone || null,
           website: website || null,
           source: "osm-overpass",

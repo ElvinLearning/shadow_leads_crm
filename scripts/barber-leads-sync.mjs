@@ -18,6 +18,32 @@ function scoreLead({ website, phone, ratingHint }) {
   return Math.min(99, Math.max(1, score));
 }
 
+function extractFirstEmail(text) {
+  const m = String(text || "").match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+  return m?.[0]?.toLowerCase() || "";
+}
+
+async function findEmailFromWebsite(website) {
+  try {
+    if (!website || !/^https?:\/\//i.test(website)) return "";
+
+    const res = await fetch(website, {
+      headers: { "user-agent": "life-os-barber-sync/1.0 (lead research)" },
+    });
+    if (!res.ok) return "";
+
+    const html = await res.text();
+
+    // mailto first
+    const mailto = html.match(/mailto:([^"'\s>]+)/i);
+    if (mailto?.[1]) return compact(mailto[1]).toLowerCase();
+
+    return extractFirstEmail(html);
+  } catch {
+    return "";
+  }
+}
+
 async function geocodeCity(city) {
   const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(city)}&limit=1`;
   const res = await fetch(url, {
@@ -62,6 +88,7 @@ function normalizeLead(el) {
   const business = compact(t.name || t.brand || "");
   const phone = compact(t.phone || t["contact:phone"] || "");
   const website = compact(t.website || t["contact:website"] || "");
+  const email = compact(t.email || t["contact:email"] || "").toLowerCase();
   const instagram = compact(t["contact:instagram"] || t.instagram || "");
 
   const addr = [t["addr:housenumber"], t["addr:street"], t["addr:city"]].filter(Boolean).join(" ");
@@ -73,6 +100,7 @@ function normalizeLead(el) {
     name: "Owner/Manager",
     phone,
     website,
+    email,
     instagram,
     address: addr,
     ratingHint,
@@ -85,8 +113,7 @@ async function upsertLead(lead) {
     where: {
       OR: [
         { source: "osm-overpass", externalId: lead.sourceId },
-        ...(lead.phone ? [{ business: lead.business, contactPhone: lead.phone }] : []),
-        ...(lead.website ? [{ business: lead.business, website: lead.website }] : []),
+        ...(lead.email ? [{ business: lead.business, contactEmail: lead.email }] : []),
       ],
     },
     select: { id: true },
@@ -111,6 +138,7 @@ async function upsertLead(lead) {
       stage: "lead",
       value: 500,
       notes,
+      contactEmail: lead.email,
       contactPhone: lead.phone || null,
       website: lead.website || null,
       source: "osm-overpass",
@@ -127,12 +155,21 @@ async function main() {
   const { lat, lon } = await geocodeCity(CITY);
   const raw = await fetchBarbersNear(lat, lon, RADIUS_METERS, LIMIT);
 
-  const normalized = raw.map(normalizeLead).filter((l) => l.business && (l.phone || l.website));
+  const normalized = raw.map(normalizeLead).filter((l) => l.business && (l.website || l.email));
 
   let inserted = 0;
+  let withEmail = 0;
+
   for (const lead of normalized) {
-    const ok = await upsertLead(lead);
+    let email = lead.email;
+    if (!email) {
+      email = await findEmailFromWebsite(lead.website);
+    }
+    if (!email) continue; // strict requirement
+
+    const ok = await upsertLead({ ...lead, email });
     if (ok) inserted += 1;
+    withEmail += 1;
   }
 
   console.log("✅ Barber lead sync complete");
@@ -140,6 +177,7 @@ async function main() {
     city: CITY,
     fetched: raw.length,
     normalized: normalized.length,
+    with_email: withEmail,
     inserted,
     started_at: startedAt.toISOString(),
     finished_at: new Date().toISOString(),
