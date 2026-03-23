@@ -265,3 +265,29 @@ export async function runBossCycle() {
   revalidatePath("/approvals");
   revalidatePath("/barber-leads");
 }
+
+export async function runLeadRefreshOnly() {
+  const startedAt = new Date();
+  const barber = await refreshBarberLeads();
+
+  const summary = barber.error
+    ? `Lead refresh failed · ${barber.error}`
+    : `Lead refresh complete · +${barber.inserted} barber leads`;
+
+  await prisma.missionRun.create({
+    data: {
+      agentId: "boss-mode",
+      mission: "lead-refresh",
+      status: barber.error ? "failed" : "success",
+      summary,
+      details: JSON.stringify({ barber }, null, 2),
+      startedAt,
+      finishedAt: new Date(),
+    },
+  });
+
+  revalidatePath("/boss");
+  revalidatePath("/dashboard");
+  revalidatePath("/missions");
+  revalidatePath("/barber-leads");
+}

@@ -1,6 +1,6 @@
 import DashboardShell from "@/components/dashboard/shell";
 import { prisma } from "@/lib/prisma";
-import { runBossCycle } from "@/actions/boss";
+import { runBossCycle, runLeadRefreshOnly } from "@/actions/boss";
 import { formatDistanceToNow } from "date-fns";
 
 export default async function BossPage() {
@@ -17,9 +17,14 @@ export default async function BossPage() {
         <div className="glass p-5">
           <h1 className="text-2xl font-semibold">Boss Mode</h1>
           <p className="mt-1 text-sm text-zinc-300">One command to run operations while you stay focused on decisions.</p>
-          <form action={runBossCycle} className="mt-3">
-            <button className="btn btn-primary" type="submit">GO · Run Full Cycle</button>
-          </form>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <form action={runBossCycle}>
+              <button className="btn btn-primary" type="submit">GO · Run Full Cycle</button>
+            </form>
+            <form action={runLeadRefreshOnly}>
+              <button className="btn" type="submit">Find New Leads</button>
+            </form>
+          </div>
         </div>
 
         <section className="grid gap-4 sm:grid-cols-3">
