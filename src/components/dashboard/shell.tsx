@@ -15,6 +15,7 @@ const nav = [
   { href: "/site", label: "Site Notes" },
   { href: "/jobos", label: "JobOS" },
   { href: "/marketing", label: "Marketing" },
+  { href: "/barber-leads", label: "Barber Leads" },
   { href: "/agents", label: "Agents" },
   { href: "/boss", label: "Boss" },
 ];
