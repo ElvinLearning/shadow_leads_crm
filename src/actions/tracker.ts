@@ -13,6 +13,27 @@ function appendContactedNote(existing?: string | null) {
   return base ? `${base}\n${stamp}` : stamp;
 }
 
+function isValidEmail(email?: string | null) {
+  if (!email) return false;
+  const e = String(email).trim().toLowerCase();
+  if (e.length < 6 || e.length > 254) return false;
+  if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(e)) return false;
+  if (e.includes("..")) return false;
+
+  const [local, domain] = e.split("@");
+  if (!local || !domain) return false;
+  if (local.startsWith(".") || local.endsWith(".")) return false;
+  if (domain.startsWith("-") || domain.endsWith("-")) return false;
+
+  const blockedDomains = new Set(["example.com", "test.com", "email.com", "domain.com"]);
+  if (blockedDomains.has(domain)) return false;
+
+  const labels = domain.split(".");
+  if (labels.some((l) => !l || l.startsWith("-") || l.endsWith("-"))) return false;
+
+  return true;
+}
+
 export async function createJob(formData: FormData) {
   const company = clean(formData.get("company"));
   const role = clean(formData.get("role"));
@@ -259,6 +280,61 @@ export async function bulkDeleteClientLeads(formData: FormData) {
   revalidatePath("/barber-leads");
   revalidatePath("/dashboard");
   revalidatePath("/approvals");
+  revalidatePath("/inbox");
+}
+
+export async function quickCaptureBarberLeads(formData: FormData) {
+  const raw = clean(formData.get("raw"));
+  if (!raw) return;
+
+  const lines = raw
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .slice(0, 200);
+
+  for (const line of lines) {
+    const parts = line.includes("|")
+      ? line.split("|")
+      : line.includes("\t")
+      ? line.split("\t")
+      : line.split(",");
+
+    const [businessRaw, nameRaw, emailRaw, websiteRaw, phoneRaw] = parts.map((p) => String(p || "").trim());
+    const business = businessRaw;
+    const name = nameRaw || "Owner/Manager";
+    const email = (emailRaw || "").toLowerCase();
+    const website = websiteRaw || null;
+    const phone = phoneRaw || null;
+
+    if (!business || !isValidEmail(email)) continue;
+
+    const exists = await prisma.clientLead.findFirst({
+      where: {
+        OR: [{ business, contactEmail: email }, { contactEmail: email }],
+      },
+      select: { id: true },
+    });
+    if (exists) continue;
+
+    await prisma.clientLead.create({
+      data: {
+        name,
+        business,
+        stage: "lead",
+        value: 500,
+        notes: "[barber] source: quick-capture",
+        contactEmail: email,
+        contactPhone: phone,
+        website,
+        source: "quick-capture",
+      },
+    });
+  }
+
+  revalidatePath("/barber-leads");
+  revalidatePath("/clients");
+  revalidatePath("/dashboard");
   revalidatePath("/inbox");
 }
 

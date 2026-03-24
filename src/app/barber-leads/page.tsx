@@ -1,5 +1,5 @@
 import DashboardShell from "@/components/dashboard/shell";
-import { bulkDeleteClientLeads, bulkUpdateClientStage, createClientLead } from "@/actions/tracker";
+import { bulkDeleteClientLeads, bulkUpdateClientStage, createClientLead, quickCaptureBarberLeads } from "@/actions/tracker";
 import { prisma } from "@/lib/prisma";
 
 const stages = ["lead", "contacted", "proposal", "won", "lost"] as const;
@@ -124,22 +124,31 @@ export default async function BarberLeadsPage({
         </section>
 
         <section className="grid gap-6 lg:grid-cols-3">
-          <form action={createClientLead} className="glass space-y-3 p-5">
-            <h2 className="text-lg font-semibold">Add Barbershop Lead</h2>
-            <input className="input" name="name" placeholder="Owner / Manager name" required />
-            <input className="input" name="business" placeholder="Barbershop name" required />
-            <input className="input" name="contactEmail" placeholder="Email" />
-            <input className="input" name="contactPhone" placeholder="Phone" />
-            <input className="input" name="website" placeholder="Website" />
-            <input className="input" name="value" type="number" min={0} placeholder="Potential value ($)" />
-            <select className="input" name="stage" defaultValue="lead">
-              {stages.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
-            <textarea className="input" name="notes" rows={3} defaultValue="[barber] " placeholder="Notes" />
-            <button className="btn btn-primary" type="submit">Add Lead</button>
-          </form>
+          <div className="space-y-4">
+            <form action={createClientLead} className="glass space-y-3 p-5">
+              <h2 className="text-lg font-semibold">Add Barbershop Lead</h2>
+              <input className="input" name="name" placeholder="Owner / Manager name" required />
+              <input className="input" name="business" placeholder="Barbershop name" required />
+              <input className="input" name="contactEmail" placeholder="Email" />
+              <input className="input" name="contactPhone" placeholder="Phone" />
+              <input className="input" name="website" placeholder="Website" />
+              <input className="input" name="value" type="number" min={0} placeholder="Potential value ($)" />
+              <select className="input" name="stage" defaultValue="lead">
+                {stages.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+              <textarea className="input" name="notes" rows={3} defaultValue="[barber] " placeholder="Notes" />
+              <button className="btn btn-primary" type="submit">Add Lead</button>
+            </form>
+
+            <form action={quickCaptureBarberLeads} className="glass space-y-3 p-5">
+              <h2 className="text-lg font-semibold">Quick Capture (Paste Multiple)</h2>
+              <p className="text-xs text-zinc-400">One lead per line. Format: business | name | email | website | phone (supports comma or tab too).</p>
+              <textarea className="input" name="raw" rows={8} placeholder="Fade District | Mike | mike@fadedistrict.com | https://fadedistrict.com | (312) 555-0112" required />
+              <button className="btn" type="submit">Import Leads</button>
+            </form>
+          </div>
 
           <div className="glass p-5 lg:col-span-2 overflow-x-auto">
             <div className="flex flex-wrap items-center justify-between gap-3">
