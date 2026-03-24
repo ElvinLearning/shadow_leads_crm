@@ -33,6 +33,12 @@ function scoreLead({ website, phone }: { website?: string; phone?: string }) {
   return Math.max(1, Math.min(99, score));
 }
 
+function isValidPhone(phone?: string | null) {
+  if (!phone) return false;
+  const digits = String(phone).replace(/\D/g, "");
+  return digits.length >= 10 && digits.length <= 15;
+}
+
 function resumeDraft(job: any) {
   return `Target Role: ${job.role} at ${job.company}\n\nResume Summary (sample):\nOperations-focused Economics graduate (UIUC) with hands-on shift leadership, reporting, and KPI execution experience. Strong in SQL, Python, Excel, and dashboarding with proven ability to improve process visibility and decision speed.\n\nTailored Bullet Suggestions:\n- Led daily operations in high-volume environments and coordinated workflow across teams.\n- Built performance reporting workflows (Excel/Power BI) to improve labor allocation and reduce manual reporting.\n- Supported data validation and SQL reporting for production/operations investigations.\n\nMini Cover Note:\nI'm excited about this ${job.role} opportunity because it aligns with my operations analytics background and process improvement focus.`;
 }
@@ -191,6 +197,7 @@ async function refreshBarberLeads() {
     ).slice(0, 6);
 
     let inserted = 0;
+    let phoneOnlyInserted = 0;
     let validEmail = 0;
     let duplicates = 0;
     let fetched = 0;
@@ -217,14 +224,21 @@ async function refreshBarberLeads() {
         if (!email) {
           email = await findEmailFromWebsite(website);
         }
-        if (!isValidEmail(email)) continue; // strict: only keep leads with email
-        validEmail += 1;
-
         const externalId = `${el.type}-${el.id}`;
+        const hasValidEmail = isValidEmail(email);
+        const hasValidPhone = isValidPhone(phone);
+
+        if (!hasValidEmail && !hasValidPhone) continue;
+
+        if (hasValidEmail) validEmail += 1;
 
         const exists = await prisma.clientLead.findFirst({
           where: {
-            OR: [{ source: "osm-overpass", externalId }, { business, contactEmail: email }],
+            OR: [
+              { source: "osm-overpass", externalId },
+              ...(hasValidEmail ? [{ business, contactEmail: email }] : []),
+              ...(hasValidPhone ? [{ business, contactPhone: phone }] : []),
+            ],
           },
           select: { id: true },
         });
@@ -233,28 +247,33 @@ async function refreshBarberLeads() {
           continue;
         }
 
+        const phoneOnly = !hasValidEmail && hasValidPhone;
+
         await prisma.clientLead.create({
           data: {
             name: "Owner/Manager",
             business,
             stage: "lead",
             value: 500,
-            notes: `[barber] source: osm-overpass | city: ${city}`,
-            contactEmail: email,
-            contactPhone: phone || null,
+            notes: phoneOnly
+              ? `[barber] source: osm-overpass | city: ${city} | [phone-only] [needs-email-enrichment]`
+              : `[barber] source: osm-overpass | city: ${city}`,
+            contactEmail: hasValidEmail ? email : null,
+            contactPhone: hasValidPhone ? phone : null,
             website: website || null,
             source: "osm-overpass",
             externalId,
             matchScore: scoreLead({ website, phone }),
           },
         });
-        inserted += 1;
+        if (phoneOnly) phoneOnlyInserted += 1;
+        else inserted += 1;
       }
     }
 
-    return { fetched, validEmail, duplicates, inserted, error: null as string | null };
+    return { fetched, validEmail, duplicates, inserted, phoneOnlyInserted, error: null as string | null };
   } catch (e) {
-    return { fetched: 0, validEmail: 0, duplicates: 0, inserted: 0, error: String(e) };
+    return { fetched: 0, validEmail: 0, duplicates: 0, inserted: 0, phoneOnlyInserted: 0, error: String(e) };
   }
 }
 
@@ -332,7 +351,7 @@ export async function runLeadRefreshOnly() {
 
   const summary = barber.error
     ? `Lead refresh failed · ${barber.error}`
-    : `Lead refresh · fetched ${barber.fetched} · valid ${barber.validEmail} · dupes ${barber.duplicates} · +${barber.inserted} new`;
+    : `Lead refresh · fetched ${barber.fetched} · valid-email ${barber.validEmail} · dupes ${barber.duplicates} · +${barber.inserted} email-ready · +${barber.phoneOnlyInserted} phone-only`;
 
   await prisma.missionRun.create({
     data: {
