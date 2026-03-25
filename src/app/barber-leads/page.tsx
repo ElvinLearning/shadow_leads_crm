@@ -29,6 +29,20 @@ function isValidEmail(email?: string | null) {
   return true;
 }
 
+function isValidPhone(phone?: string | null) {
+  if (!phone) return false;
+  const digits = String(phone).replace(/\D/g, "");
+  return digits.length >= 10 && digits.length <= 15;
+}
+
+function normalizePhoneHref(phone?: string | null) {
+  const digits = String(phone || "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.length === 10) return `+1${digits}`;
+  if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
+  return `+${digits}`;
+}
+
 function outreachSubject(business: string) {
   return `Quick idea to reduce no-shows at ${business}`;
 }
@@ -51,6 +65,14 @@ P.S. If this isn't relevant, reply "pass" and I won't follow up again.`;
 
 function gmailComposeLink(email: string, subject: string, body: string) {
   return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+function smsBody(name: string, business: string) {
+  return `Hey ${name || "there"}, this is Cozy Digital. Quick idea for ${business} to reduce missed appointments with a simple reminder + confirmation flow. Want a free 3-point audit? Reply YES and I’ll send it. (Reply STOP to opt out)`;
+}
+
+function smsLink(phone: string, body: string) {
+  return `sms:${normalizePhoneHref(phone)}?body=${encodeURIComponent(body)}`;
 }
 
 function stageHref(stage: StageFilter, sort: SortFilter, q: string) {
@@ -213,6 +235,7 @@ export default async function BarberLeadsPage({
                         const subject = outreachSubject(lead.business);
                         const body = outreachBody(lead.name, lead.business);
                         const canEmail = isValidEmail(lead.contactEmail);
+                        const canPhone = isValidPhone(lead.contactPhone);
 
                         return (
                           <tr key={lead.id} className="border-b border-white/5 align-top">
@@ -246,13 +269,23 @@ export default async function BarberLeadsPage({
                             <td className="p-2">
                               <div className="flex flex-col gap-2">
                                 {canEmail ? (
-                                  <a href={gmailComposeLink(lead.contactEmail || "", subject, body)} target="_blank" className="btn text-center" rel="noreferrer">
-                                    Open in Gmail
-                                  </a>
-                                ) : (
-                                  <span className="text-[11px] text-yellow-300">Needs valid email</span>
-                                )}
-                                <span className="text-[11px] text-zinc-500">Use checkbox + Delete selected</span>
+                              <a href={gmailComposeLink(lead.contactEmail || "", subject, body)} target="_blank" className="btn text-center" rel="noreferrer">
+                                Open in Gmail
+                              </a>
+                            ) : (
+                              <span className="text-[11px] text-yellow-300">Needs valid email</span>
+                            )}
+
+                            {canPhone ? (
+                              <>
+                                <a href={`tel:${normalizePhoneHref(lead.contactPhone)}`} className="btn text-center">Call</a>
+                                <a href={smsLink(lead.contactPhone || "", smsBody(lead.name, lead.business))} className="btn text-center">Text</a>
+                              </>
+                            ) : (
+                              <span className="text-[11px] text-zinc-500">No valid phone</span>
+                            )}
+
+                            <span className="text-[11px] text-zinc-500">Use checkbox + Delete selected</span>
                               </div>
                             </td>
                           </tr>
