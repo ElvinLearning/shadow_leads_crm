@@ -1,47 +1,44 @@
 import DashboardShell from "@/components/dashboard/shell";
 
-const outcomes = [
-  "Automatic reminders that get more clients to actually show up",
-  "A booking funnel designed to turn clicks into paid appointments",
-  "Weekly money view: confirmed bookings, no-shows reduced, revenue recovered",
+const benefits = [
+  "Reduce no-shows with reminder + confirmation flow",
+  "Recover missed revenue without changing your booking app",
+  "Get a weekly scorecard with real numbers (booked, confirmed, recovered)",
 ];
 
-const resultBasedDeliverables = [
-  "A booking page that converts traffic into real appointments",
-  "Reminder + confirmation flow that reduces no-shows before they happen",
-  "Simple follow-up system for missed confirmations and reschedules",
-  "A weekly scorecard so you can see exactly what money was recovered",
+const steps = [
+  {
+    title: "1) Quick audit (15 min)",
+    body: "We review your booking flow, no-show pattern, and current reminder process.",
+  },
+  {
+    title: "2) Setup in 3-5 days",
+    body: "We install confirmation + follow-up automations around your existing workflow.",
+  },
+  {
+    title: "3) Track results weekly",
+    body: "You get a simple dashboard view of no-shows reduced and revenue recovered.",
+  },
 ];
 
-const demoProof = [
-  {
-    title: "Demo Result (MVP week)",
-    stat: "No-shows dropped from 24% → 11%",
-    note: "Modeled on sample barbershop booking flow data.",
-  },
-  {
-    title: "Recovered Revenue",
-    stat: "+$870 in saved appointments",
-    note: "Example of one week with improved confirmations.",
-  },
+const pricing = [
+  "Starter setup: $300-$500 (one-time)",
+  "Optional optimization: $400-$800/month",
+  "14-day improvement guarantee: if no-shows do not improve, no setup fee",
 ];
 
 const faqs = [
   {
-    q: "How fast can this be set up?",
-    a: "Most barbershops can be live in 3-5 days once booking details are provided.",
-  },
-  {
     q: "Do I need to change my booking app?",
-    a: "Usually no. We layer reminders and follow-up around your current workflow.",
+    a: "No. We layer on top of your current setup in most cases.",
   },
   {
-    q: "What does pricing look like?",
-    a: "Starter setup is typically $300-$500 with optional monthly optimization support.",
+    q: "How fast can you launch?",
+    a: "Most shops can go live in 3-5 days after kickoff.",
   },
   {
-    q: "What if this doesn’t help?",
-    a: "If no-show rate does not improve within 14 days of launch, you don’t pay the setup fee.",
+    q: "What result should I expect?",
+    a: "Most shops see better confirmation rates quickly; exact results depend on current process and traffic.",
   },
 ];
 
@@ -49,68 +46,47 @@ export default function BarberOfferPage() {
   return (
     <DashboardShell>
       <div className="space-y-6">
-        <section className="glass p-8 text-center">
-          <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">For Barbershops</p>
-          <h1 className="mt-2 text-3xl font-semibold text-white">Stop Losing $500+/Month to No-Shows — We Fix It in 3 Days</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-sm text-zinc-300">
-            Most shops lose $300-$1,000/month from missed appointments. We install a simple system that increases confirmations and keeps chairs filled.
+        <section className="glass p-8">
+          <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">Cozy Digital · Barbershop Offer</p>
+          <h1 className="mt-2 max-w-4xl text-3xl font-semibold text-white">Keep Chairs Full: Reduce No-Shows and Recover Lost Booking Revenue</h1>
+          <p className="mt-3 max-w-3xl text-sm text-zinc-300">
+            We help barbershops stop losing money from missed appointments with a lightweight reminder + confirmation system that works with your current booking flow.
           </p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            <a href="/clients" className="btn btn-primary">Fix My No-Shows</a>
-            <a href="/product/no-show-reducer" className="btn">View Live System Demo</a>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a href="mailto:hello@cozydigital.org?subject=No-show%20audit%20request" className="btn btn-primary">Book Free 15-min Audit</a>
+            <a href="/barber-leads" className="btn">See Lead Workflow</a>
           </div>
-          <p className="mt-3 text-xs text-emerald-300">14-day improvement guarantee: if no-shows don’t improve, you don’t pay setup.</p>
+          <p className="mt-3 text-xs text-emerald-300">No long contracts. Start small. Improve fast.</p>
         </section>
 
         <section className="grid gap-4 lg:grid-cols-3">
-          {outcomes.map((b) => (
-            <div key={b} className="glass p-5">
-              <p className="text-sm text-zinc-100">{b}</p>
+          {benefits.map((item) => (
+            <div key={item} className="glass p-5">
+              <p className="text-sm text-zinc-100">{item}</p>
             </div>
           ))}
         </section>
 
-        <section className="grid gap-6 lg:grid-cols-2">
-          <div className="glass p-6">
-            <h2 className="text-xl font-semibold">What this does for your shop</h2>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-zinc-200">
-              {resultBasedDeliverables.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="glass p-6">
-            <h2 className="text-xl font-semibold">Simple pricing</h2>
-            <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-4">
-              <p className="text-sm text-zinc-300">Starter Setup</p>
-              <p className="mt-1 text-2xl font-semibold text-white">$300 - $500</p>
-              <p className="mt-2 text-xs text-zinc-400">Optional monthly optimization: $400 - $800</p>
+        <section className="grid gap-6 lg:grid-cols-3">
+          {steps.map((s) => (
+            <div key={s.title} className="glass p-5">
+              <p className="text-sm font-semibold text-zinc-100">{s.title}</p>
+              <p className="mt-1 text-sm text-zinc-300">{s.body}</p>
             </div>
-            <p className="mt-3 text-xs text-zinc-300">This usually pays for itself in week one if even a few saved appointments return.</p>
-          </div>
+          ))}
         </section>
 
         <section className="glass p-6">
-          <h2 className="text-xl font-semibold">Proof Snapshot</h2>
-          <div className="mt-3 grid gap-3 lg:grid-cols-2">
-            {demoProof.map((p) => (
-              <div key={p.title} className="rounded-xl border border-white/10 bg-black/20 p-4">
-                <p className="text-xs uppercase tracking-wide text-zinc-500">{p.title}</p>
-                <p className="mt-1 text-xl font-semibold text-white">{p.stat}</p>
-                <p className="mt-1 text-xs text-zinc-400">{p.note}</p>
-              </div>
+          <h2 className="text-xl font-semibold">Simple Pricing</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-zinc-200">
+            {pricing.map((line) => (
+              <li key={line}>{line}</li>
             ))}
-          </div>
-        </section>
-
-        <section className="glass p-6">
-          <h2 className="text-xl font-semibold">Who this is for</h2>
-          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-zinc-200">
-            <li>Solo barbers who want fewer empty chair slots</li>
-            <li>Small shops trying to stabilize bookings</li>
-            <li>High-volume shops with frequent no-shows</li>
           </ul>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <a href="mailto:hello@cozydigital.org?subject=Pricing%20question%20-%20barbershop%20offer" className="btn btn-primary">Get Pricing Breakdown</a>
+            <a href="/product/no-show-reducer" className="btn">View Product Page</a>
+          </div>
         </section>
 
         <section className="glass p-6">
