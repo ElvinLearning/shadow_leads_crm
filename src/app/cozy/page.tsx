@@ -6,7 +6,7 @@ const services = [
   },
   {
     title: "Website Design + Booking Page",
-    desc: "Modern one-page website with clear offer, trust elements, and a booking-ready call to action.",
+    desc: "Modern one-page website with trust elements and a booking-ready call to action.",
     price: "$500-$1,200 one-time",
   },
   {
@@ -16,7 +16,7 @@ const services = [
   },
 ];
 
-const industries = ["Barbershops", "Salons", "Nail studios", "Lash/beauty studios", "Massage", "Dental/medspa"]; 
+const industries = ["Barbershops", "Salons", "Nail studios", "Lash/beauty studios", "Massage", "Dental/medspa"];
 
 const process = [
   { title: "1) Quick strategy call", body: "We identify where your bookings leak and what to fix first." },
@@ -27,50 +27,61 @@ const process = [
 export default function CozyPublicPage() {
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
-      <section className="mx-auto max-w-6xl px-6 py-20 text-center">
-        <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">Cozy Digital</p>
-        <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-5xl">
-          We help appointment-based businesses get more booked, confirmed, and completed appointments.
-        </h1>
-        <p className="mx-auto mt-5 max-w-3xl text-base text-zinc-300 md:text-lg">
-          From better websites to no-show reduction systems, we build practical growth tools for local service businesses that rely on appointments.
-        </p>
+      <section className="relative overflow-hidden border-b border-amber-300/20 bg-gradient-to-br from-amber-900/30 via-zinc-900 to-zinc-950">
+        <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, #f59e0b 0, transparent 40%), radial-gradient(circle at 80% 30%, #fb7185 0, transparent 35%)" }} />
+        <div className="relative mx-auto max-w-6xl px-6 py-20 text-center">
+          <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Cozy Digital</p>
+          <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-5xl">
+            We help appointment-based businesses get more booked, confirmed, and completed appointments.
+          </h1>
+          <p className="mx-auto mt-5 max-w-3xl text-base text-zinc-200 md:text-lg">
+            From better websites to no-show reduction systems, we build practical growth tools that make your business look premium and run smoother.
+          </p>
 
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="mailto:hello@cozydigital.org?subject=Free%2015-min%20audit" className="btn btn-primary">Book Free 15-min Audit</a>
-          <a href="/barber-offer" className="btn">See Service Details</a>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <a href="mailto:hello@cozydigital.org?subject=Free%2015-min%20audit" className="btn btn-primary">Book Free 15-min Audit</a>
+            <a href="/barber-offer" className="btn">See Service Details</a>
+          </div>
+
+          <p className="mx-auto mt-4 max-w-2xl text-sm text-zinc-300">
+            Best fit for local businesses where every missed appointment directly costs revenue.
+          </p>
         </div>
-
-        <p className="mx-auto mt-4 max-w-2xl text-sm text-zinc-400">
-          Best fit for local businesses where every missed appointment directly costs revenue.
-        </p>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 pb-16 text-center">
+      <section className="mx-auto max-w-6xl px-6 py-14 text-center">
         <h2 className="text-2xl font-semibold">Who we work with</h2>
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           {industries.map((label) => (
-            <span key={label} className="rounded-full border border-white/15 bg-black/20 px-3 py-1 text-sm text-zinc-200">
+            <span key={label} className="rounded-full border border-amber-300/20 bg-black/20 px-3 py-1 text-sm text-zinc-200">
               {label}
             </span>
           ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 pb-16">
+      <section className="mx-auto max-w-6xl px-6 pb-14">
+        <div className="grid gap-4 md:grid-cols-3">
+          <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=1000&q=80" alt="Appointment shop interior" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
+          <img src="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1000&q=80" alt="Professional service environment" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
+          <img src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1000&q=80" alt="Business owner working" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-6 pb-14">
         <h2 className="text-center text-2xl font-semibold">Services & Pricing</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {services.map((s) => (
-            <div key={s.title} className="rounded-2xl border border-white/10 bg-black/20 p-5 text-center">
+            <div key={s.title} className="rounded-2xl border border-amber-300/20 bg-black/20 p-5 text-center">
               <p className="text-lg font-semibold">{s.title}</p>
               <p className="mt-2 text-sm text-zinc-300">{s.desc}</p>
-              <p className="mt-4 text-sm font-medium text-emerald-300">{s.price}</p>
+              <p className="mt-4 text-sm font-medium text-amber-300">{s.price}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 pb-16">
+      <section className="mx-auto max-w-6xl px-6 pb-14">
         <h2 className="text-center text-2xl font-semibold">How it works</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {process.map((step) => (
@@ -83,12 +94,12 @@ export default function CozyPublicPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-6 pb-24">
-        <div className="rounded-2xl border border-white/10 bg-black/20 p-8 text-center">
+        <div className="rounded-2xl border border-amber-300/20 bg-black/20 p-8 text-center">
           <h3 className="text-2xl font-semibold">Ready to improve bookings?</h3>
-          <p className="mx-auto mt-2 max-w-2xl text-zinc-300">Send your current booking link and we’ll return a free 3-point audit with practical improvements.</p>
+          <p className="mx-auto mt-2 max-w-2xl text-zinc-300">Send your booking link and we’ll return a free 3-point audit with practical improvements.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <a href="mailto:hello@cozydigital.org?subject=Send%20me%20a%203-point%20booking%20audit" className="btn btn-primary">Email Cozy Digital</a>
-            <a href="/cozy" className="btn">Refresh Page</a>
+            <a href="/barber-offer" className="btn">See Service Details</a>
           </div>
           <p className="mt-4 text-sm text-zinc-400">hello@cozydigital.org · Chicago, IL</p>
         </div>

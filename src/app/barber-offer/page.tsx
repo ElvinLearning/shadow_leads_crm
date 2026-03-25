@@ -73,7 +73,7 @@ export default function BarberOfferPage() {
             className="h-56 w-full rounded-2xl border border-white/10 object-cover"
           />
           <img
-            src="https://images.unsplash.com/photo-1559599238-9f4f9ae3f1bd?auto=format&fit=crop&w=1000&q=80"
+            src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1000&q=80"
             alt="Business owner working"
             className="h-56 w-full rounded-2xl border border-white/10 object-cover"
           />
