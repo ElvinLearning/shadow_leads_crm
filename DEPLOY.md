@@ -32,10 +32,20 @@ If your default branch for deploy is `main`, merge/cherry-pick into `main` first
 ---
 
 ## 3) Environment variables
+Set this in Vercel:
+- `SITE_ADMIN_KEY` = a long random secret you keep private
+
 For the public `/cozy` page, no database is required at runtime.
 
 If you also want dynamic app routes in production, add:
 - `DATABASE_URL` (recommended: hosted Postgres such as Neon/Supabase)
+
+### Private route access
+- Public pages: `/cozy`, `/barber-offer`
+- All other routes are private and require the admin key.
+- First-time unlock URL format:
+  - `https://yourdomain.com/dashboard?key=YOUR_SITE_ADMIN_KEY`
+- After unlock, a secure cookie is set for ongoing access.
 
 ---
 

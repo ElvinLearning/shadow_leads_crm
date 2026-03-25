@@ -1,0 +1,50 @@
+import { NextRequest, NextResponse } from "next/server";
+
+const PUBLIC_PATHS = new Set(["/cozy", "/barber-offer"]);
+
+function isStaticAsset(pathname: string) {
+  return (
+    pathname.startsWith("/_next") ||
+    pathname.startsWith("/favicon") ||
+    pathname.startsWith("/public") ||
+    /\.(png|jpg|jpeg|gif|webp|svg|ico|css|js|map|txt|xml)$/i.test(pathname)
+  );
+}
+
+export function middleware(req: NextRequest) {
+  const { pathname, searchParams } = req.nextUrl;
+
+  if (isStaticAsset(pathname)) return NextResponse.next();
+  if (PUBLIC_PATHS.has(pathname)) return NextResponse.next();
+
+  const adminKey = process.env.SITE_ADMIN_KEY;
+  if (!adminKey) {
+    return NextResponse.redirect(new URL("/cozy", req.url));
+  }
+
+  const keyFromQuery = searchParams.get("key");
+  const keyFromCookie = req.cookies.get("site_admin_key")?.value;
+
+  if (keyFromQuery && keyFromQuery === adminKey) {
+    const cleanUrl = new URL(req.url);
+    cleanUrl.searchParams.delete("key");
+
+    const res = NextResponse.redirect(cleanUrl);
+    res.cookies.set("site_admin_key", adminKey, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30,
+    });
+    return res;
+  }
+
+  if (keyFromCookie === adminKey) return NextResponse.next();
+
+  return NextResponse.redirect(new URL("/cozy", req.url));
+}
+
+export const config = {
+  matcher: ["/:path*"],
+};
