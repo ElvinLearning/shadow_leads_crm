@@ -1,101 +1,75 @@
 import DashboardShell from "@/components/dashboard/shell";
 
-const toolIdeas = [
+const services = [
   {
-    name: "Barbershop No-Show Reducer",
-    what: "Automated reminder + confirmation flow before appointments.",
-    buyer: "Barbershops with online bookings",
-    stack: "Typeform/Tally + Zapier/Make + SMS/Email",
-    price: "$99 setup + $49/mo",
+    title: "No-Show Reducer Setup",
+    desc: "Reminder + confirmation flow that helps barbershops keep more booked appointments.",
+    price: "$300-$500 setup",
   },
   {
-    name: "Local Business Lead Tracker AI",
-    what: "Simple dashboard that scores leads and drafts outreach.",
-    buyer: "Solo agencies / local service businesses",
-    stack: "Next.js + Airtable/Supabase + OpenAI",
-    price: "$149 setup + $79/mo",
+    title: "Booking Flow Optimization",
+    desc: "Tighten booking funnel and follow-up so more clicks become paid appointments.",
+    price: "$400-$800/mo optional",
   },
   {
-    name: "Google Review Booster",
-    what: "Post-service text prompt + follow-up to collect more 5-star reviews.",
-    buyer: "Barbers, medspas, dental",
-    stack: "Form + automation + SMS",
-    price: "$199 setup + $59/mo",
-  },
-  {
-    name: "Canva Content Kit Generator",
-    what: "Weekly branded post templates + captions for local businesses.",
-    buyer: "Owners who need social presence",
-    stack: "Canva templates + GPT caption assistant",
-    price: "$79 one-time or $39/mo",
-  },
-  {
-    name: "Quote-to-Close Follow-up Bot",
-    what: "Automated follow-up messages after quote requests.",
-    buyer: "Auto, home services, contractors",
-    stack: "CRM + email/SMS sequences",
-    price: "$149 setup + $99/mo",
+    title: "Weekly Performance Reporting",
+    desc: "Simple weekly scorecard: confirmed bookings, no-shows reduced, revenue recovered.",
+    price: "Included in optimization",
   },
 ];
 
-const evalFramework = [
-  "Pain level: does this solve an expensive problem?",
-  "Speed to value: can client see result in 7 days?",
-  "Delivery simplicity: can you set it up in <2 hours?",
-  "Recurring potential: can it justify monthly billing?",
-  "Proof potential: can you screenshot wins quickly?",
+const reasons = [
+  "Built specifically for local service businesses (starting with barbershops)",
+  "Fast implementation (typically 3-5 days)",
+  "No long-term contract required",
+  "Clear ROI focus, not vanity metrics",
 ];
 
-const afterWorkPlan = [
-  "Pick ONE tool idea to test this week (no splitting focus).",
-  "Create a one-page offer for it in your marketing tab/site.",
-  "Draft 10 outreach messages offering a free mini audit/demo.",
-  "Close 1 pilot user at low risk pricing, then collect proof.",
-  "Turn pilot results into a repeatable package + monthly offer.",
-];
-
-export default function SiteNotesPage() {
+export default function SitePage() {
   return (
     <DashboardShell>
       <div className="space-y-6">
-        <div className="glass p-5">
-          <h1 className="text-xl font-semibold">AI Business Tools Brainstorm</h1>
-          <p className="mt-1 text-sm text-zinc-300">
-            Notes for building productized AI tools you can sell (instead of random client hunting).
+        <section className="glass p-8">
+          <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">Cozy Digital</p>
+          <h1 className="mt-2 text-3xl font-semibold text-white">We help barbershops reduce no-shows and recover lost revenue.</h1>
+          <p className="mt-3 max-w-3xl text-sm text-zinc-300">
+            Cozy Digital builds lightweight booking and follow-up systems for local businesses. Our current focus is helping barbershops keep chairs full with better confirmations and fewer missed appointments.
           </p>
-        </div>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a href="/barber-offer" className="btn btn-primary">View Barbershop Offer</a>
+            <a href="mailto:hello@cozydigital.org?subject=Free%2015-min%20audit" className="btn">Book Free 15-min Audit</a>
+          </div>
+        </section>
 
-        <section className="glass p-5">
-          <h2 className="text-lg font-semibold">Top Tool Ideas to Sell</h2>
-          <div className="mt-3 grid gap-3 lg:grid-cols-2">
-            {toolIdeas.map((idea) => (
-              <div key={idea.name} className="rounded-xl border border-white/10 bg-black/20 p-4">
-                <h3 className="font-semibold text-zinc-100">{idea.name}</h3>
-                <p className="mt-1 text-sm text-zinc-300">{idea.what}</p>
-                <p className="mt-2 text-xs text-zinc-400">Buyer: {idea.buyer}</p>
-                <p className="text-xs text-zinc-400">Stack: {idea.stack}</p>
-                <p className="mt-1 text-xs text-emerald-300">Price idea: {idea.price}</p>
+        <section className="glass p-6">
+          <h2 className="text-xl font-semibold">Services</h2>
+          <div className="mt-3 grid gap-3 lg:grid-cols-3">
+            {services.map((s) => (
+              <div key={s.title} className="rounded-xl border border-white/10 bg-black/20 p-4">
+                <p className="font-semibold text-zinc-100">{s.title}</p>
+                <p className="mt-1 text-sm text-zinc-300">{s.desc}</p>
+                <p className="mt-2 text-xs text-emerald-300">{s.price}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="glass p-5">
-          <h2 className="text-lg font-semibold">How to Choose the Winner</h2>
+        <section className="glass p-6">
+          <h2 className="text-xl font-semibold">Why shops choose Cozy Digital</h2>
           <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-zinc-200">
-            {evalFramework.map((item) => (
-              <li key={item}>{item}</li>
+            {reasons.map((r) => (
+              <li key={r}>{r}</li>
             ))}
           </ul>
         </section>
 
-        <section className="glass p-5">
-          <h2 className="text-lg font-semibold">After-Work Execution Plan</h2>
-          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-zinc-200">
-            {afterWorkPlan.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+        <section className="glass p-6">
+          <h2 className="text-xl font-semibold">Get in touch</h2>
+          <p className="mt-2 text-sm text-zinc-300">Email: hello@cozydigital.org</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <a href="mailto:hello@cozydigital.org?subject=Interested%20in%20reducing%20no-shows" className="btn btn-primary">Email Cozy Digital</a>
+            <a href="/barber-leads" className="btn">Open Lead Tracker</a>
+          </div>
         </section>
       </div>
     </DashboardShell>
