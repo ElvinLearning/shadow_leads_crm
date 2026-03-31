@@ -17,6 +17,16 @@ const operatingChecklist = [
   "Day-end recap posted",
 ];
 
+const dayByDayPlan = [
+  { day: "Mon", focus: "Pipeline Fill", tasks: ["Add 20 leads", "Qualify email vs phone-only", "Assign owner on outreach"] },
+  { day: "Tue", focus: "Outreach Push", tasks: ["Send first-touch outreach", "Text phone-only leads", "Log contacted stage"] },
+  { day: "Wed", focus: "Follow-ups", tasks: ["Run follow-up wave #1", "Update response notes", "Clean invalid leads"] },
+  { day: "Thu", focus: "Offers + Site", tasks: ["Update offer copy", "Refresh trust proof", "Test CTA links"] },
+  { day: "Fri", focus: "Closing", tasks: ["Handle hot replies", "Book calls", "Move proposal/won/lost"] },
+  { day: "Sat", focus: "Review", tasks: ["Weekly metrics review", "Identify bottlenecks", "Plan next week"] },
+  { day: "Sun", focus: "Light Ops", tasks: ["Inbox cleanup", "Template tuning", "Rest + reset"] },
+];
+
 export default async function CollabPage() {
   const [leadCount, contactedCount, wonCount, pendingApprovals, meetingNotes] = await Promise.all([
     prisma.clientLead.count({ where: { stage: "lead" } }),
@@ -29,20 +39,29 @@ export default async function CollabPage() {
   return (
     <DashboardShell>
       <div className="space-y-6">
-        <section className="glass p-6">
-          <h1 className="text-2xl font-semibold">Partner Collab Hub</h1>
-          <p className="mt-2 text-sm text-zinc-300">Shared operating page for updates, notes, progress checks, and meeting rhythm.</p>
+        <section className="relative overflow-hidden rounded-2xl border border-cyan-300/20 bg-gradient-to-br from-cyan-800/25 via-zinc-900 to-indigo-900/20 p-6">
+          <div className="absolute inset-0 opacity-25" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, #22d3ee 0, transparent 40%), radial-gradient(circle at 80% 30%, #818cf8 0, transparent 35%)" }} />
+          <div className="relative">
+            <h1 className="text-2xl font-semibold">Partner Collab Hub</h1>
+            <p className="mt-2 text-sm text-zinc-200">Shared workspace for updates, timelines, meetings, and execution rhythm.</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <a href="/barber-leads" className="btn btn-primary">Open Lead Spreadsheet</a>
+              <a href="/approvals" className="btn">Open Approvals</a>
+              <a href="/cozy" className="btn">Public Site</a>
+              <a href="/barber-offer" className="btn">Service Details</a>
+            </div>
+          </div>
         </section>
 
         <section className="grid gap-4 sm:grid-cols-4">
-          <Stat title="Leads" value={String(leadCount)} sub="Fresh pipeline" />
-          <Stat title="Contacted" value={String(contactedCount)} sub="Outreach in motion" />
-          <Stat title="Won" value={String(wonCount)} sub="Clients closed" />
-          <Stat title="Pending Approvals" value={String(pendingApprovals)} sub="Needs decision" />
+          <Stat title="Leads" value={String(leadCount)} sub="Fresh pipeline" tone="cyan" />
+          <Stat title="Contacted" value={String(contactedCount)} sub="Outreach in motion" tone="indigo" />
+          <Stat title="Won" value={String(wonCount)} sub="Clients closed" tone="emerald" />
+          <Stat title="Pending Approvals" value={String(pendingApprovals)} sub="Needs decision" tone="amber" />
         </section>
 
         <section className="grid gap-6 lg:grid-cols-2">
-          <div className="glass p-6">
+          <div className="rounded-2xl border border-white/10 bg-black/20 p-6">
             <h2 className="text-lg font-semibold">Operating Cadence</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-zinc-200">
               {meetingCadence.map((item) => (
@@ -58,25 +77,45 @@ export default async function CollabPage() {
             </ul>
           </div>
 
-          <form action={createWeeklyReview} className="glass space-y-3 p-6">
-            <h2 className="text-lg font-semibold">Log Meeting / Update</h2>
-            <input className="input" type="date" name="weekOf" />
+          <form action={createWeeklyReview} className="rounded-2xl border border-white/10 bg-black/20 space-y-3 p-6">
+            <h2 className="text-lg font-semibold">Log Team Update</h2>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <input className="input" name="weekOf" type="date" />
+              <input className="input" name="owner" placeholder="Owner (Kayson / Partner)" />
+            </div>
             <textarea className="input" name="wins" rows={3} placeholder="Wins / updates" required />
             <textarea className="input" name="blockers" rows={3} placeholder="Blockers / risks" />
-            <textarea className="input" name="nextFocus" rows={3} placeholder="Next actions + owner" required />
+            <textarea className="input" name="nextFocus" rows={3} placeholder="Next actions + due date" required />
             <button className="btn btn-primary" type="submit">Save Update</button>
-            <p className="text-xs text-zinc-500">Tip: End each note with owner + due date (ex: "Kayson - Wed").</p>
+            <p className="text-xs text-zinc-500">Tip: Prefix wins with owner if needed (ex: "[Kayson] sent 25 outreaches").</p>
           </form>
         </section>
 
-        <section className="glass p-6">
+        <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
+          <h2 className="text-lg font-semibold">Clear Day-by-Day Timeline</h2>
+          <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            {dayByDayPlan.map((item) => (
+              <div key={item.day} className="rounded-xl border border-cyan-300/20 bg-zinc-950/60 p-4">
+                <p className="text-xs uppercase tracking-wide text-cyan-300">{item.day}</p>
+                <p className="mt-1 font-semibold text-zinc-100">{item.focus}</p>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-zinc-300">
+                  {item.tasks.map((task) => (
+                    <li key={task}>{task}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
           <h2 className="text-lg font-semibold">Recent Partner Notes</h2>
           <div className="mt-3 space-y-3">
             {meetingNotes.length === 0 ? (
               <p className="text-sm text-zinc-400">No notes yet. Add your first meeting log above.</p>
             ) : (
               meetingNotes.map((note) => (
-                <div key={note.id} className="rounded-xl border border-white/10 bg-black/20 p-4">
+                <div key={note.id} className="rounded-xl border border-white/10 bg-zinc-950/60 p-4">
                   <p className="text-xs uppercase tracking-wide text-zinc-500">{new Date(note.createdAt).toLocaleString()}</p>
                   <p className="mt-2 text-sm text-zinc-100"><span className="font-semibold">Wins:</span> {note.wins}</p>
                   <p className="mt-2 text-sm text-zinc-300"><span className="font-semibold">Blockers:</span> {note.blockers}</p>
@@ -91,9 +130,18 @@ export default async function CollabPage() {
   );
 }
 
-function Stat({ title, value, sub }: { title: string; value: string; sub: string }) {
+function Stat({ title, value, sub, tone }: { title: string; value: string; sub: string; tone: "cyan" | "indigo" | "emerald" | "amber" }) {
+  const toneClass =
+    tone === "cyan"
+      ? "border-cyan-300/20"
+      : tone === "indigo"
+      ? "border-indigo-300/20"
+      : tone === "emerald"
+      ? "border-emerald-300/20"
+      : "border-amber-300/20";
+
   return (
-    <div className="glass p-5">
+    <div className={`rounded-2xl border ${toneClass} bg-black/20 p-5`}>
       <p className="stat-title">{title}</p>
       <p className="stat-value mt-2">{value}</p>
       <p className="mt-2 text-xs text-zinc-400">{sub}</p>
