@@ -1,5 +1,3 @@
-import DashboardShell from "@/components/dashboard/shell";
-
 const services = [
   {
     title: "No-Show Reducer Setup",
@@ -42,8 +40,8 @@ const faqs = [
 
 export default function BarberOfferPage() {
   return (
-    <DashboardShell>
-      <div className="space-y-8">
+    <main className="min-h-screen bg-zinc-950 text-zinc-100">
+      <div className="mx-auto max-w-6xl space-y-8 px-6 py-10">
         <section className="relative overflow-hidden rounded-2xl border border-amber-300/20 bg-gradient-to-br from-amber-900/30 via-zinc-900 to-zinc-950 p-8 text-center">
           <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, #f59e0b 0, transparent 40%), radial-gradient(circle at 80% 30%, #fb7185 0, transparent 35%)" }} />
           <div className="relative">
@@ -79,7 +77,7 @@ export default function BarberOfferPage() {
           />
         </section>
 
-        <section className="glass p-6">
+        <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
           <h2 className="text-center text-2xl font-semibold">Services & Pricing</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {services.map((s) => (
@@ -92,7 +90,7 @@ export default function BarberOfferPage() {
           </div>
         </section>
 
-        <section className="glass p-6">
+        <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
           <h2 className="text-center text-2xl font-semibold">Why people trust this</h2>
           <ul className="mx-auto mt-4 max-w-3xl list-disc space-y-2 pl-5 text-zinc-200">
             {trustPoints.map((point) => (
@@ -101,7 +99,7 @@ export default function BarberOfferPage() {
           </ul>
         </section>
 
-        <section className="glass p-6">
+        <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
           <h2 className="text-center text-2xl font-semibold">FAQ</h2>
           <div className="mt-4 space-y-3">
             {faqs.map((f) => (
@@ -113,6 +111,6 @@ export default function BarberOfferPage() {
           </div>
         </section>
       </div>
-    </DashboardShell>
+    </main>
   );
 }
