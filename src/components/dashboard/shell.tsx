@@ -18,6 +18,7 @@ const nav = [
   { href: "/barber-leads", label: "Barber Leads" },
   { href: "/agents", label: "Agents" },
   { href: "/boss", label: "Boss" },
+  { href: "/collab", label: "Collab" },
 ];
 
 export default function DashboardShell({ children }: { children: React.ReactNode }) {
