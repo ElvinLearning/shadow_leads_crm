@@ -1,4 +1,5 @@
 import DashboardShell from "@/components/dashboard/shell";
+import HelloQuincySplash from "@/components/site/hello-quincy-splash";
 
 const services = [
   {
@@ -29,6 +30,8 @@ export default function SitePage() {
   return (
     <DashboardShell>
       <div className="space-y-6">
+        <HelloQuincySplash />
+
         <section className="glass p-8">
           <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">Cozy Digital</p>
           <h1 className="mt-2 text-3xl font-semibold text-white">We help barbershops reduce no-shows and recover lost revenue.</h1>
