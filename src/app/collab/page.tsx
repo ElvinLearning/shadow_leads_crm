@@ -1,6 +1,7 @@
 import DashboardShell from "@/components/dashboard/shell";
 import { prisma } from "@/lib/prisma";
 import { createWeeklyReview } from "@/actions/tracker";
+import { markCollabTodoDone, markCollabTodoTodo } from "@/actions/collab";
 
 const meetingCadence = [
   "Daily 10-min sync: leads added, outreach sent, replies",
@@ -17,6 +18,15 @@ const operatingChecklist = [
   "Day-end recap posted",
 ];
 
+const collabTodos = [
+  { id: "collab:top3", title: "Set top 3 priorities for today" },
+  { id: "collab:add-leads", title: "Add and qualify new leads" },
+  { id: "collab:outreach", title: "Send outreach / follow-ups" },
+  { id: "collab:update-stages", title: "Update lead stages" },
+  { id: "collab:site-check", title: "Check site + offer links" },
+  { id: "collab:day-recap", title: "Post day-end recap" },
+];
+
 const dayByDayPlan = [
   { day: "Mon", focus: "Pipeline Fill", tasks: ["Add 20 leads", "Qualify email vs phone-only", "Assign owner on outreach"] },
   { day: "Tue", focus: "Outreach Push", tasks: ["Send first-touch outreach", "Text phone-only leads", "Log contacted stage"] },
@@ -28,13 +38,18 @@ const dayByDayPlan = [
 ];
 
 export default async function CollabPage() {
-  const [leadCount, contactedCount, wonCount, pendingApprovals, meetingNotes] = await Promise.all([
+  const [leadCount, contactedCount, wonCount, pendingApprovals, meetingNotes, todoProgress] = await Promise.all([
     prisma.clientLead.count({ where: { stage: "lead" } }),
     prisma.clientLead.count({ where: { stage: "contacted" } }),
     prisma.clientLead.count({ where: { stage: "won" } }),
     prisma.draftItem.count({ where: { status: "pending" } }),
     prisma.weeklyReview.findMany({ orderBy: { createdAt: "desc" }, take: 12 }),
+    prisma.marketingTaskProgress.findMany({
+      where: { taskId: { in: collabTodos.map((t) => t.id) } },
+    }),
   ]);
+
+  const todoMap = new Map(todoProgress.map((p) => [p.taskId, p.status]));
 
   return (
     <DashboardShell>
@@ -68,6 +83,29 @@ export default async function CollabPage() {
                 <li key={item}>{item}</li>
               ))}
             </ul>
+
+            <h3 className="mt-5 text-sm font-semibold uppercase tracking-wide text-zinc-400">Team To-Do List</h3>
+            <div className="mt-3 space-y-2">
+              {collabTodos.map((todo) => {
+                const status = (todoMap.get(todo.id) as "todo" | "done" | undefined) ?? "todo";
+                return (
+                  <div key={todo.id} className="flex items-center justify-between rounded-lg border border-white/10 bg-zinc-950/60 p-2">
+                    <p className={`text-sm ${status === "done" ? "line-through text-zinc-500" : "text-zinc-100"}`}>{todo.title}</p>
+                    {status === "done" ? (
+                      <form action={markCollabTodoTodo}>
+                        <input type="hidden" name="taskId" value={todo.id} />
+                        <button className="btn" type="submit">Undo</button>
+                      </form>
+                    ) : (
+                      <form action={markCollabTodoDone}>
+                        <input type="hidden" name="taskId" value={todo.id} />
+                        <button className="btn btn-primary" type="submit">Done</button>
+                      </form>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
 
             <h3 className="mt-5 text-sm font-semibold uppercase tracking-wide text-zinc-400">Daily Run Checklist</h3>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-zinc-200">
