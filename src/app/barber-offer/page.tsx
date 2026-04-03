@@ -56,6 +56,11 @@ export default function BarberOfferPage() {
               <a href="mailto:hello@cozydigital.org?subject=Service%20details%20request" className="btn btn-primary">Request Service Plan</a>
               <a href="/cozy" className="btn">Back to Main Site</a>
             </div>
+            <div className="mx-auto mt-5 grid w-full max-w-3xl gap-2 rounded-xl border border-amber-300/20 bg-black/20 p-3 text-sm text-zinc-200 md:grid-cols-3">
+              <p>⚡ Avg response: under 24 hours</p>
+              <p>📍 Chicago-based local support</p>
+              <p>✅ Clear pricing + no long contracts</p>
+            </div>
           </div>
         </section>
 
@@ -79,6 +84,7 @@ export default function BarberOfferPage() {
 
         <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
           <h2 className="text-center text-2xl font-semibold">Services & Pricing</h2>
+          <p className="mt-2 text-center text-sm text-zinc-300">Start with a one-time setup, then scale into monthly optimization only if results justify it.</p>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {services.map((s) => (
               <div key={s.title} className="rounded-2xl border border-amber-300/20 bg-black/20 p-5 text-center">

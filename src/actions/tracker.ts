@@ -359,3 +359,34 @@ export async function createWeeklyReview(formData: FormData) {
   revalidatePath("/coach");
   revalidatePath("/dashboard");
 }
+
+export async function createPublicLeadInquiry(formData: FormData) {
+  const name = clean(formData.get("name")) || "Owner/Manager";
+  const business = clean(formData.get("business"));
+  const contactEmail = clean(formData.get("contactEmail")) || null;
+  const contactPhone = clean(formData.get("contactPhone")) || null;
+  const website = clean(formData.get("website")) || null;
+  const message = clean(formData.get("message")) || null;
+
+  if (!business) return;
+  if (!contactEmail && !contactPhone) return;
+  if (contactEmail && !isValidEmail(contactEmail)) return;
+
+  await prisma.clientLead.create({
+    data: {
+      name,
+      business,
+      stage: "lead",
+      notes: message ? `[public-site] ${message}` : "[public-site] inquiry",
+      contactEmail,
+      contactPhone,
+      website,
+      source: "public-site",
+      value: 500,
+    },
+  });
+
+  revalidatePath("/barber-leads");
+  revalidatePath("/clients");
+  revalidatePath("/dashboard");
+}

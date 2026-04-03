@@ -1,3 +1,5 @@
+import { createPublicLeadInquiry } from "@/actions/tracker";
+
 const services = [
   {
     title: "No-Show Reducer Setup",
@@ -41,6 +43,12 @@ export default function CozyPublicPage() {
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a href="mailto:hello@cozydigital.org?subject=Free%2015-min%20audit" className="btn btn-primary">Book Free 15-min Audit</a>
             <a href="/barber-offer" className="btn">See Service Details</a>
+          </div>
+
+          <div className="mx-auto mt-5 grid w-full max-w-3xl gap-2 rounded-xl border border-amber-300/20 bg-black/20 p-3 text-sm text-zinc-200 md:grid-cols-3">
+            <p>⚡ Avg response: under 24 hours</p>
+            <p>📍 Chicago-based local support</p>
+            <p>🔒 Private + secure workflow</p>
           </div>
 
           <p className="mx-auto mt-4 max-w-2xl text-sm text-zinc-300">
@@ -96,9 +104,18 @@ export default function CozyPublicPage() {
       <section className="mx-auto max-w-6xl px-6 pb-24">
         <div className="rounded-2xl border border-amber-300/20 bg-black/20 p-8 text-center">
           <h3 className="text-2xl font-semibold">Ready to improve bookings?</h3>
-          <p className="mx-auto mt-2 max-w-2xl text-zinc-300">Send your booking link and we’ll return a free 3-point audit with practical improvements.</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <a href="mailto:hello@cozydigital.org?subject=Send%20me%20a%203-point%20booking%20audit" className="btn btn-primary">Email Cozy Digital</a>
+          <p className="mx-auto mt-2 max-w-2xl text-zinc-300">Send your details and we’ll return a free 3-point audit with practical improvements.</p>
+          <form action={createPublicLeadInquiry} className="mx-auto mt-6 grid max-w-3xl gap-3 text-left md:grid-cols-2">
+            <input name="name" className="input" placeholder="Your name" />
+            <input name="business" className="input" placeholder="Business name" required />
+            <input name="contactEmail" className="input" type="email" placeholder="Email" />
+            <input name="contactPhone" className="input" placeholder="Phone" />
+            <input name="website" className="input md:col-span-2" placeholder="Website or booking link" />
+            <textarea name="message" className="input md:col-span-2" rows={3} placeholder="What do you want help with?" />
+            <button type="submit" className="btn btn-primary md:col-span-2">Request Free Audit</button>
+          </form>
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
+            <a href="mailto:hello@cozydigital.org?subject=Send%20me%20a%203-point%20booking%20audit" className="btn">Email Instead</a>
             <a href="/barber-offer" className="btn">See Service Details</a>
           </div>
           <p className="mt-4 text-sm text-zinc-400">hello@cozydigital.org · Chicago, IL</p>
