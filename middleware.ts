@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const PUBLIC_PATHS = new Set(["/cozy", "/barber-offer"]);
+const PUBLIC_PATHS = new Set([
+  "/cozy",
+  "/barber-offer",
+  "/barber-leads",
+  "/collab",
+  "/cozy-boss",
+]);
 
 function isStaticAsset(pathname: string) {
   return (
@@ -16,6 +22,7 @@ export function middleware(req: NextRequest) {
 
   if (isStaticAsset(pathname)) return NextResponse.next();
   if (PUBLIC_PATHS.has(pathname)) return NextResponse.next();
+  if (pathname === "/api/barber-leads/export") return NextResponse.next();
 
   const adminKey = process.env.SITE_ADMIN_KEY;
   if (!adminKey) {

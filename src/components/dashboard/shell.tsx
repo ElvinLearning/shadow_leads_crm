@@ -18,6 +18,7 @@ const nav = [
   { href: "/barber-leads", label: "Barber Leads" },
   { href: "/agents", label: "Agents" },
   { href: "/boss", label: "Boss" },
+  { href: "/cozy-boss", label: "Cozy Boss" },
   { href: "/collab", label: "Collab" },
 ];
 
