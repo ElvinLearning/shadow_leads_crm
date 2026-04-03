@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 const PUBLIC_PATHS = new Set([
   "/cozy",
   "/barber-offer",
-  "/barber-leads",
+  "/cozy-leads",
   "/collab",
   "/cozy-boss",
 ]);
