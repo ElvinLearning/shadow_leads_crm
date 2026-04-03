@@ -147,18 +147,35 @@ export default async function CollabPage() {
         </section>
 
         <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
-          <h2 className="text-lg font-semibold">Recent Partner Notes</h2>
-          <div className="mt-3 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold">Recent Partner Notes</h2>
+            <span className="rounded-full border border-cyan-300/20 bg-cyan-500/10 px-2 py-0.5 text-[11px] text-cyan-200">
+              Last {meetingNotes.length} updates
+            </span>
+          </div>
+
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
             {meetingNotes.length === 0 ? (
-              <p className="text-sm text-zinc-400">No notes yet. Add your first meeting log above.</p>
+              <div className="rounded-xl border border-dashed border-white/15 bg-zinc-950/40 p-6 text-center">
+                <p className="text-sm text-zinc-300">No notes yet.</p>
+                <p className="mt-1 text-xs text-zinc-500">Use “Log Team Update” to create your first shared note.</p>
+              </div>
             ) : (
               meetingNotes.map((note) => (
-                <div key={note.id} className="rounded-xl border border-white/10 bg-zinc-950/60 p-4">
-                  <p className="text-xs uppercase tracking-wide text-zinc-500">{new Date(note.createdAt).toLocaleString()}</p>
-                  <p className="mt-2 text-sm text-zinc-100"><span className="font-semibold">Wins:</span> {note.wins}</p>
-                  <p className="mt-2 text-sm text-zinc-300"><span className="font-semibold">Blockers:</span> {note.blockers}</p>
-                  <p className="mt-2 text-sm text-zinc-200"><span className="font-semibold">Next:</span> {note.nextFocus}</p>
-                </div>
+                <article key={note.id} className="rounded-xl border border-white/10 bg-gradient-to-br from-zinc-950/80 to-zinc-900/60 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full border border-indigo-300/20 bg-indigo-500/10 px-2 py-0.5 text-[10px] uppercase tracking-wide text-indigo-200">
+                      Update
+                    </span>
+                    <p className="text-[11px] text-zinc-500">{new Date(note.createdAt).toLocaleString()}</p>
+                  </div>
+
+                  <div className="mt-3 space-y-2 text-sm">
+                    <p className="text-zinc-100"><span className="font-semibold text-emerald-300">Wins:</span> {note.wins || "—"}</p>
+                    <p className="text-zinc-300"><span className="font-semibold text-amber-300">Blockers:</span> {note.blockers || "—"}</p>
+                    <p className="text-zinc-200"><span className="font-semibold text-cyan-300">Next:</span> {note.nextFocus || "—"}</p>
+                  </div>
+                </article>
               ))
             )}
           </div>
