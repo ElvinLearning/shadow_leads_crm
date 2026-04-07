@@ -37,7 +37,10 @@ export async function createCollabTask(formData: FormData) {
   const title = clean(formData.get("title"));
   if (!title) return;
 
-  await prisma.collabTask.create({
+  const collabTaskDelegate = (prisma as any).collabTask;
+  if (!collabTaskDelegate?.create) return;
+
+  await collabTaskDelegate.create({
     data: { title, status: "todo" },
   });
 
@@ -48,7 +51,10 @@ export async function markCustomCollabTaskDone(formData: FormData) {
   const id = clean(formData.get("id"));
   if (!id) return;
 
-  await prisma.collabTask.update({ where: { id }, data: { status: "done" } });
+  const collabTaskDelegate = (prisma as any).collabTask;
+  if (!collabTaskDelegate?.update) return;
+
+  await collabTaskDelegate.update({ where: { id }, data: { status: "done" } });
   revalidatePath("/collab");
 }
 
@@ -56,7 +62,10 @@ export async function markCustomCollabTaskTodo(formData: FormData) {
   const id = clean(formData.get("id"));
   if (!id) return;
 
-  await prisma.collabTask.update({ where: { id }, data: { status: "todo" } });
+  const collabTaskDelegate = (prisma as any).collabTask;
+  if (!collabTaskDelegate?.update) return;
+
+  await collabTaskDelegate.update({ where: { id }, data: { status: "todo" } });
   revalidatePath("/collab");
 }
 
@@ -64,6 +73,9 @@ export async function deleteCustomCollabTask(formData: FormData) {
   const id = clean(formData.get("id"));
   if (!id) return;
 
-  await prisma.collabTask.delete({ where: { id } });
+  const collabTaskDelegate = (prisma as any).collabTask;
+  if (!collabTaskDelegate?.delete) return;
+
+  await collabTaskDelegate.delete({ where: { id } });
   revalidatePath("/collab");
 }

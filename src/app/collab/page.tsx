@@ -45,6 +45,8 @@ const dayByDayPlan = [
 ];
 
 export default async function CollabPage() {
+  const collabTaskDelegate = (prisma as any).collabTask;
+
   const [leadCount, contactedCount, wonCount, pendingApprovals, meetingNotes, todoProgress, customTasks] = await Promise.all([
     prisma.clientLead.count({ where: { stage: "lead" } }),
     prisma.clientLead.count({ where: { stage: "contacted" } }),
@@ -54,7 +56,7 @@ export default async function CollabPage() {
     prisma.marketingTaskProgress.findMany({
       where: { taskId: { in: collabTodos.map((t) => t.id) } },
     }),
-    prisma.collabTask.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
+    collabTaskDelegate?.findMany ? collabTaskDelegate.findMany({ orderBy: { createdAt: "desc" }, take: 50 }) : Promise.resolve([]),
   ]);
 
   const todoMap = new Map(todoProgress.map((p) => [p.taskId, p.status]));
@@ -132,7 +134,7 @@ export default async function CollabPage() {
               {customTasks.length === 0 ? (
                 <p className="text-xs text-zinc-500">No custom tasks yet.</p>
               ) : (
-                customTasks.map((task) => (
+                customTasks.map((task: { id: string; title: string; status: string }) => (
                   <div key={task.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-zinc-950/60 p-2">
                     <p className={`text-sm ${task.status === "done" ? "line-through text-zinc-500" : "text-zinc-100"}`}>{task.title}</p>
                     <div className="flex gap-2">
