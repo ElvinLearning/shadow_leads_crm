@@ -59,15 +59,15 @@ export default function CollabUpdateForm() {
         });
       }}
     >
-      <h2 className="text-lg font-semibold">Log Team Update</h2>
+      <h2 className="text-lg font-semibold">Today’s Update (Meeting Notes)</h2>
       <div className="grid gap-2 sm:grid-cols-2">
         <input className="input" name="weekOf" type="date" value={weekOf} onChange={(e) => setWeekOf(e.target.value)} />
         <input className="input" name="owner" placeholder="Owner (Kayson / Partner)" value={owner} onChange={(e) => setOwner(e.target.value)} />
       </div>
-      <textarea className="input" name="wins" rows={3} placeholder="Wins / updates" required value={wins} onChange={(e) => setWins(e.target.value)} />
+      <textarea className="input" name="wins" rows={3} placeholder="Today’s updates / meeting notes" required value={wins} onChange={(e) => setWins(e.target.value)} />
       <textarea className="input" name="blockers" rows={3} placeholder="Blockers / risks" value={blockers} onChange={(e) => setBlockers(e.target.value)} />
       <textarea className="input" name="nextFocus" rows={3} placeholder="Next actions + due date" required value={nextFocus} onChange={(e) => setNextFocus(e.target.value)} />
-      <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "Saving..." : "Save Update"}</button>
+      <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "Saving..." : "Save Today’s Notes"}</button>
       <p className="text-xs text-zinc-500">Draft auto-saves locally so refreshes won’t wipe your note.</p>
     </form>
   );

@@ -147,7 +147,7 @@ export default async function CollabPage() {
             {meetingNotes.length === 0 ? (
               <div className="rounded-xl border border-dashed border-white/15 bg-zinc-950/40 p-6 text-center">
                 <p className="text-sm text-zinc-300">No notes yet.</p>
-                <p className="mt-1 text-xs text-zinc-500">Use “Log Team Update” to create your first shared note.</p>
+                <p className="mt-1 text-xs text-zinc-500">Use “Today’s Update (Meeting Notes)” to create your first shared note.</p>
               </div>
             ) : (
               meetingNotes.map((note) => (
