@@ -1,4 +1,3 @@
-import DashboardShell from "@/components/dashboard/shell";
 import { prisma } from "@/lib/prisma";
 import { updateBookingStatus } from "@/actions/booking";
 
@@ -8,13 +7,24 @@ export default async function CozyBossBookingsPage() {
   const bookings = await prisma.booking.findMany({ orderBy: { createdAt: "desc" }, take: 200 });
 
   return (
-    <DashboardShell>
-      <div className="space-y-6">
-        <div className="glass p-5">
-          <h1 className="text-2xl font-semibold">Cozy Booking Admin</h1>
-          <p className="mt-1 text-sm text-zinc-300">Live appointment feed from cozy-booking form.</p>
+    <main className="min-h-screen bg-zinc-950 text-zinc-100">
+      <section className="border-b border-amber-300/20 bg-gradient-to-br from-amber-900/30 via-zinc-900 to-zinc-950">
+        <div className="mx-auto max-w-6xl px-6 py-8">
+          <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Cozy Digital Command Center</p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="text-3xl font-semibold">Bookings Admin</h1>
+              <p className="mt-1 text-sm text-zinc-300">Live appointment feed from cozy-booking form.</p>
+            </div>
+            <div className="flex gap-2">
+              <a href="/cozy-boss" className="btn">Back to Cozy Boss</a>
+              <a href="/cozy-booking" className="btn btn-primary">Open Booking Page</a>
+            </div>
+          </div>
         </div>
+      </section>
 
+      <section className="mx-auto max-w-6xl px-6 py-8">
         <div className="overflow-x-auto rounded-2xl border border-white/10 bg-black/20 p-4">
           <table className="w-full min-w-[980px] text-sm">
             <thead>
@@ -58,7 +68,7 @@ export default async function CozyBossBookingsPage() {
             </tbody>
           </table>
         </div>
-      </div>
-    </DashboardShell>
+      </section>
+    </main>
   );
 }
