@@ -9,9 +9,7 @@ export default function CollabUpdateForm() {
   const [pending, startTransition] = useTransition();
   const [weekOf, setWeekOf] = useState("");
   const [owner, setOwner] = useState("");
-  const [wins, setWins] = useState("");
-  const [blockers, setBlockers] = useState("");
-  const [nextFocus, setNextFocus] = useState("");
+  const [notes, setNotes] = useState("");
 
   useEffect(() => {
     try {
@@ -20,9 +18,7 @@ export default function CollabUpdateForm() {
       const d = JSON.parse(raw);
       setWeekOf(d.weekOf || "");
       setOwner(d.owner || "");
-      setWins(d.wins || "");
-      setBlockers(d.blockers || "");
-      setNextFocus(d.nextFocus || "");
+      setNotes(d.notes || d.wins || "");
     } catch {}
   }, []);
 
@@ -30,10 +26,10 @@ export default function CollabUpdateForm() {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ weekOf, owner, wins, blockers, nextFocus }),
+        JSON.stringify({ weekOf, owner, notes }),
       );
     } catch {}
-  }, [weekOf, owner, wins, blockers, nextFocus]);
+  }, [weekOf, owner, notes]);
 
   return (
     <form
@@ -42,17 +38,15 @@ export default function CollabUpdateForm() {
         e.preventDefault();
         const fd = new FormData();
         fd.set("weekOf", weekOf);
-        fd.set("wins", owner ? `[${owner}] ${wins}` : wins);
-        fd.set("blockers", blockers);
-        fd.set("nextFocus", nextFocus);
+        fd.set("wins", owner ? `[${owner}] ${notes}` : notes);
+        fd.set("blockers", "");
+        fd.set("nextFocus", "meeting notes logged");
 
         startTransition(async () => {
           await createWeeklyReview(fd);
           setWeekOf("");
           setOwner("");
-          setWins("");
-          setBlockers("");
-          setNextFocus("");
+          setNotes("");
           try {
             localStorage.removeItem(STORAGE_KEY);
           } catch {}
@@ -64,9 +58,7 @@ export default function CollabUpdateForm() {
         <input className="input" name="weekOf" type="date" value={weekOf} onChange={(e) => setWeekOf(e.target.value)} />
         <input className="input" name="owner" placeholder="Owner (Kayson / Partner)" value={owner} onChange={(e) => setOwner(e.target.value)} />
       </div>
-      <textarea className="input" name="wins" rows={3} placeholder="Today’s updates / meeting notes" required value={wins} onChange={(e) => setWins(e.target.value)} />
-      <textarea className="input" name="blockers" rows={3} placeholder="Blockers / risks" value={blockers} onChange={(e) => setBlockers(e.target.value)} />
-      <textarea className="input" name="nextFocus" rows={3} placeholder="Next actions + due date" required value={nextFocus} onChange={(e) => setNextFocus(e.target.value)} />
+      <textarea className="input" name="notes" rows={5} placeholder="Meeting notes" required value={notes} onChange={(e) => setNotes(e.target.value)} />
       <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "Saving..." : "Save Today’s Notes"}</button>
       <p className="text-xs text-zinc-500">Draft auto-saves locally so refreshes won’t wipe your note.</p>
     </form>
