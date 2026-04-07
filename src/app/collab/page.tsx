@@ -1,7 +1,7 @@
 import DashboardShell from "@/components/dashboard/shell";
 import { prisma } from "@/lib/prisma";
-import { createWeeklyReview } from "@/actions/tracker";
 import { markCollabTodoDone, markCollabTodoTodo } from "@/actions/collab";
+import CollabUpdateForm from "@/components/collab-update-form";
 
 const meetingCadence = [
   "Daily 10-min sync: leads added, outreach sent, replies",
@@ -115,18 +115,7 @@ export default async function CollabPage() {
             </ul>
           </div>
 
-          <form action={createWeeklyReview} className="rounded-2xl border border-white/10 bg-black/20 space-y-3 p-6">
-            <h2 className="text-lg font-semibold">Log Team Update</h2>
-            <div className="grid gap-2 sm:grid-cols-2">
-              <input className="input" name="weekOf" type="date" />
-              <input className="input" name="owner" placeholder="Owner (Kayson / Partner)" />
-            </div>
-            <textarea className="input" name="wins" rows={3} placeholder="Wins / updates" required />
-            <textarea className="input" name="blockers" rows={3} placeholder="Blockers / risks" />
-            <textarea className="input" name="nextFocus" rows={3} placeholder="Next actions + due date" required />
-            <button className="btn btn-primary" type="submit">Save Update</button>
-            <p className="text-xs text-zinc-500">Tip: Prefix wins with owner if needed (ex: "[Kayson] sent 25 outreaches").</p>
-          </form>
+          <CollabUpdateForm />
         </section>
 
         <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
