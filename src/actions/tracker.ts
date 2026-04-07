@@ -397,6 +397,22 @@ export async function createPublicLeadInquiry(formData: FormData) {
   });
 
   revalidatePath("/barber-leads");
+  revalidatePath("/cozy-leads");
+  revalidatePath("/clients");
+  revalidatePath("/dashboard");
+}
+
+export async function markInstagramDmSent(formData: FormData) {
+  const id = clean(formData.get("id"));
+  const sent = clean(formData.get("sent"));
+  if (!id) return;
+
+  await prisma.clientLead.update({
+    where: { id },
+    data: { igDmSentAt: sent === "1" ? new Date() : null },
+  });
+
+  revalidatePath("/cozy-leads");
   revalidatePath("/clients");
   revalidatePath("/dashboard");
 }

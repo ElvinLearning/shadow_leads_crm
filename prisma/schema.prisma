@@ -67,6 +67,7 @@ model ClientLead {
   contactPhone    String?
   website         String?
   instagramHandle String?
+  igDmSentAt      DateTime?
   source          String   @default("manual")
   externalId      String?
   discoveredAt    DateTime @default(now())

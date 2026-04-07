@@ -1,4 +1,4 @@
-import { bulkDeleteClientLeads, bulkUpdateClientStage, createClientLead, quickCaptureBarberLeads } from "@/actions/tracker";
+import { bulkDeleteClientLeads, bulkUpdateClientStage, createClientLead, markInstagramDmSent, quickCaptureBarberLeads } from "@/actions/tracker";
 import { prisma } from "@/lib/prisma";
 
 const stages = ["lead", "contacted", "proposal", "won", "lost"] as const;
@@ -217,12 +217,13 @@ export default async function CozyLeadsPage({
                     <th className="p-2 text-left">Stage</th>
                     <th className="p-2 text-left">Value</th>
                     <th className="p-2 text-left">Readiness</th>
+                    <th className="p-2 text-left">IG DM</th>
                     <th className="p-2 text-left">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {leads.length === 0 ? (
-                    <tr><td colSpan={12} className="p-4 text-zinc-500">No leads yet — add or import your first batch.</td></tr>
+                    <tr><td colSpan={13} className="p-4 text-zinc-500">No leads yet — add or import your first batch.</td></tr>
                   ) : (
                     leads.map((lead) => {
                       const canEmail = isValidEmail(lead.contactEmail);
@@ -240,6 +241,18 @@ export default async function CozyLeadsPage({
                           <td className="p-2">{lead.stage}</td>
                           <td className="p-2">{lead.value ? `$${lead.value}` : "—"}</td>
                           <td className="p-2"><span className="rounded-full border border-amber-300/20 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-200">{readinessLabel(lead.contactEmail, lead.contactPhone, lead.source)}</span></td>
+                          <td className="p-2">
+                            <form action={markInstagramDmSent} className="flex flex-col gap-1">
+                              <input type="hidden" name="id" value={lead.id} />
+                              <input type="hidden" name="sent" value={lead.igDmSentAt ? "0" : "1"} />
+                              <button type="submit" className={`btn text-xs ${lead.igDmSentAt ? "" : "btn-primary"}`}>
+                                {lead.igDmSentAt ? "Mark DM Undone" : "Mark DM Sent"}
+                              </button>
+                              <span className="text-[11px] text-zinc-500">
+                                {lead.igDmSentAt ? `Sent ${new Date(lead.igDmSentAt).toLocaleString()}` : "Not sent"}
+                              </span>
+                            </form>
+                          </td>
                           <td className="p-2">
                             <div className="flex flex-col gap-2">
                               {canEmail ? <a className="btn text-center" target="_blank" rel="noreferrer" href={gmailComposeLink(lead.contactEmail || "", outreachSubject(lead.business), outreachBody(lead.name, lead.business))}>Open in Gmail</a> : <span className="text-[11px] text-zinc-500">Needs valid email</span>}
