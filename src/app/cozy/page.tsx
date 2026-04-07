@@ -57,6 +57,25 @@ export default function CozyPublicPage() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-6 py-14">
+        <div className="rounded-2xl border border-amber-300/20 bg-black/20 p-4 md:p-6">
+          <div className="mb-4 text-center">
+            <h2 className="text-2xl font-semibold">See How Cozy Digital Works</h2>
+            <p className="mt-1 text-sm text-zinc-300">Quick demo of how we reduce no-shows and improve booked revenue.</p>
+          </div>
+          <video
+            className="h-auto w-full rounded-xl border border-white/10"
+            controls
+            preload="metadata"
+            poster="https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=1400&q=80"
+          >
+            <source src="/cozy-ad.mp4" type="video/mp4" />
+            Your browser does not support video playback.
+          </video>
+          <p className="mt-3 text-center text-xs text-zinc-500">Upload your file as <span className="text-zinc-300">public/cozy-ad.mp4</span> to replace this demo slot.</p>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-6xl px-6 py-14 text-center">
         <h2 className="text-2xl font-semibold">Who we work with</h2>
         <div className="mt-5 flex flex-wrap justify-center gap-2">
