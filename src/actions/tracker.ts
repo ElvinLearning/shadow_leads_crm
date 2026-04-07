@@ -160,6 +160,7 @@ export async function createClientLead(formData: FormData) {
   const contactEmail = clean(formData.get("contactEmail")) || null;
   const contactPhone = clean(formData.get("contactPhone")) || null;
   const website = clean(formData.get("website")) || null;
+  const source = clean(formData.get("source")) || "manual";
 
   if (!name || !business) return;
 
@@ -173,11 +174,12 @@ export async function createClientLead(formData: FormData) {
       contactEmail,
       contactPhone,
       website,
-      source: "manual",
+      source,
     },
   });
 
   revalidatePath("/clients");
+  revalidatePath("/cozy-leads");
   revalidatePath("/dashboard");
   revalidatePath("/inbox");
 }
@@ -198,6 +200,7 @@ export async function updateClientStage(formData: FormData) {
   revalidatePath("/clients");
   revalidatePath(`/clients/${id}`);
   revalidatePath("/barber-leads");
+  revalidatePath("/cozy-leads");
   revalidatePath("/dashboard");
   revalidatePath("/inbox");
 }
@@ -235,6 +238,7 @@ export async function deleteClientLead(formData: FormData) {
 
   revalidatePath("/clients");
   revalidatePath("/barber-leads");
+  revalidatePath("/cozy-leads");
   revalidatePath("/dashboard");
   revalidatePath("/approvals");
   revalidatePath("/inbox");
@@ -262,6 +266,7 @@ export async function bulkUpdateClientStage(formData: FormData) {
 
   revalidatePath("/clients");
   revalidatePath("/barber-leads");
+  revalidatePath("/cozy-leads");
   revalidatePath("/dashboard");
   revalidatePath("/inbox");
 }
@@ -278,6 +283,7 @@ export async function bulkDeleteClientLeads(formData: FormData) {
 
   revalidatePath("/clients");
   revalidatePath("/barber-leads");
+  revalidatePath("/cozy-leads");
   revalidatePath("/dashboard");
   revalidatePath("/approvals");
   revalidatePath("/inbox");
@@ -333,6 +339,7 @@ export async function quickCaptureBarberLeads(formData: FormData) {
   }
 
   revalidatePath("/barber-leads");
+  revalidatePath("/cozy-leads");
   revalidatePath("/clients");
   revalidatePath("/dashboard");
   revalidatePath("/inbox");

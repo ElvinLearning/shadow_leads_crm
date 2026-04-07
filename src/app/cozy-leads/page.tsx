@@ -6,6 +6,7 @@ const sortOptions = ["updated_desc", "updated_asc", "business_asc", "business_de
 
 type StageFilter = "all" | (typeof stages)[number];
 type SortFilter = (typeof sortOptions)[number];
+type SourceFilter = "all" | "instagram" | "osm" | "yelp" | "manual" | "other";
 
 function isValidEmail(email?: string | null) {
   if (!email) return false;
@@ -27,12 +28,33 @@ function normalizePhoneHref(phone?: string | null) {
   return `+${digits}`;
 }
 
-function stageHref(stage: StageFilter, sort: SortFilter, q: string) {
+function stageHref(stage: StageFilter, sort: SortFilter, q: string, source: SourceFilter) {
   const params = new URLSearchParams();
   params.set("stage", stage);
   params.set("sort", sort);
+  params.set("source", source);
   if (q) params.set("q", q);
   return `/cozy-leads?${params.toString()}`;
+}
+
+function normalizeSource(v?: string | null): SourceFilter {
+  const s = String(v || "").toLowerCase();
+  if (!s) return "other";
+  if (s.includes("instagram") || s.includes("ig")) return "instagram";
+  if (s.includes("osm") || s.includes("openstreetmap") || s.includes("maps")) return "osm";
+  if (s.includes("yelp")) return "yelp";
+  if (s.includes("manual")) return "manual";
+  return "other";
+}
+
+function readinessLabel(email?: string | null, phone?: string | null, source?: string | null) {
+  const hasEmail = isValidEmail(email);
+  const hasPhone = isValidPhone(phone);
+  const isIg = normalizeSource(source) === "instagram";
+  if (hasEmail) return "email-ready";
+  if (hasPhone) return "phone-only";
+  if (isIg) return "ig-only";
+  return "needs-enrichment";
 }
 
 function outreachSubject(business: string) {
@@ -59,15 +81,20 @@ export default async function CozyLeadsPage({
   const params = (await searchParams) || {};
   const stageParam = String(params.stage || "all") as StageFilter;
   const sortParam = String(params.sort || "updated_desc") as SortFilter;
+  const sourceParam = String(params.source || "all") as SourceFilter;
   const q = String(params.q || "").trim().toLowerCase();
 
   const stage = (["all", ...stages] as const).includes(stageParam) ? stageParam : "all";
   const sort = sortOptions.includes(sortParam) ? sortParam : "updated_desc";
+  const source = (["all", "instagram", "osm", "yelp", "manual", "other"] as const).includes(sourceParam)
+    ? sourceParam
+    : "all";
 
   const allLeads = await prisma.clientLead.findMany({ orderBy: { updatedAt: "desc" } });
 
   const filtered = allLeads.filter((l) => {
     if (stage !== "all" && l.stage !== stage) return false;
+    if (source !== "all" && normalizeSource(l.source) !== source) return false;
     if (!q) return true;
     const hay = `${l.business} ${l.name} ${l.contactEmail || ""} ${l.contactPhone || ""} ${l.website || ""} ${l.notes || ""} ${l.source || ""}`.toLowerCase();
     return hay.includes(q);
@@ -140,12 +167,20 @@ export default async function CozyLeadsPage({
         <div className="lg:col-span-2 rounded-2xl border border-white/10 bg-black/30 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-2">
-              <a href={stageHref("all", sort, q)} className={`btn ${stage === "all" ? "btn-primary" : ""}`}>All</a>
-              {stages.map((s) => <a key={s} href={stageHref(s, sort, q)} className={`btn ${stage === s ? "btn-primary" : ""}`}>{s}</a>)}
+              <a href={stageHref("all", sort, q, source)} className={`btn ${stage === "all" ? "btn-primary" : ""}`}>All</a>
+              {stages.map((s) => <a key={s} href={stageHref(s, sort, q, source)} className={`btn ${stage === s ? "btn-primary" : ""}`}>{s}</a>)}
             </div>
             <form method="get" className="flex flex-wrap gap-2">
               <input type="hidden" name="stage" value={stage} />
               <input className="input" name="q" defaultValue={q} placeholder="Search all columns" />
+              <select className="input" name="source" defaultValue={source}>
+                <option value="all">All sources</option>
+                <option value="instagram">Instagram</option>
+                <option value="osm">OSM/Maps</option>
+                <option value="yelp">Yelp</option>
+                <option value="manual">Manual</option>
+                <option value="other">Other</option>
+              </select>
               <select className="input" name="sort" defaultValue={sort}>
                 <option value="updated_desc">Newest update</option>
                 <option value="updated_asc">Oldest update</option>
@@ -179,12 +214,13 @@ export default async function CozyLeadsPage({
                     <th className="p-2 text-left">Website</th>
                     <th className="p-2 text-left">Stage</th>
                     <th className="p-2 text-left">Value</th>
+                    <th className="p-2 text-left">Readiness</th>
                     <th className="p-2 text-left">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {leads.length === 0 ? (
-                    <tr><td colSpan={10} className="p-4 text-zinc-500">No leads yet — add or import your first batch.</td></tr>
+                    <tr><td colSpan={11} className="p-4 text-zinc-500">No leads yet — add or import your first batch.</td></tr>
                   ) : (
                     leads.map((lead) => {
                       const canEmail = isValidEmail(lead.contactEmail);
@@ -200,6 +236,7 @@ export default async function CozyLeadsPage({
                           <td className="p-2">{lead.website ? <a className="text-blue-300 underline" href={lead.website} target="_blank" rel="noreferrer">Open</a> : "—"}</td>
                           <td className="p-2">{lead.stage}</td>
                           <td className="p-2">{lead.value ? `$${lead.value}` : "—"}</td>
+                          <td className="p-2"><span className="rounded-full border border-amber-300/20 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-200">{readinessLabel(lead.contactEmail, lead.contactPhone, lead.source)}</span></td>
                           <td className="p-2">
                             <div className="flex flex-col gap-2">
                               {canEmail ? <a className="btn text-center" target="_blank" rel="noreferrer" href={gmailComposeLink(lead.contactEmail || "", outreachSubject(lead.business), outreachBody(lead.name, lead.business))}>Open in Gmail</a> : <span className="text-[11px] text-zinc-500">Needs valid email</span>}
@@ -214,6 +251,25 @@ export default async function CozyLeadsPage({
               </table>
             </div>
           </form>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-6 pb-10">
+        <div className="rounded-2xl border border-amber-300/20 bg-black/30 p-5">
+          <h3 className="text-lg font-semibold">Instagram Lead Miner v1 (for you + Quincy)</h3>
+          <p className="mt-1 text-sm text-zinc-300">Use this checklist while combing IG profiles before adding to the spreadsheet.</p>
+          <ul className="mt-3 grid gap-2 text-sm text-zinc-200 md:grid-cols-2">
+            <li>• Local service business in target city</li>
+            <li>• Active posting + engagement in last 30 days</li>
+            <li>• No strong website or weak booking flow</li>
+            <li>• No clear no-show reminder system mentioned</li>
+            <li>• Add source as <strong>instagram</strong></li>
+            <li>• Set notes: profile link + quick gap you noticed</li>
+          </ul>
+          <div className="mt-4 rounded-xl border border-white/10 bg-zinc-900/50 p-3 text-sm text-zinc-200">
+            <p className="font-medium">DM starter template</p>
+            <p className="mt-1 text-zinc-300">"Hey {`{name}`}, quick note — saw {`{business}`} on IG and noticed a simple way to reduce no-shows and recover missed bookings. Want a free 3-point audit?"</p>
+          </div>
         </div>
       </section>
     </main>
