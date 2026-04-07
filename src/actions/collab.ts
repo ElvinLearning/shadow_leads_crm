@@ -32,3 +32,38 @@ export async function markCollabTodoTodo(formData: FormData) {
 
   revalidatePath("/collab");
 }
+
+export async function createCollabTask(formData: FormData) {
+  const title = clean(formData.get("title"));
+  if (!title) return;
+
+  await prisma.collabTask.create({
+    data: { title, status: "todo" },
+  });
+
+  revalidatePath("/collab");
+}
+
+export async function markCustomCollabTaskDone(formData: FormData) {
+  const id = clean(formData.get("id"));
+  if (!id) return;
+
+  await prisma.collabTask.update({ where: { id }, data: { status: "done" } });
+  revalidatePath("/collab");
+}
+
+export async function markCustomCollabTaskTodo(formData: FormData) {
+  const id = clean(formData.get("id"));
+  if (!id) return;
+
+  await prisma.collabTask.update({ where: { id }, data: { status: "todo" } });
+  revalidatePath("/collab");
+}
+
+export async function deleteCustomCollabTask(formData: FormData) {
+  const id = clean(formData.get("id"));
+  if (!id) return;
+
+  await prisma.collabTask.delete({ where: { id } });
+  revalidatePath("/collab");
+}
