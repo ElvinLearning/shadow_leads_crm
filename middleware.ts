@@ -6,6 +6,7 @@ const PUBLIC_PATHS = new Set([
   "/cozy-leads",
   "/collab",
   "/cozy-boss",
+  "/cozy-booking",
 ]);
 
 function isStaticAsset(pathname: string) {
@@ -22,6 +23,7 @@ export function middleware(req: NextRequest) {
 
   if (isStaticAsset(pathname)) return NextResponse.next();
   if (PUBLIC_PATHS.has(pathname)) return NextResponse.next();
+  if (pathname.startsWith("/cozy-booking/confirmed")) return NextResponse.next();
   if (pathname === "/api/barber-leads/export") return NextResponse.next();
 
   const adminKey = process.env.SITE_ADMIN_KEY;

@@ -27,9 +27,11 @@ export default async function CozyBossPage() {
           </div>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <a className="btn" href="/cozy-leads">Lead Spreadsheet</a>
+            <a className="btn" href="/cozy-boss/bookings">Bookings</a>
             <a className="btn" href="/collab">Partner Collab</a>
             <a className="btn" href="/cozy">Public Site</a>
             <a className="btn" href="/barber-offer">Service Details</a>
+            <a className="btn" href="/cozy-booking">Booking Page</a>
           </div>
         </div>
       </section>

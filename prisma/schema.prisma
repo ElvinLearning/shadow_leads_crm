@@ -137,3 +137,17 @@ model ResumeProfile {
   updatedAt DateTime @updatedAt
   createdAt DateTime @default(now())
 }
+
+model Booking {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  email     String?
+  service   String
+  dayLabel  String
+  timeLabel String
+  status    String   @default("booked") // booked, completed, cancelled, no_show
+  source    String   @default("cozy-booking")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
