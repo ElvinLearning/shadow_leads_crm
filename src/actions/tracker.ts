@@ -160,6 +160,7 @@ export async function createClientLead(formData: FormData) {
   const contactEmail = clean(formData.get("contactEmail")) || null;
   const contactPhone = clean(formData.get("contactPhone")) || null;
   const website = clean(formData.get("website")) || null;
+  const instagramHandle = clean(formData.get("instagramHandle")).replace(/^@+/, "") || null;
   const source = clean(formData.get("source")) || "manual";
 
   if (!name || !business) return;
@@ -174,6 +175,7 @@ export async function createClientLead(formData: FormData) {
       contactEmail,
       contactPhone,
       website,
+      instagramHandle,
       source,
     },
   });
@@ -220,6 +222,7 @@ export async function updateClientDetails(formData: FormData) {
       contactEmail: clean(formData.get("contactEmail")) || null,
       contactPhone: clean(formData.get("contactPhone")) || null,
       website: clean(formData.get("website")) || null,
+      instagramHandle: clean(formData.get("instagramHandle")).replace(/^@+/, "") || null,
       notes: clean(formData.get("notes")) || null,
     },
   });

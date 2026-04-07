@@ -148,6 +148,7 @@ export default async function CozyLeadsPage({
               <input className="input" name="contactEmail" placeholder="Email" />
               <input className="input" name="contactPhone" placeholder="Phone" />
               <input className="input" name="website" placeholder="Website" />
+              <input className="input" name="instagramHandle" placeholder="Instagram handle (e.g. fadesbyjay)" />
               <input className="input" name="source" placeholder="Where found (OSM, Yelp, IG, Manual)" />
               <input className="input" name="value" type="number" min={0} placeholder="Potential value ($)" />
               <select className="input" name="stage" defaultValue="lead">{stages.map((s) => <option key={s} value={s}>{s}</option>)}</select>
@@ -211,6 +212,7 @@ export default async function CozyLeadsPage({
                     <th className="p-2 text-left">Email</th>
                     <th className="p-2 text-left">Phone</th>
                     <th className="p-2 text-left">Source</th>
+                    <th className="p-2 text-left">Instagram</th>
                     <th className="p-2 text-left">Website</th>
                     <th className="p-2 text-left">Stage</th>
                     <th className="p-2 text-left">Value</th>
@@ -220,7 +222,7 @@ export default async function CozyLeadsPage({
                 </thead>
                 <tbody>
                   {leads.length === 0 ? (
-                    <tr><td colSpan={11} className="p-4 text-zinc-500">No leads yet — add or import your first batch.</td></tr>
+                    <tr><td colSpan={12} className="p-4 text-zinc-500">No leads yet — add or import your first batch.</td></tr>
                   ) : (
                     leads.map((lead) => {
                       const canEmail = isValidEmail(lead.contactEmail);
@@ -233,6 +235,7 @@ export default async function CozyLeadsPage({
                           <td className="p-2">{canEmail ? <span>{lead.contactEmail}</span> : <span className="text-yellow-300">Invalid / missing</span>}</td>
                           <td className="p-2">{lead.contactPhone || "—"}</td>
                           <td className="p-2">{lead.source || "—"}</td>
+                          <td className="p-2">{lead.instagramHandle ? <a className="text-pink-300 underline" href={`https://instagram.com/${lead.instagramHandle}`} target="_blank" rel="noreferrer">@{lead.instagramHandle}</a> : "—"}</td>
                           <td className="p-2">{lead.website ? <a className="text-blue-300 underline" href={lead.website} target="_blank" rel="noreferrer">Open</a> : "—"}</td>
                           <td className="p-2">{lead.stage}</td>
                           <td className="p-2">{lead.value ? `$${lead.value}` : "—"}</td>
@@ -240,6 +243,7 @@ export default async function CozyLeadsPage({
                           <td className="p-2">
                             <div className="flex flex-col gap-2">
                               {canEmail ? <a className="btn text-center" target="_blank" rel="noreferrer" href={gmailComposeLink(lead.contactEmail || "", outreachSubject(lead.business), outreachBody(lead.name, lead.business))}>Open in Gmail</a> : <span className="text-[11px] text-zinc-500">Needs valid email</span>}
+                              {lead.instagramHandle ? <a className="btn text-center" target="_blank" rel="noreferrer" href={`https://instagram.com/${lead.instagramHandle}`}>Open IG Profile</a> : <span className="text-[11px] text-zinc-500">No IG handle</span>}
                               {canPhone ? <><a className="btn text-center" href={`tel:${normalizePhoneHref(lead.contactPhone)}`}>Call</a><a className="btn text-center" href={smsLink(lead.contactPhone || "", `Hey ${lead.name || "there"}, this is Cozy Digital. Quick idea for ${lead.business} to reduce missed appointments. Want a free audit?`)}>Text</a></> : <span className="text-[11px] text-zinc-500">No valid phone</span>}
                             </div>
                           </td>

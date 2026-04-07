@@ -57,20 +57,21 @@ model StudySession {
 }
 
 model ClientLead {
-  id           String   @id @default(cuid())
-  name         String
-  business     String
-  stage        String   @default("lead") // lead, contacted, proposal, won, lost
-  value        Int?
-  notes        String?
-  contactEmail String?
-  contactPhone String?
-  website      String?
-  source       String   @default("manual")
-  externalId   String?
-  discoveredAt DateTime @default(now())
-  matchScore   Int?
-  updatedAt    DateTime @updatedAt
+  id              String   @id @default(cuid())
+  name            String
+  business        String
+  stage           String   @default("lead") // lead, contacted, proposal, won, lost
+  value           Int?
+  notes           String?
+  contactEmail    String?
+  contactPhone    String?
+  website         String?
+  instagramHandle String?
+  source          String   @default("manual")
+  externalId      String?
+  discoveredAt    DateTime @default(now())
+  matchScore      Int?
+  updatedAt       DateTime @updatedAt
 }
 
 model WeeklyReview {
