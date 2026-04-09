@@ -8,12 +8,7 @@ const nav = [
   { href: "/jobs", label: "Jobs" },
   { href: "/skills", label: "Skills" },
   { href: "/clients", label: "Clients" },
-  { href: "/weekly", label: "Weekly" },
-  { href: "/coach", label: "Coach" },
-  { href: "/approvals", label: "Approvals" },
-  { href: "/missions", label: "Missions" },
-  { href: "/site", label: "Site Notes" },
-  { href: "/jobos", label: "JobOS" },
+
   { href: "/marketing", label: "Marketing" },
   { href: "/barber-leads", label: "Barber Leads" },
   { href: "/agents", label: "Agents" },
