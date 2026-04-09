@@ -1,5 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
+import FormDraftGuard from "@/components/form-draft-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,10 @@ children: React.ReactNode;
 }) {
 return (
 <html lang="en">
-<body className="min-h-screen">{children}</body>
+<body className="min-h-screen">
+  <FormDraftGuard />
+  {children}
+</body>
 </html>
 );
 }
