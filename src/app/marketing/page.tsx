@@ -67,7 +67,7 @@ export default async function MarketingPage() {
             <div className="mt-3 grid gap-3 md:grid-cols-3">
               <div className="rounded-xl border border-white/10 bg-black/20 p-3">
                 <p className="text-xs uppercase tracking-wide text-zinc-500">Now</p>
-                <p className="mt-1 text-sm font-semibold text-zinc-100">Gmail + /barber-leads</p>
+                <p className="mt-1 text-sm font-semibold text-zinc-100">Gmail + /cozy-leads</p>
                 <p className="mt-1 text-xs text-zinc-400">Use hello@cozydigital.org and send 20-30/day manually.</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-black/20 p-3">

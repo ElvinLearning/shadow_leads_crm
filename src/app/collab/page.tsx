@@ -70,7 +70,7 @@ export default async function CollabPage() {
             <h1 className="text-2xl font-semibold">Partner Collab Hub</h1>
             <p className="mt-2 text-sm text-zinc-200">Shared workspace for updates, timelines, meetings, and execution rhythm.</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <a href="/barber-leads" className="btn btn-primary">Open Lead Spreadsheet</a>
+              <a href="/cozy-leads" className="btn btn-primary">Open Lead Spreadsheet</a>
               <a href="/approvals" className="btn">Open Approvals</a>
               <a href="/cozy" className="btn">Public Site</a>
               <a href="/barber-offer" className="btn">Service Details</a>

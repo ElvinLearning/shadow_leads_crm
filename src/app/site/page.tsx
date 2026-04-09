@@ -71,7 +71,7 @@ export default function SitePage() {
           <p className="mt-2 text-sm text-zinc-300">Email: hello@cozydigital.org</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <a href="mailto:hello@cozydigital.org?subject=Interested%20in%20reducing%20no-shows" className="btn btn-primary">Email Cozy Digital</a>
-            <a href="/barber-leads" className="btn">Open Lead Tracker</a>
+            <a href="/cozy-leads" className="btn">Open Lead Tracker</a>
           </div>
         </section>
       </div>

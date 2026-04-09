@@ -10,7 +10,7 @@ const nav = [
   { href: "/clients", label: "Clients" },
 
   { href: "/marketing", label: "Marketing" },
-  { href: "/barber-leads", label: "Barber Leads" },
+  { href: "/cozy-leads", label: "Cozy Leads" },
   { href: "/agents", label: "Agents" },
   { href: "/boss", label: "Boss" },
   { href: "/cozy-boss", label: "Cozy Boss" },
