@@ -1,4 +1,4 @@
-import { bulkDeleteClientLeads, bulkUpdateClientStage, createClientLead, markInstagramDmSent, quickCaptureBarberLeads } from "@/actions/tracker";
+import { bulkDeleteClientLeads, bulkUpdateClientStage, createClientLead, markInstagramDmSent, quickCaptureBarberLeads, quickImportInstagramLeads } from "@/actions/tracker";
 import { prisma } from "@/lib/prisma";
 
 const stages = ["lead", "contacted", "proposal", "won", "lost"] as const;
@@ -162,6 +162,15 @@ export default async function CozyLeadsPage({
             <p className="mt-1 text-xs text-zinc-400">One per line: business | name | email | website | phone</p>
             <textarea className="input mt-3" name="raw" rows={8} placeholder="Prime Fade | Jason | primefade@gmail.com | https://primefade.com | (312) 555-0102" required />
             <button className="btn mt-3" type="submit">Import Leads</button>
+          </form>
+
+          <form action={quickImportInstagramLeads} className="rounded-2xl border border-pink-300/20 bg-black/30 p-5">
+            <h2 className="text-lg font-semibold">Instagram Quick Import</h2>
+            <p className="mt-1 text-xs text-zinc-400">One per line: @handle OR instagram URL. Optional: <span className="text-zinc-300">@handle | Business Name | quick note</span></p>
+            <textarea className="input mt-3" name="rawIg" rows={7} placeholder="@fadesbyj
+https://instagram.com/primecutschi
+@cleanblendz | Clean Blendz Barbershop | no link in bio" required />
+            <button className="btn mt-3 btn-primary" type="submit">Import IG Leads</button>
           </form>
         </div>
 

@@ -348,6 +348,72 @@ export async function quickCaptureBarberLeads(formData: FormData) {
   revalidatePath("/inbox");
 }
 
+function normalizeInstagramHandle(input: string) {
+  const s = String(input || "").trim();
+  if (!s) return "";
+
+  let handle = s
+    .replace(/^https?:\/\/((www|m)\.)?instagram\.com\//i, "")
+    .replace(/^@+/, "")
+    .split(/[/?#]/)[0]
+    .trim();
+
+  handle = handle.replace(/[^a-zA-Z0-9._]/g, "");
+  if (!handle) return "";
+  if (["p", "reel", "stories", "explore"].includes(handle.toLowerCase())) return "";
+  return handle.toLowerCase();
+}
+
+function handleToBusinessName(handle: string) {
+  return handle
+    .replace(/[._]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\b\w/g, (m) => m.toUpperCase());
+}
+
+export async function quickImportInstagramLeads(formData: FormData) {
+  const raw = clean(formData.get("rawIg"));
+  if (!raw) return;
+
+  const lines = raw
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .slice(0, 300);
+
+  for (const line of lines) {
+    const parts = line.includes("|") ? line.split("|") : [line];
+    const handle = normalizeInstagramHandle(parts[0] || "");
+    if (!handle) continue;
+
+    const business = clean(parts[1] || "") || handleToBusinessName(handle);
+    const notes = clean(parts[2] || "");
+
+    const exists = await prisma.clientLead.findFirst({
+      where: { instagramHandle: handle },
+      select: { id: true },
+    });
+    if (exists) continue;
+
+    await prisma.clientLead.create({
+      data: {
+        name: "Owner/Manager",
+        business,
+        stage: "lead",
+        value: 500,
+        notes: notes ? `[instagram-import] ${notes}` : "[instagram-import] needs enrichment",
+        instagramHandle: handle,
+        source: "instagram",
+      },
+    });
+  }
+
+  revalidatePath("/cozy-leads");
+  revalidatePath("/clients");
+  revalidatePath("/dashboard");
+}
+
 export async function createWeeklyReview(formData: FormData) {
   const wins = clean(formData.get("wins"));
   const blockers = clean(formData.get("blockers"));
