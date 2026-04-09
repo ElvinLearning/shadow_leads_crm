@@ -380,7 +380,7 @@ export async function quickImportInstagramLeads(formData: FormData) {
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean)
-    .slice(0, 300);
+    .slice(0, 200);
 
   for (const line of lines) {
     const parts = line.includes("|") ? line.split("|") : [line];
@@ -390,23 +390,47 @@ export async function quickImportInstagramLeads(formData: FormData) {
     const business = clean(parts[1] || "") || handleToBusinessName(handle);
     const notes = clean(parts[2] || "");
 
-    const exists = await prisma.clientLead.findFirst({
-      where: { instagramHandle: handle },
-      select: { id: true },
-    });
+    let exists: { id: string } | null = null;
+    try {
+      exists = await prisma.clientLead.findFirst({
+        where: { instagramHandle: handle },
+        select: { id: true },
+      });
+    } catch {
+      exists = await prisma.clientLead.findFirst({
+        where: {
+          OR: [{ business }, { notes: { contains: handle } }],
+        },
+        select: { id: true },
+      });
+    }
+
     if (exists) continue;
 
-    await prisma.clientLead.create({
-      data: {
-        name: "Owner/Manager",
-        business,
-        stage: "lead",
-        value: 500,
-        notes: notes ? `[instagram-import] ${notes}` : "[instagram-import] needs enrichment",
-        instagramHandle: handle,
-        source: "instagram",
-      },
-    });
+    try {
+      await prisma.clientLead.create({
+        data: {
+          name: "Owner/Manager",
+          business,
+          stage: "lead",
+          value: 500,
+          notes: notes ? `[instagram-import @${handle}] ${notes}` : `[instagram-import @${handle}] needs enrichment`,
+          instagramHandle: handle,
+          source: "instagram",
+        },
+      });
+    } catch {
+      await prisma.clientLead.create({
+        data: {
+          name: "Owner/Manager",
+          business,
+          stage: "lead",
+          value: 500,
+          notes: notes ? `[instagram-import @${handle}] ${notes}` : `[instagram-import @${handle}] needs enrichment`,
+          source: "instagram",
+        },
+      });
+    }
   }
 
   revalidatePath("/cozy-leads");
