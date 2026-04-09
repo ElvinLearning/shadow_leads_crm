@@ -5,8 +5,16 @@ import { updateClientDetails, updateClientStage } from "@/actions/tracker";
 
 const stages = ["lead", "contacted", "proposal", "won", "lost"] as const;
 
-export default async function CozyLeadDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function CozyLeadDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { id } = await params;
+  const sp = (await searchParams) || {};
+  const saved = String(sp.saved || "");
   const client = await prisma.clientLead.findUnique({ where: { id } });
   if (!client) return notFound();
 
@@ -32,6 +40,12 @@ export default async function CozyLeadDetailPage({ params }: { params: Promise<{
 
       <section className="mx-auto grid max-w-[1800px] gap-6 px-6 py-8 lg:grid-cols-3">
         <section className="rounded-2xl border border-white/10 bg-black/20 p-5 lg:col-span-2">
+          {saved === "1" ? (
+            <div className="mb-3 rounded-lg border border-emerald-300/20 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">Details saved.</div>
+          ) : saved === "0" ? (
+            <div className="mb-3 rounded-lg border border-red-300/20 bg-red-500/10 px-3 py-2 text-sm text-red-200">Save failed. Try again.</div>
+          ) : null}
+
           <form action={updateClientDetails} className="space-y-3">
             <input type="hidden" name="id" value={client.id} />
             <input type="hidden" name="returnTo" value={`/cozy-leads/${client.id}`} />

@@ -226,23 +226,30 @@ export async function updateClientDetails(formData: FormData) {
     notes: clean(formData.get("notes")) || null,
   };
 
+  let saved = false;
+
   try {
     await prisma.clientLead.update({ where: { id }, data });
+    saved = true;
   } catch (error) {
     const msg = String(error);
-    try {
-      if (msg.includes("Unknown argument instagramHandle")) {
+    if (msg.includes("Unknown argument instagramHandle")) {
+      try {
         const { instagramHandle: _ignored, ...fallback } = data;
         await prisma.clientLead.update({ where: { id }, data: fallback });
+        saved = true;
+      } catch {
+        saved = false;
       }
-    } catch {
-      redirect(`${returnTo}?saved=0`);
     }
   }
+
+  if (!saved) redirect(`${returnTo}?saved=0`);
 
   revalidatePath("/clients");
   revalidatePath(`/clients/${id}`);
   revalidatePath("/cozy-leads");
+  revalidatePath(`/cozy-leads/${id}`);
   revalidatePath("/dashboard");
   redirect(`${returnTo}?saved=1`);
 }
