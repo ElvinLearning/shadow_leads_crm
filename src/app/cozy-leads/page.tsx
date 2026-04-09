@@ -116,7 +116,7 @@ export default async function CozyLeadsPage({
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
       <section className="border-b border-amber-300/20 bg-gradient-to-br from-amber-900/30 via-zinc-900 to-zinc-950">
-        <div className="mx-auto max-w-7xl px-6 py-8">
+        <div className="mx-auto max-w-[1800px] px-6 py-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Cozy Digital Command Center</p>
@@ -138,7 +138,7 @@ export default async function CozyLeadsPage({
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-7xl gap-6 px-6 py-8 lg:grid-cols-3">
+      <section className="mx-auto grid max-w-[1800px] gap-6 px-6 py-8 lg:grid-cols-3">
         <div className="space-y-4">
           <form action={createClientLead} className="rounded-2xl border border-white/10 bg-black/30 p-5">
             <h2 className="text-lg font-semibold">Add Lead</h2>
@@ -212,22 +212,22 @@ https://instagram.com/primecutschi
             </div>
 
             <div className="overflow-x-auto rounded-xl border border-white/10">
-              <table className="w-full min-w-[1240px] text-sm">
+              <table className="w-full min-w-[1080px] text-xs md:text-sm">
                 <thead className="bg-zinc-900/80 text-zinc-300">
                   <tr>
-                    <th className="p-2 text-left">Pick</th>
-                    <th className="p-2 text-left">Business</th>
-                    <th className="p-2 text-left">Contact</th>
-                    <th className="p-2 text-left">Email</th>
-                    <th className="p-2 text-left">Phone</th>
-                    <th className="p-2 text-left">Source</th>
-                    <th className="p-2 text-left">Instagram</th>
-                    <th className="p-2 text-left">Website</th>
-                    <th className="p-2 text-left">Stage</th>
-                    <th className="p-2 text-left">Value</th>
-                    <th className="p-2 text-left">Readiness</th>
-                    <th className="p-2 text-left">IG DM</th>
-                    <th className="p-2 text-left">Actions</th>
+                    <th className="px-2 py-1.5 text-left">Pick</th>
+                    <th className="px-2 py-1.5 text-left">Business</th>
+                    <th className="px-2 py-1.5 text-left">Contact</th>
+                    <th className="px-2 py-1.5 text-left">Email</th>
+                    <th className="px-2 py-1.5 text-left">Phone</th>
+                    <th className="px-2 py-1.5 text-left">Source</th>
+                    <th className="px-2 py-1.5 text-left">Instagram</th>
+                    <th className="px-2 py-1.5 text-left">Website</th>
+                    <th className="px-2 py-1.5 text-left">Stage</th>
+                    <th className="px-2 py-1.5 text-left">Value</th>
+                    <th className="px-2 py-1.5 text-left">Readiness</th>
+                    <th className="px-2 py-1.5 text-left">IG DM</th>
+                    <th className="px-2 py-1.5 text-left">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -281,7 +281,7 @@ https://instagram.com/primecutschi
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 pb-10">
+      <section className="mx-auto max-w-[1800px] px-6 pb-10">
         <div className="rounded-2xl border border-amber-300/20 bg-black/30 p-5">
           <h3 className="text-lg font-semibold">Instagram Lead Miner v1 (for you + Quincy)</h3>
           <p className="mt-1 text-sm text-zinc-300">Use this checklist while combing IG profiles before adding to the spreadsheet.</p>
