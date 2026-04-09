@@ -46,7 +46,7 @@ export default async function CozyLeadDetailPage({
             <div className="mb-3 rounded-lg border border-red-300/20 bg-red-500/10 px-3 py-2 text-sm text-red-200">Save failed. Try again.</div>
           ) : null}
 
-          <form action={updateClientDetails} className="space-y-3">
+          <form action={updateClientDetails} className="space-y-3" data-no-draft-scope="true">
             <input type="hidden" name="id" value={client.id} />
             <input type="hidden" name="returnTo" value={`/cozy-leads/${client.id}`} />
             <div className="grid gap-3 sm:grid-cols-2">

@@ -61,6 +61,7 @@ export default function FormDraftGuard() {
           const type = input.type || "";
           if (["hidden", "password", "file", "checkbox", "radio", "submit", "button"].includes(type)) return;
           if (el.hasAttribute("data-no-draft")) return;
+          if ((el as Element).closest("[data-no-draft-scope='true']")) return;
 
           const base = el.getAttribute("name") || el.getAttribute("id") || "";
           if (!base) return;
