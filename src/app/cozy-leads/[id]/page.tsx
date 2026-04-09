@@ -34,6 +34,7 @@ export default async function CozyLeadDetailPage({ params }: { params: Promise<{
         <section className="rounded-2xl border border-white/10 bg-black/20 p-5 lg:col-span-2">
           <form action={updateClientDetails} className="space-y-3">
             <input type="hidden" name="id" value={client.id} />
+            <input type="hidden" name="returnTo" value={`/cozy-leads/${client.id}`} />
             <div className="grid gap-3 sm:grid-cols-2">
               <input className="input" name="business" defaultValue={client.business} placeholder="Business" />
               <input className="input" name="name" defaultValue={client.name} placeholder="Contact name" />

@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 function clean(v: FormDataEntryValue | null) {
   return String(v ?? "").trim();
@@ -211,6 +212,7 @@ export async function updateClientDetails(formData: FormData) {
   const id = clean(formData.get("id"));
   if (!id) return;
 
+  const returnTo = clean(formData.get("returnTo")) || `/cozy-leads/${id}`;
   const value = Number(formData.get("value") || 0);
 
   const data = {
@@ -234,8 +236,7 @@ export async function updateClientDetails(formData: FormData) {
         await prisma.clientLead.update({ where: { id }, data: fallback });
       }
     } catch {
-      // Fail-safe: avoid hard-crashing UI on save in mixed runtime/schema states.
-      return;
+      redirect(`${returnTo}?saved=0`);
     }
   }
 
@@ -243,6 +244,7 @@ export async function updateClientDetails(formData: FormData) {
   revalidatePath(`/clients/${id}`);
   revalidatePath("/cozy-leads");
   revalidatePath("/dashboard");
+  redirect(`${returnTo}?saved=1`);
 }
 
 export async function deleteClientLead(formData: FormData) {
