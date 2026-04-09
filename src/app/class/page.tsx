@@ -39,38 +39,30 @@ export default async function ClassPage() {
   return (
     <DashboardShell>
       <div className="space-y-6">
-        <div className="glass p-5">
-          <h1 className="text-xl font-semibold">Art 114 Class Tracker</h1>
-          <p className="mt-1 text-sm text-zinc-300">Deadlines cleaned + deduped from your latest Brightspace export.</p>
-        </div>
+        <section className="relative overflow-hidden rounded-2xl border border-cyan-300/20 bg-gradient-to-br from-cyan-800/20 via-zinc-900 to-indigo-900/20 p-6">
+          <div className="absolute inset-0 opacity-25" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, #22d3ee 0, transparent 40%), radial-gradient(circle at 80% 30%, #818cf8 0, transparent 35%)" }} />
+          <div className="relative">
+            <p className="text-xs uppercase tracking-[0.2em] text-cyan-200/80">Class OS</p>
+            <h1 className="mt-2 text-2xl font-semibold">Art 114 Command Tracker</h1>
+            <p className="mt-1 text-sm text-zinc-200">Clean deadline control, quiz prep lanes, and A-grade monitoring in one place.</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <a href="/class/tools#slide-id" className="btn btn-primary">Slide ID Quiz Zone</a>
+              <a href="/class/tools#assignment-types" className="btn">Assignment Tools</a>
+            </div>
+          </div>
+        </section>
 
         <section className="grid gap-4 sm:grid-cols-3">
-          <Stat label="Open Assignments" value={upcoming.length} />
-          <Stat label="Due This Week" value={dueThisWeek.length} />
-          <Stat label="Completed Logged" value={completed.length} />
+          <Stat label="Open Assignments" value={upcoming.length} tone="cyan" />
+          <Stat label="Due This Week" value={dueThisWeek.length} tone="amber" />
+          <Stat label="Completed Logged" value={completed.length} tone="emerald" />
         </section>
 
         <section className="grid gap-4 lg:grid-cols-4">
-          <div className="glass p-5">
-            <p className="stat-title">Current Grade</p>
-            <p className="stat-value mt-2">{currentPct.toFixed(2)}%</p>
-            <p className="mt-2 text-xs text-zinc-400">{currentEarned.toFixed(2)} / {currentPossible.toFixed(2)} points</p>
-          </div>
-          <div className="glass p-5">
-            <p className="stat-title">Points Needed for A</p>
-            <p className="stat-value mt-2">{pointsNeededForA.toFixed(2)}</p>
-            <p className="mt-2 text-xs text-zinc-400">Target is 90% = {targetA.toFixed(2)} points</p>
-          </div>
-          <div className="glass p-5">
-            <p className="stat-title">Required Pts Left</p>
-            <p className="stat-value mt-2">{requiredRemaining}</p>
-            <p className="mt-2 text-xs text-zinc-400">From tracked remaining required items</p>
-          </div>
-          <div className="glass p-5">
-            <p className="stat-title">Avg Needed on Remaining</p>
-            <p className="stat-value mt-2">{avgNeededOnRemaining.toFixed(1)}%</p>
-            <p className="mt-2 text-xs text-zinc-400">{avgNeededOnRemaining <= 100 ? "A still possible if you execute hard" : "A not reachable from required items alone"}</p>
-          </div>
+          <GradeCard title="Current Grade" value={`${currentPct.toFixed(2)}%`} sub={`${currentEarned.toFixed(2)} / ${currentPossible.toFixed(2)} points`} tone="indigo" />
+          <GradeCard title="Points Needed for A" value={pointsNeededForA.toFixed(2)} sub={`Target is 90% = ${targetA.toFixed(2)} points`} tone="amber" />
+          <GradeCard title="Required Pts Left" value={String(requiredRemaining)} sub="From tracked remaining required items" tone="cyan" />
+          <GradeCard title="Avg Needed on Remaining" value={`${avgNeededOnRemaining.toFixed(1)}%`} sub={avgNeededOnRemaining <= 100 ? "A still possible if you execute hard" : "A not reachable from required items alone"} tone="emerald" />
         </section>
 
         <section className="glass p-5">
@@ -99,7 +91,10 @@ export default async function ClassPage() {
         </section>
 
         <section className="glass p-5">
-          <h2 className="mb-3 text-lg font-semibold">Priority Queue</h2>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-semibold">Priority Queue</h2>
+            <span className="rounded-full border border-yellow-300/20 bg-yellow-500/10 px-2 py-0.5 text-xs text-yellow-200">Next 6 items</span>
+          </div>
           <div className="space-y-2">
             {upcoming.slice(0, 6).map((item) => {
               const urg = urgencyLabel(item);
@@ -171,11 +166,31 @@ export default async function ClassPage() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+function Stat({ label, value, tone }: { label: string; value: number; tone: "cyan" | "amber" | "emerald" }) {
+  const toneClass = tone === "cyan" ? "border-cyan-300/20" : tone === "amber" ? "border-amber-300/20" : "border-emerald-300/20";
   return (
-    <div className="glass p-5">
+    <div className={`rounded-2xl border ${toneClass} bg-black/20 p-5`}>
       <p className="stat-title">{label}</p>
       <p className="stat-value mt-2">{value}</p>
+    </div>
+  );
+}
+
+function GradeCard({ title, value, sub, tone }: { title: string; value: string; sub: string; tone: "indigo" | "amber" | "cyan" | "emerald" }) {
+  const toneClass =
+    tone === "indigo"
+      ? "border-indigo-300/20"
+      : tone === "amber"
+      ? "border-amber-300/20"
+      : tone === "cyan"
+      ? "border-cyan-300/20"
+      : "border-emerald-300/20";
+
+  return (
+    <div className={`rounded-2xl border ${toneClass} bg-black/20 p-5`}>
+      <p className="stat-title">{title}</p>
+      <p className="stat-value mt-2">{value}</p>
+      <p className="mt-2 text-xs text-zinc-400">{sub}</p>
     </div>
   );
 }
