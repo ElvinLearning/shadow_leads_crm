@@ -75,17 +75,17 @@ export default async function ClassPage() {
           </div>
 
           <div className="mt-4 grid gap-3 md:grid-cols-2">
-            <div className="rounded-xl border border-cyan-300/20 bg-black/20 p-4">
+            <div className="flex min-h-[220px] flex-col rounded-xl border border-cyan-300/20 bg-black/20 p-4">
               <p className="text-xs uppercase tracking-wide text-cyan-300">Quiz Zone</p>
               <h3 className="mt-1 font-semibold">Slide ID Quizzes</h3>
               <p className="mt-1 text-sm text-zinc-300">Use this section before each quiz: visual feature checklist, compare/contrast cues, and fast recall prompts.</p>
-              <a className="btn mt-3" href="/class/tools#slide-id">Open Slide ID Tools</a>
+              <a className="btn mt-auto inline-flex w-full justify-center" href="/class/tools#slide-id">Open Slide ID Tools</a>
             </div>
-            <div className="rounded-xl border border-amber-300/20 bg-black/20 p-4">
+            <div className="flex min-h-[220px] flex-col rounded-xl border border-amber-300/20 bg-black/20 p-4">
               <p className="text-xs uppercase tracking-wide text-amber-300">Assignment Zone</p>
               <h3 className="mt-1 font-semibold">Analysis / Reading / Video Helpers</h3>
               <p className="mt-1 text-sm text-zinc-300">Templates and checklists tailored to each assignment type so you can execute faster.</p>
-              <a className="btn mt-3" href="/class/tools#assignment-types">Open Assignment-Type Tools</a>
+              <a className="btn mt-auto inline-flex w-full justify-center" href="/class/tools#assignment-types">Open Assignment-Type Tools</a>
             </div>
           </div>
         </section>
