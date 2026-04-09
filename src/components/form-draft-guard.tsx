@@ -7,6 +7,21 @@ function keyFor(pathname: string) {
   return `lifeos:draft:${pathname}`;
 }
 
+function readDraft(key: string) {
+  try {
+    return sessionStorage.getItem(key) || localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(key: string, value: string) {
+  try {
+    sessionStorage.setItem(key, value);
+    localStorage.setItem(key, value);
+  } catch {}
+}
+
 export default function FormDraftGuard() {
   const pathname = usePathname();
 
@@ -15,15 +30,23 @@ export default function FormDraftGuard() {
 
     const restore = () => {
       try {
-        const raw = sessionStorage.getItem(key);
+        const raw = readDraft(key);
         if (!raw) return;
         const data = JSON.parse(raw) as Record<string, string>;
+
         Object.entries(data).forEach(([fieldKey, value]) => {
-          const el = document.querySelector(`[data-draft-key="${CSS.escape(fieldKey)}"]`) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+          const [base, tag] = fieldKey.split(":");
+          const selector = `${tag || "input"}[name="${CSS.escape(base)}"], ${tag || "input"}#${CSS.escape(base)}`;
+          const el = document.querySelector(selector) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
           if (!el) return;
-          if ((el as HTMLInputElement).type === "file" || (el as HTMLInputElement).type === "password") return;
+
+          const input = el as HTMLInputElement;
+          if (["file", "password", "hidden"].includes(input.type || "")) return;
           if (document.activeElement === el) return;
+
           el.value = value;
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+          el.dispatchEvent(new Event("change", { bubbles: true }));
         });
       } catch {}
     };
@@ -43,31 +66,34 @@ export default function FormDraftGuard() {
           if (!base) return;
 
           const fieldKey = `${base}:${el.tagName.toLowerCase()}`;
-          el.setAttribute("data-draft-key", fieldKey);
-
           const v = (el as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement).value;
           if (String(v || "").trim().length === 0) return;
           out[fieldKey] = v;
         });
 
-        sessionStorage.setItem(key, JSON.stringify(out));
+        writeDraft(key, JSON.stringify(out));
       } catch {}
     };
 
     restore();
+    const restoreTimer = setTimeout(restore, 250);
 
     const onInput = () => save();
     const onChange = () => save();
+    const onBeforeUnload = () => save();
 
     document.addEventListener("input", onInput, true);
     document.addEventListener("change", onChange, true);
+    window.addEventListener("beforeunload", onBeforeUnload);
 
-    const interval = setInterval(save, 5000);
+    const interval = setInterval(save, 3000);
 
     return () => {
+      clearTimeout(restoreTimer);
       clearInterval(interval);
       document.removeEventListener("input", onInput, true);
       document.removeEventListener("change", onChange, true);
+      window.removeEventListener("beforeunload", onBeforeUnload);
     };
   }, [pathname]);
 
