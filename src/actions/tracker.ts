@@ -233,11 +233,29 @@ export async function updateClientDetails(formData: FormData) {
     saved = true;
   } catch {
     try {
-      const { instagramHandle: _ignored, ...fallback } = data;
-      await prisma.clientLead.update({ where: { id }, data: fallback });
+      await prisma.$executeRaw`
+        UPDATE ClientLead
+        SET
+          name = ${data.name},
+          business = ${data.business},
+          value = ${data.value},
+          contactEmail = ${data.contactEmail},
+          contactPhone = ${data.contactPhone},
+          website = ${data.website},
+          instagramHandle = ${data.instagramHandle},
+          notes = ${data.notes},
+          updatedAt = ${new Date()}
+        WHERE id = ${id}
+      `;
       saved = true;
     } catch {
-      saved = false;
+      try {
+        const { instagramHandle: _ignored, ...fallback } = data;
+        await prisma.clientLead.update({ where: { id }, data: fallback });
+        saved = true;
+      } catch {
+        saved = false;
+      }
     }
   }
 
