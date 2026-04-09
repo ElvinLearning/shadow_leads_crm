@@ -28,18 +28,49 @@ export default async function ClassPage() {
     return diff >= 0 && diff <= 7;
   });
 
+  const currentEarned = 492.03;
+  const currentPossible = 901.01;
+  const currentPct = (currentEarned / currentPossible) * 100;
+  const targetA = currentPossible * 0.9;
+  const pointsNeededForA = Math.max(0, targetA - currentEarned);
+  const requiredRemaining = upcoming.reduce((sum, i) => sum + (i.points || 0), 0);
+  const avgNeededOnRemaining = requiredRemaining > 0 ? (pointsNeededForA / requiredRemaining) * 100 : 0;
+
   return (
     <DashboardShell>
       <div className="space-y-6">
         <div className="glass p-5">
-          <h1 className="text-xl font-semibold">Economics Class Tracker</h1>
-          <p className="mt-1 text-sm text-zinc-300">Deadlines + urgency queue for your final class so nothing gets missed.</p>
+          <h1 className="text-xl font-semibold">Art 114 Class Tracker</h1>
+          <p className="mt-1 text-sm text-zinc-300">Deadlines cleaned + deduped from your latest Brightspace export.</p>
         </div>
 
         <section className="grid gap-4 sm:grid-cols-3">
           <Stat label="Open Assignments" value={upcoming.length} />
           <Stat label="Due This Week" value={dueThisWeek.length} />
           <Stat label="Completed Logged" value={completed.length} />
+        </section>
+
+        <section className="grid gap-4 lg:grid-cols-4">
+          <div className="glass p-5">
+            <p className="stat-title">Current Grade</p>
+            <p className="stat-value mt-2">{currentPct.toFixed(2)}%</p>
+            <p className="mt-2 text-xs text-zinc-400">{currentEarned.toFixed(2)} / {currentPossible.toFixed(2)} points</p>
+          </div>
+          <div className="glass p-5">
+            <p className="stat-title">Points Needed for A</p>
+            <p className="stat-value mt-2">{pointsNeededForA.toFixed(2)}</p>
+            <p className="mt-2 text-xs text-zinc-400">Target is 90% = {targetA.toFixed(2)} points</p>
+          </div>
+          <div className="glass p-5">
+            <p className="stat-title">Required Pts Left</p>
+            <p className="stat-value mt-2">{requiredRemaining}</p>
+            <p className="mt-2 text-xs text-zinc-400">From tracked remaining required items</p>
+          </div>
+          <div className="glass p-5">
+            <p className="stat-title">Avg Needed on Remaining</p>
+            <p className="stat-value mt-2">{avgNeededOnRemaining.toFixed(1)}%</p>
+            <p className="mt-2 text-xs text-zinc-400">{avgNeededOnRemaining <= 100 ? "A still possible if you execute hard" : "A not reachable from required items alone"}</p>
+          </div>
         </section>
 
         <section className="glass p-5">
