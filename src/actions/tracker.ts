@@ -231,16 +231,13 @@ export async function updateClientDetails(formData: FormData) {
   try {
     await prisma.clientLead.update({ where: { id }, data });
     saved = true;
-  } catch (error) {
-    const msg = String(error);
-    if (msg.includes("Unknown argument instagramHandle")) {
-      try {
-        const { instagramHandle: _ignored, ...fallback } = data;
-        await prisma.clientLead.update({ where: { id }, data: fallback });
-        saved = true;
-      } catch {
-        saved = false;
-      }
+  } catch {
+    try {
+      const { instagramHandle: _ignored, ...fallback } = data;
+      await prisma.clientLead.update({ where: { id }, data: fallback });
+      saved = true;
+    } catch {
+      saved = false;
     }
   }
 
