@@ -244,14 +244,14 @@ https://instagram.com/primecutschi
                       return (
                         <tr key={lead.id} className="border-t border-white/5 align-top">
                           <td className="p-2"><input type="checkbox" name="ids" value={lead.id} /></td>
-                          <td className="p-2"><p className="font-medium">{lead.business}</p><p className="text-xs text-zinc-500">{new Date(lead.updatedAt).toLocaleString()}</p></td>
-                          <td className="p-2 text-zinc-300">{lead.name}</td>
-                          <td className="p-2">{canEmail ? <span>{lead.contactEmail}</span> : <span className="text-yellow-300">Invalid / missing</span>}</td>
+                          <td className="p-2"><p className="font-medium">{lead.business || "—"}</p><p className="text-xs text-zinc-500">{new Date(lead.updatedAt).toLocaleString()}</p></td>
+                          <td className="p-2 text-zinc-300">{lead.name || "—"}</td>
+                          <td className="p-2">{canEmail ? <span>{lead.contactEmail}</span> : "—"}</td>
                           <td className="p-2">{lead.contactPhone || "—"}</td>
                           <td className="p-2">{lead.source || "—"}</td>
                           <td className="p-2">{lead.instagramHandle ? <a className="text-pink-300 underline" href={`https://instagram.com/${lead.instagramHandle}`} target="_blank" rel="noreferrer">@{lead.instagramHandle}</a> : "—"}</td>
                           <td className="p-2">{lead.website ? <a className="text-blue-300 underline" href={lead.website} target="_blank" rel="noreferrer">Open</a> : "—"}</td>
-                          <td className="p-2">{lead.stage}</td>
+                          <td className="p-2">{lead.stage || "—"}</td>
                           <td className="p-2">{lead.value ? `$${lead.value}` : "—"}</td>
                           <td className="p-2"><span className="rounded-full border border-amber-300/20 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-200">{readinessLabel(lead.contactEmail, lead.contactPhone, lead.source)}</span></td>
                           <td className="p-2">
