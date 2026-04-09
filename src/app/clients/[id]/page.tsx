@@ -20,12 +20,15 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
     <DashboardShell>
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="glass p-5 lg:col-span-2">
-          <div className="mb-4 flex items-start justify-between">
+          <div className="mb-4 flex items-start justify-between gap-3">
             <div>
               <h1 className="text-xl font-semibold">{client.business}</h1>
               <p className="text-zinc-300">Contact: {client.name}</p>
             </div>
-            <span className="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs">{client.stage}</span>
+            <div className="flex items-center gap-2">
+              <a href="/cozy-leads" className="btn">← Back to Cozy Leads</a>
+              <span className="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs">{client.stage}</span>
+            </div>
           </div>
 
           <form action={updateClientDetails} className="space-y-3">

@@ -213,22 +213,32 @@ export async function updateClientDetails(formData: FormData) {
 
   const value = Number(formData.get("value") || 0);
 
-  await prisma.clientLead.update({
-    where: { id },
-    data: {
-      name: clean(formData.get("name")),
-      business: clean(formData.get("business")),
-      value: value > 0 ? value : null,
-      contactEmail: clean(formData.get("contactEmail")) || null,
-      contactPhone: clean(formData.get("contactPhone")) || null,
-      website: clean(formData.get("website")) || null,
-      instagramHandle: clean(formData.get("instagramHandle")).replace(/^@+/, "") || null,
-      notes: clean(formData.get("notes")) || null,
-    },
-  });
+  const data = {
+    name: clean(formData.get("name")),
+    business: clean(formData.get("business")),
+    value: value > 0 ? value : null,
+    contactEmail: clean(formData.get("contactEmail")) || null,
+    contactPhone: clean(formData.get("contactPhone")) || null,
+    website: clean(formData.get("website")) || null,
+    instagramHandle: clean(formData.get("instagramHandle")).replace(/^@+/, "") || null,
+    notes: clean(formData.get("notes")) || null,
+  };
+
+  try {
+    await prisma.clientLead.update({ where: { id }, data });
+  } catch (error) {
+    const msg = String(error);
+    if (msg.includes("Unknown argument instagramHandle")) {
+      const { instagramHandle: _ignored, ...fallback } = data;
+      await prisma.clientLead.update({ where: { id }, data: fallback });
+    } else {
+      throw error;
+    }
+  }
 
   revalidatePath("/clients");
   revalidatePath(`/clients/${id}`);
+  revalidatePath("/cozy-leads");
   revalidatePath("/dashboard");
 }
 
