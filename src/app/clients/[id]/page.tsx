@@ -36,6 +36,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
               <input className="input" name="contactEmail" defaultValue={client.contactEmail ?? ""} placeholder="Email" />
               <input className="input" name="contactPhone" defaultValue={client.contactPhone ?? ""} placeholder="Phone" />
               <input className="input" name="website" defaultValue={client.website ?? ""} placeholder="Website" />
+              <input className="input" name="instagramHandle" defaultValue={client.instagramHandle ?? ""} placeholder="Instagram handle (e.g. fadesbyjay)" />
               <input className="input" name="value" type="number" defaultValue={client.value ?? undefined} placeholder="Potential value" />
             </div>
             <textarea className="input" name="notes" rows={5} defaultValue={client.notes ?? ""} placeholder="Client notes / timeline" />
@@ -69,6 +70,11 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
             <p>Discovered {formatDistanceToNow(new Date(client.discoveredAt), { addSuffix: true })}</p>
             <p>Updated {formatDistanceToNow(new Date(client.updatedAt), { addSuffix: true })}</p>
             <p className="mt-2 text-zinc-400">Source: {client.source}</p>
+            <p className="text-zinc-400">
+              Instagram: {client.instagramHandle ? (
+                <a className="text-pink-300 underline" href={`https://instagram.com/${client.instagramHandle}`} target="_blank" rel="noreferrer">@{client.instagramHandle}</a>
+              ) : "—"}
+            </p>
             {typeof client.matchScore === "number" ? <p className="text-zinc-400">Match score: {client.matchScore}/100</p> : null}
           </section>
         </aside>
