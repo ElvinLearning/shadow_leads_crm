@@ -21,7 +21,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   return (
     <div className="min-h-screen bg-grid">
       <header className="sticky top-0 z-50 border-b border-white/10 bg-zinc-950/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex w-full max-w-[1800px] flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">Life OS</p>
             <h1 className="text-lg font-semibold text-white">Kayson Command Center</h1>
@@ -35,7 +35,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</main>
+      <main className="mx-auto w-full max-w-[1800px] px-4 py-8 sm:px-6">{children}</main>
     </div>
   );
 }

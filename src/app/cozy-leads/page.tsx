@@ -264,6 +264,7 @@ https://instagram.com/primecutschi
                           </td>
                           <td className="p-2">
                             <div className="flex flex-col gap-2">
+                              <a className="btn text-center" href={`/clients/${lead.id}`}>Edit Listing</a>
                               {canEmail ? <a className="btn text-center" target="_blank" rel="noreferrer" href={gmailComposeLink(lead.contactEmail || "", outreachSubject(lead.business), outreachBody(lead.name, lead.business))}>Open in Gmail</a> : <span className="text-[11px] text-zinc-500">Needs valid email</span>}
                               {lead.instagramHandle ? <a className="btn text-center" target="_blank" rel="noreferrer" href={`https://instagram.com/${lead.instagramHandle}`}>Open IG Profile</a> : <span className="text-[11px] text-zinc-500">No IG handle</span>}
                               {canPhone ? <><a className="btn text-center" href={`tel:${normalizePhoneHref(lead.contactPhone)}`}>Call</a><a className="btn text-center" href={smsLink(lead.contactPhone || "", `Hey ${lead.name || "there"}, this is Cozy Digital. Quick idea for ${lead.business} to reduce missed appointments. Want a free audit?`)}>Text</a></> : <span className="text-[11px] text-zinc-500">No valid phone</span>}
