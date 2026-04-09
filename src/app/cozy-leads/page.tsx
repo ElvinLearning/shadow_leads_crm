@@ -122,6 +122,9 @@ export default async function CozyLeadsPage({
               <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Cozy Digital Command Center</p>
               <h1 className="mt-2 text-2xl font-semibold">Leads Spreadsheet</h1>
               <p className="mt-1 text-sm text-zinc-300">Clean, modern pipeline for you and Quincy. Search, sort, stage control, outreach, bulk actions, export.</p>
+              <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-pink-300/20 bg-pink-500/10 px-3 py-1 text-xs text-pink-200">
+                <span>Instagram Lead Engine</span>
+              </div>
             </div>
             <div className="flex gap-2">
               <a href="/cozy-boss" className="btn">Back to Cozy Boss</a>
@@ -134,6 +137,7 @@ export default async function CozyLeadsPage({
             <Stat title="Pipeline Value" value={`$${totalValue.toLocaleString()}`} />
             <Stat title="Email-ready" value={String(leads.filter((l) => isValidEmail(l.contactEmail)).length)} />
             <Stat title="Phone-ready" value={String(leads.filter((l) => isValidPhone(l.contactPhone)).length)} />
+            <Stat title="Instagram" value={String(leads.filter((l) => normalizeSource(l.source) === "instagram").length)} />
           </div>
         </div>
       </section>
