@@ -1,4 +1,4 @@
-import { bulkDeleteClientLeads, bulkUpdateClientStage, createClientLead, markInstagramDmSent, quickCaptureBarberLeads, quickImportInstagramLeads } from "@/actions/tracker";
+import { bulkDeleteClientLeads, bulkUpdateClientStage, createClientLead, markInstagramDmSent, quickCaptureBarberLeads, quickImportFromPageDump, quickImportInstagramLeads } from "@/actions/tracker";
 import { prisma } from "@/lib/prisma";
 
 const stages = ["lead", "contacted", "proposal", "won", "lost"] as const;
@@ -175,6 +175,14 @@ export default async function CozyLeadsPage({
 https://instagram.com/primecutschi
 @cleanblendz | Clean Blendz Barbershop | no link in bio" required />
             <button className="btn mt-3 btn-primary" type="submit">Import IG Leads</button>
+          </form>
+
+          <form action={quickImportFromPageDump} className="rounded-2xl border border-cyan-300/20 bg-black/30 p-5">
+            <h2 className="text-lg font-semibold">Page Dump Import</h2>
+            <p className="mt-1 text-xs text-zinc-400">Paste DevTools/source text (HTML/JSON/text). Optional multiple dumps separated by <span className="text-zinc-300">---</span>.</p>
+            <input className="input mt-3" name="sourceOverride" placeholder="Source label (e.g. instagram-explore, facebook-page)" defaultValue="instagram-explore" />
+            <textarea className="input mt-3" name="rawPage" rows={8} placeholder="Paste page source or copied DOM text here..." required />
+            <button className="btn mt-3" type="submit">Parse + Import Leads</button>
           </form>
         </div>
 

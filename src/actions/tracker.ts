@@ -409,6 +409,35 @@ function handleToBusinessName(handle: string) {
     .replace(/\b\w/g, (m) => m.toUpperCase());
 }
 
+function firstMatch(input: string, regex: RegExp) {
+  const m = input.match(regex);
+  return m?.[1] || "";
+}
+
+function extractPhone(input: string) {
+  const matches = input.match(/\+?\d[\d\s().-]{7,}\d/g) || [];
+  for (const m of matches) {
+    const digits = m.replace(/\D/g, "");
+    if (digits.length >= 10 && digits.length <= 15) return m.trim();
+  }
+  return "";
+}
+
+function extractEmail(input: string) {
+  const m = input.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+  return (m?.[0] || "").toLowerCase();
+}
+
+function extractWebsite(input: string) {
+  const urls = input.match(/https?:\/\/[^\s"'<>]+/g) || [];
+  for (const u of urls) {
+    const low = u.toLowerCase();
+    if (low.includes("instagram.com") || low.includes("facebook.com") || low.includes("tiktok.com")) continue;
+    return u;
+  }
+  return "";
+}
+
 export async function quickImportInstagramLeads(formData: FormData) {
   const raw = clean(formData.get("rawIg"));
   if (!raw) return;
@@ -468,6 +497,59 @@ export async function quickImportInstagramLeads(formData: FormData) {
         },
       });
     }
+  }
+
+  revalidatePath("/cozy-leads");
+  revalidatePath("/clients");
+  revalidatePath("/dashboard");
+}
+
+export async function quickImportFromPageDump(formData: FormData) {
+  const raw = clean(formData.get("rawPage"));
+  if (!raw) return;
+
+  const sourceOverride = clean(formData.get("sourceOverride")) || "page-dump";
+  const blocks = raw.split(/\n-{3,}\n/).map((b) => b.trim()).filter(Boolean).slice(0, 30);
+
+  for (const block of blocks) {
+    const igHandle = normalizeInstagramHandle(firstMatch(block, /instagram\.com\/([a-zA-Z0-9._]+)/i));
+    const email = extractEmail(block);
+    const phone = extractPhone(block);
+    const website = extractWebsite(block);
+
+    const title = firstMatch(block, /<title[^>]*>([^<]+)<\/title>/i)
+      || firstMatch(block, /"name"\s*:\s*"([^"]{2,80})"/i)
+      || firstMatch(block, /"title"\s*:\s*"([^"]{2,80})"/i);
+
+    const business = clean(title) || (igHandle ? handleToBusinessName(igHandle) : "Unknown Business");
+    if (!business || business === "Unknown Business") continue;
+
+    const exists = await prisma.clientLead.findFirst({
+      where: {
+        OR: [
+          ...(igHandle ? [{ instagramHandle: igHandle }] : []),
+          ...(email ? [{ contactEmail: email }] : []),
+          { business },
+        ],
+      },
+      select: { id: true },
+    });
+    if (exists) continue;
+
+    await prisma.clientLead.create({
+      data: {
+        name: "Owner/Manager",
+        business,
+        stage: "lead",
+        value: 500,
+        notes: `[page-dump] auto-parsed${igHandle ? ` @${igHandle}` : ""}`,
+        contactEmail: email || null,
+        contactPhone: phone || null,
+        website: website || null,
+        instagramHandle: igHandle || null,
+        source: sourceOverride,
+      },
+    });
   }
 
   revalidatePath("/cozy-leads");
