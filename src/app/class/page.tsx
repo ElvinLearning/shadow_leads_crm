@@ -2,16 +2,21 @@ import DashboardShell from "@/components/dashboard/shell";
 import { econClassItems, urgencyLabel } from "@/lib/course";
 import { format } from "date-fns";
 import { prisma } from "@/lib/prisma";
-import { markCourseItemDone, markCourseItemTodo } from "@/actions/class";
+import { markCourseItemDone, markCourseItemTodo, saveCourseItemGrade } from "@/actions/class";
 
 export default async function ClassPage() {
   const progress = prisma.courseItemProgress?.findMany ? await prisma.courseItemProgress.findMany() : [];
-  const progressMap = new Map(progress.map((p) => [p.courseItemId, p.status]));
+  const progressById = new Map(progress.map((p) => [p.courseItemId, p]));
 
-  const resolved = econClassItems.map((item) => ({
-    ...item,
-    status: (progressMap.get(item.id) as "todo" | "done" | undefined) ?? item.status,
-  }));
+  const resolved = econClassItems.map((item) => {
+    const saved = progressById.get(item.id);
+    return {
+      ...item,
+      status: (saved?.status as "todo" | "done" | undefined) ?? item.status,
+      earnedPoints: typeof saved?.earnedPoints === "number" ? saved.earnedPoints : null,
+      possiblePoints: typeof saved?.possiblePoints === "number" ? saved.possiblePoints : item.points ?? null,
+    };
+  });
 
   const upcoming = resolved
     .filter((i) => i.status === "todo")
@@ -28,9 +33,13 @@ export default async function ClassPage() {
     return diff >= 0 && diff <= 7;
   });
 
-  const currentEarned = 492.03;
-  const currentPossible = 901.01;
-  const currentPct = (currentEarned / currentPossible) * 100;
+  const baselineEarned = 492.03;
+  const baselinePossible = 901.01;
+  const addedEarned = resolved.reduce((sum, i) => sum + (typeof i.earnedPoints === "number" ? i.earnedPoints : 0), 0);
+  const addedPossible = resolved.reduce((sum, i) => sum + (typeof i.earnedPoints === "number" ? i.possiblePoints || 0 : 0), 0);
+  const currentEarned = baselineEarned + addedEarned;
+  const currentPossible = baselinePossible + addedPossible;
+  const currentPct = currentPossible > 0 ? (currentEarned / currentPossible) * 100 : 0;
   const targetA = currentPossible * 0.9;
   const pointsNeededForA = Math.max(0, targetA - currentEarned);
   const requiredRemaining = upcoming.reduce((sum, i) => sum + (i.points || 0), 0);
@@ -58,8 +67,9 @@ export default async function ClassPage() {
           <Stat label="Completed Logged" value={completed.length} tone="emerald" />
         </section>
 
-        <section className="grid gap-4 lg:grid-cols-4">
+        <section className="grid gap-4 lg:grid-cols-5">
           <GradeCard title="Current Grade" value={`${currentPct.toFixed(2)}%`} sub={`${currentEarned.toFixed(2)} / ${currentPossible.toFixed(2)} points`} tone="indigo" />
+          <GradeCard title="Added Graded Pts" value={addedEarned.toFixed(2)} sub={`Across ${resolved.filter((i) => typeof i.earnedPoints === "number").length} logged grades`} tone="rose" />
           <GradeCard title="Points Needed for A" value={pointsNeededForA.toFixed(2)} sub={`Target is 90% = ${targetA.toFixed(2)} points`} tone="amber" />
           <GradeCard title="Required Pts Left" value={String(requiredRemaining)} sub="From tracked remaining required items" tone="cyan" />
           <GradeCard title="Avg Needed on Remaining" value={`${avgNeededOnRemaining.toFixed(1)}%`} sub={avgNeededOnRemaining <= 100 ? "A still possible if you execute hard" : "A not reachable from required items alone"} tone="emerald" />
@@ -114,6 +124,7 @@ export default async function ClassPage() {
                     Due {format(new Date(item.due), "EEE, MMM d · h:mm a")} · {item.category}
                     {typeof item.points === "number" ? ` · ${item.points} pts` : ""}
                   </p>
+                  <GradeEntryForm item={item} compact />
                 </div>
               );
             })}
@@ -136,6 +147,7 @@ export default async function ClassPage() {
                       <button className="btn" type="submit">Done</button>
                     </form>
                   </div>
+                  <GradeEntryForm item={item} />
                 </div>
               ))}
             </div>
@@ -149,13 +161,14 @@ export default async function ClassPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-sm font-medium text-zinc-100 line-through decoration-zinc-500">{item.title}</p>
-                      <p className="text-xs text-zinc-400">{item.grade || "Completed"} · Due {format(new Date(item.due), "MMM d")}</p>
+                      <p className="text-xs text-zinc-400">{gradeSummary(item)} · Due {format(new Date(item.due), "MMM d")}</p>
                     </div>
                     <form action={markCourseItemTodo}>
                       <input type="hidden" name="courseItemId" value={item.id} />
                       <button className="btn" type="submit">Undo</button>
                     </form>
                   </div>
+                  <GradeEntryForm item={item} />
                 </div>
               ))}
             </div>
@@ -176,7 +189,7 @@ function Stat({ label, value, tone }: { label: string; value: number; tone: "cya
   );
 }
 
-function GradeCard({ title, value, sub, tone }: { title: string; value: string; sub: string; tone: "indigo" | "amber" | "cyan" | "emerald" }) {
+function GradeCard({ title, value, sub, tone }: { title: string; value: string; sub: string; tone: "indigo" | "amber" | "cyan" | "emerald" | "rose" }) {
   const toneClass =
     tone === "indigo"
       ? "border-indigo-300/20"
@@ -184,6 +197,8 @@ function GradeCard({ title, value, sub, tone }: { title: string; value: string; 
       ? "border-amber-300/20"
       : tone === "cyan"
       ? "border-cyan-300/20"
+      : tone === "rose"
+      ? "border-rose-300/20"
       : "border-emerald-300/20";
 
   return (
@@ -192,6 +207,46 @@ function GradeCard({ title, value, sub, tone }: { title: string; value: string; 
       <p className="stat-value mt-2">{value}</p>
       <p className="mt-2 text-xs text-zinc-400">{sub}</p>
     </div>
+  );
+}
+
+function gradeSummary(item: { grade?: string; earnedPoints?: number | null; possiblePoints?: number | null }) {
+  if (typeof item.earnedPoints === "number" && typeof item.possiblePoints === "number" && item.possiblePoints > 0) {
+    return `${item.earnedPoints}/${item.possiblePoints} (${((item.earnedPoints / item.possiblePoints) * 100).toFixed(1)}%)`;
+  }
+  return item.grade || "Completed";
+}
+
+function GradeEntryForm({
+  item,
+  compact = false,
+}: {
+  item: { id: string; points?: number; earnedPoints?: number | null; possiblePoints?: number | null };
+  compact?: boolean;
+}) {
+  return (
+    <form action={saveCourseItemGrade} className={`mt-3 grid gap-2 ${compact ? "md:grid-cols-[1fr_1fr_auto]" : "sm:grid-cols-[1fr_1fr_auto]"}`}>
+      <input type="hidden" name="courseItemId" value={item.id} />
+      <input
+        className="input"
+        name="earnedPoints"
+        type="number"
+        step="0.01"
+        min={0}
+        defaultValue={typeof item.earnedPoints === "number" ? item.earnedPoints : undefined}
+        placeholder="Earned"
+      />
+      <input
+        className="input"
+        name="possiblePoints"
+        type="number"
+        step="0.01"
+        min={0}
+        defaultValue={typeof item.possiblePoints === "number" ? item.possiblePoints : item.points ?? undefined}
+        placeholder="Possible"
+      />
+      <button className="btn" type="submit">Save grade</button>
+    </form>
   );
 }
 

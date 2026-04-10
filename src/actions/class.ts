@@ -7,6 +7,11 @@ function clean(v: FormDataEntryValue | null) {
   return String(v ?? "").trim();
 }
 
+function cleanNumber(v: FormDataEntryValue | null) {
+  const n = Number(clean(v));
+  return Number.isFinite(n) ? n : 0;
+}
+
 export async function markCourseItemDone(formData: FormData) {
   const courseItemId = clean(formData.get("courseItemId"));
   if (!courseItemId) return;
@@ -28,8 +33,39 @@ export async function markCourseItemTodo(formData: FormData) {
 
   await prisma.courseItemProgress.upsert({
     where: { courseItemId },
-    create: { courseItemId, status: "todo", completedAt: null },
-    update: { status: "todo", completedAt: null },
+    create: { courseItemId, status: "todo", completedAt: null, earnedPoints: null, possiblePoints: null },
+    update: { status: "todo", completedAt: null, earnedPoints: null, possiblePoints: null },
+  });
+
+  revalidatePath("/class");
+  revalidatePath("/calendar");
+  revalidatePath("/dashboard");
+}
+
+export async function saveCourseItemGrade(formData: FormData) {
+  const courseItemId = clean(formData.get("courseItemId"));
+  const earnedPoints = cleanNumber(formData.get("earnedPoints"));
+  const possiblePoints = cleanNumber(formData.get("possiblePoints"));
+
+  if (!courseItemId) return;
+  if (possiblePoints <= 0) return;
+  if (earnedPoints < 0) return;
+
+  await prisma.courseItemProgress.upsert({
+    where: { courseItemId },
+    create: {
+      courseItemId,
+      status: "done",
+      completedAt: new Date(),
+      earnedPoints,
+      possiblePoints,
+    },
+    update: {
+      status: "done",
+      completedAt: new Date(),
+      earnedPoints,
+      possiblePoints,
+    },
   });
 
   revalidatePath("/class");
