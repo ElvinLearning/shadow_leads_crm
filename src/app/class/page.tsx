@@ -4,7 +4,13 @@ import { format } from "date-fns";
 import { prisma } from "@/lib/prisma";
 import { markCourseItemDone, markCourseItemTodo, saveCourseItemGrade } from "@/actions/class";
 
-export default async function ClassPage() {
+export default async function ClassPage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sp = (await searchParams) || {};
+  const gradeSaved = String(sp.gradeSaved || "");
   const progress = prisma.courseItemProgress?.findMany ? await prisma.courseItemProgress.findMany() : [];
   const progressById = new Map(progress.map((p) => [p.courseItemId, p]));
 
@@ -60,6 +66,12 @@ export default async function ClassPage() {
             </div>
           </div>
         </section>
+
+        {gradeSaved === "1" ? (
+          <div className="rounded-xl border border-emerald-300/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">Grade saved.</div>
+        ) : gradeSaved === "0" ? (
+          <div className="rounded-xl border border-red-300/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">Grade save failed. Enter earned and possible points.</div>
+        ) : null}
 
         <section className="grid gap-4 sm:grid-cols-3">
           <Stat label="Open Assignments" value={upcoming.length} tone="cyan" />
@@ -225,10 +237,10 @@ function GradeEntryForm({
   compact?: boolean;
 }) {
   return (
-    <form action={saveCourseItemGrade} className={`mt-3 grid gap-2 ${compact ? "md:grid-cols-[1fr_1fr_auto]" : "sm:grid-cols-[1fr_1fr_auto]"}`}>
+    <form action={saveCourseItemGrade} className={`mt-3 flex flex-wrap items-center gap-2 ${compact ? "" : ""}`}>
       <input type="hidden" name="courseItemId" value={item.id} />
       <input
-        className="input"
+        className="input h-9 w-24 px-2 py-1 text-sm"
         name="earnedPoints"
         type="number"
         step="0.01"
@@ -237,7 +249,7 @@ function GradeEntryForm({
         placeholder="Earned"
       />
       <input
-        className="input"
+        className="input h-9 w-24 px-2 py-1 text-sm"
         name="possiblePoints"
         type="number"
         step="0.01"
@@ -245,7 +257,7 @@ function GradeEntryForm({
         defaultValue={typeof item.possiblePoints === "number" ? item.possiblePoints : item.points ?? undefined}
         placeholder="Possible"
       />
-      <button className="btn" type="submit">Save grade</button>
+      <button className="btn h-9 px-3 text-sm" type="submit">Save grade</button>
     </form>
   );
 }

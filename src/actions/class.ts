@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 function clean(v: FormDataEntryValue | null) {
   return String(v ?? "").trim();
@@ -25,6 +26,7 @@ export async function markCourseItemDone(formData: FormData) {
   revalidatePath("/class");
   revalidatePath("/calendar");
   revalidatePath("/dashboard");
+  redirect("/class");
 }
 
 export async function markCourseItemTodo(formData: FormData) {
@@ -40,6 +42,7 @@ export async function markCourseItemTodo(formData: FormData) {
   revalidatePath("/class");
   revalidatePath("/calendar");
   revalidatePath("/dashboard");
+  redirect("/class");
 }
 
 export async function saveCourseItemGrade(formData: FormData) {
@@ -47,9 +50,9 @@ export async function saveCourseItemGrade(formData: FormData) {
   const earnedPoints = cleanNumber(formData.get("earnedPoints"));
   const possiblePoints = cleanNumber(formData.get("possiblePoints"));
 
-  if (!courseItemId) return;
-  if (possiblePoints <= 0) return;
-  if (earnedPoints < 0) return;
+  if (!courseItemId) redirect("/class?gradeSaved=0");
+  if (possiblePoints <= 0) redirect("/class?gradeSaved=0");
+  if (earnedPoints < 0) redirect("/class?gradeSaved=0");
 
   await prisma.courseItemProgress.upsert({
     where: { courseItemId },
@@ -71,4 +74,5 @@ export async function saveCourseItemGrade(formData: FormData) {
   revalidatePath("/class");
   revalidatePath("/calendar");
   revalidatePath("/dashboard");
+  redirect("/class?gradeSaved=1");
 }
