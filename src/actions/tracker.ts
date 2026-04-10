@@ -397,8 +397,14 @@ function normalizeInstagramHandle(input: string) {
 
   handle = handle.replace(/[^a-zA-Z0-9._]/g, "");
   if (!handle) return "";
-  if (["p", "reel", "stories", "explore"].includes(handle.toLowerCase())) return "";
-  return handle.toLowerCase();
+  if (handle.length < 2 || handle.length > 30) return "";
+
+  const h = handle.toLowerCase();
+  const blocked = new Set(["p", "reel", "reels", "stories", "explore", "about", "accounts", "developer", "www"]);
+  if (blocked.has(h)) return "";
+  if (h.endsWith(".php") || h.endsWith(".js") || h.endsWith(".json") || h.endsWith(".css")) return "";
+
+  return h;
 }
 
 function handleToBusinessName(handle: string) {
@@ -418,7 +424,9 @@ function extractPhone(input: string) {
   const matches = input.match(/\+?\d[\d\s().-]{7,}\d/g) || [];
   for (const m of matches) {
     const digits = m.replace(/\D/g, "");
-    if (digits.length >= 10 && digits.length <= 15) return m.trim();
+    if (digits.length < 10 || digits.length > 15) continue;
+    if (!(/[().\s-]/.test(m) || m.trim().startsWith("+"))) continue;
+    return m.trim();
   }
   return "";
 }
@@ -433,6 +441,7 @@ function extractWebsite(input: string) {
   for (const u of urls) {
     const low = u.toLowerCase();
     if (low.includes("instagram.com") || low.includes("facebook.com") || low.includes("tiktok.com")) continue;
+    if (!/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/i.test(u)) continue;
     return u;
   }
   return "";
@@ -521,7 +530,13 @@ export async function quickImportFromPageDump(formData: FormData) {
       || firstMatch(block, /"name"\s*:\s*"([^"]{2,80})"/i)
       || firstMatch(block, /"title"\s*:\s*"([^"]{2,80})"/i);
 
-    const business = clean(title) || (igHandle ? handleToBusinessName(igHandle) : "Unknown Business");
+    const cleanedTitle = clean(title)
+      .replace(/\s*-\s*instagram photos and videos\s*$/i, "")
+      .replace(/&[a-z0-9#]+;/gi, "")
+      .replace(/\([^)]*@[a-z0-9._]+[^)]*\)/gi, "")
+      .trim();
+
+    const business = cleanedTitle || (igHandle ? handleToBusinessName(igHandle) : "Unknown Business");
     if (!business || business === "Unknown Business") continue;
 
     const exists = await prisma.clientLead.findFirst({
