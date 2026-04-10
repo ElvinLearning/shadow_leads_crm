@@ -215,13 +215,13 @@ https://instagram.com/primecutschi
             </form>
           </div>
 
-          <form className="mt-4 space-y-3">
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-zinc-900/40 p-2">
+          <div className="mt-4 space-y-3">
+            <form id="bulk-leads-form" className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-zinc-900/40 p-2">
               <select className="input" name="bulkStage" defaultValue="contacted">{stages.map((s) => <option key={s} value={s}>{s}</option>)}</select>
               <button className="btn" type="submit" formAction={bulkUpdateClientStage}>Set stage for selected</button>
               <button className="btn" type="submit" formAction={bulkDeleteClientLeads}>Delete selected</button>
               <span className="text-xs text-zinc-500">Use checkboxes below for bulk actions</span>
-            </div>
+            </form>
 
             <div className="overflow-x-auto rounded-xl border border-white/10">
               <table className="w-full min-w-[1080px] text-xs md:text-sm">
@@ -251,7 +251,7 @@ https://instagram.com/primecutschi
                       const canPhone = isValidPhone(lead.contactPhone);
                       return (
                         <tr key={lead.id} className="border-t border-white/5 align-top">
-                          <td className="p-2"><input type="checkbox" name="ids" value={lead.id} /></td>
+                          <td className="p-2"><input type="checkbox" name="ids" value={lead.id} form="bulk-leads-form" /></td>
                           <td className="p-2"><p className="font-medium">{lead.business || "—"}</p><p className="text-xs text-zinc-500">{new Date(lead.updatedAt).toLocaleString()}</p></td>
                           <td className="p-2 text-zinc-300">{lead.name || "—"}</td>
                           <td className="p-2">{canEmail ? <span>{lead.contactEmail}</span> : "—"}</td>
@@ -288,7 +288,7 @@ https://instagram.com/primecutschi
                 </tbody>
               </table>
             </div>
-          </form>
+          </div>
         </div>
       </section>
 
