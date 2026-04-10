@@ -128,7 +128,7 @@ export default async function CozyLeadsPage({
             </div>
             <div className="flex gap-2">
               <a href="/cozy-boss" className="btn">Back to Cozy Boss</a>
-              <a href={`/api/barber-leads/export?stage=${encodeURIComponent(stage)}&q=${encodeURIComponent(q)}`} className="btn btn-primary">Export CSV</a>
+              <a href={`/api/cozy-leads/export?stage=${encodeURIComponent(stage)}&q=${encodeURIComponent(q)}`} className="btn btn-primary">Export CSV</a>
             </div>
           </div>
 
