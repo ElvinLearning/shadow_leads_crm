@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { createCozyBooking } from "@/actions/booking";
 import CozyBookingFormExtras from "@/components/cozy-booking-form";
 import { COZY_BOOKING_CONFIG, COZY_SERVICES } from "@/lib/cozy-booking";
@@ -7,7 +8,10 @@ export default function CozyBookingPage() {
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
       <section className="border-b border-amber-300/20 bg-gradient-to-br from-amber-900/30 via-zinc-900 to-zinc-950">
         <div className="mx-auto max-w-5xl px-6 py-12 text-center">
-          <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">{COZY_BOOKING_CONFIG.yearsExperience} Years of Craft</p>
+          <div className="mx-auto mb-4 flex w-fit items-center gap-3 rounded-2xl border border-white/10 bg-black/20 px-4 py-3">
+            <Image src="/brand/cozy-digital-logo.jpg" alt="Cozy Digital logo" width={44} height={44} className="rounded-xl border border-white/10 bg-white/5" />
+            <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">{COZY_BOOKING_CONFIG.yearsExperience} Years of Craft</p>
+          </div>
           <h1 className="mt-3 text-4xl font-semibold">Book with {COZY_BOOKING_CONFIG.barberName}</h1>
           <p className="mx-auto mt-3 max-w-2xl text-zinc-300">{COZY_BOOKING_CONFIG.shopTagline}</p>
         </div>

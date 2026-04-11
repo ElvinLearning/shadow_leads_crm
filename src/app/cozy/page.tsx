@@ -1,28 +1,14 @@
+import Image from "next/image";
 import { createPublicLeadInquiry } from "@/actions/tracker";
 
 const services = [
-  {
-    title: "No-Show Reducer Setup",
-    desc: "Reminder + confirmation flow to help appointment-based businesses keep more booked sessions.",
-    price: "$300-$600 setup",
-  },
-  {
-    title: "Website Design + Booking Page",
-    desc: "Modern one-page website with trust elements and a booking-ready call to action.",
-    price: "$500-$1,200 one-time",
-  },
-  {
-    title: "Monthly Optimization",
-    desc: "Ongoing funnel, messaging, and follow-up improvements based on real conversion data.",
-    price: "$250-$800/month",
-  },
 ];
 
 const industries = ["Barbershops", "Salons", "Nail studios", "Lash/beauty studios", "Massage", "Dental/medspa"];
 
 const process = [
-  { title: "1) Quick strategy call", body: "We identify where your bookings leak and what to fix first." },
-  { title: "2) Build + launch", body: "We implement your website and/or reminder system fast." },
+  { title: "1) Quick strategy call", body: "We identify where your site, offer, or follow-up is leaking conversions." },
+  { title: "2) Build + launch", body: "We implement your website, booking flow, and automation fast." },
   { title: "3) Improve weekly", body: "You get simple reporting and practical updates that increase booked revenue." },
 ];
 
@@ -32,16 +18,19 @@ export default function CozyPublicPage() {
       <section className="relative overflow-hidden border-b border-amber-300/20 bg-gradient-to-br from-amber-900/30 via-zinc-900 to-zinc-950">
         <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, #f59e0b 0, transparent 40%), radial-gradient(circle at 80% 30%, #fb7185 0, transparent 35%)" }} />
         <div className="relative mx-auto max-w-6xl px-6 py-20 text-center">
-          <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Cozy Digital</p>
+          <div className="mx-auto mb-4 flex w-fit items-center gap-3 rounded-2xl border border-white/10 bg-black/20 px-4 py-3">
+            <Image src="/brand/cozy-digital-logo.jpg" alt="Cozy Digital logo" width={44} height={44} className="rounded-xl border border-white/10 bg-white/5" />
+            <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Cozy Digital</p>
+          </div>
           <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-5xl">
-            We help appointment-based businesses get more booked, confirmed, and completed appointments.
+            We build modern websites and AI-powered booking systems that turn attention into appointments.
           </h1>
           <p className="mx-auto mt-5 max-w-3xl text-base text-zinc-200 md:text-lg">
-            From better websites to no-show reduction systems, we build practical growth tools that make your business look premium and run smoother.
+            From modern sites to AI follow-up, we build practical systems that make your business look premium, work smoother, and book better.
           </p>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <a href="mailto:hello@cozydigital.org?subject=Free%2015-min%20audit" className="btn btn-primary">Book Free 15-min Audit</a>
+            <a href="mailto:hello@cozydigital.org?subject=Cozy%20Digital%20Inquiry" className="btn btn-primary">Book Free 15-min Audit</a>
             <a href="/barber-offer" className="btn">See Service Details</a>
           </div>
 
@@ -52,7 +41,7 @@ export default function CozyPublicPage() {
           </div>
 
           <p className="mx-auto mt-4 max-w-2xl text-sm text-zinc-300">
-            Best fit for local businesses where every missed appointment directly costs revenue.
+            Best fit for local businesses that need a stronger website, cleaner booking flow, and better follow-up.
           </p>
         </div>
       </section>
@@ -61,7 +50,7 @@ export default function CozyPublicPage() {
         <div className="rounded-2xl border border-amber-300/20 bg-black/20 p-4 md:p-6">
           <div className="mb-4 text-center">
             <h2 className="text-2xl font-semibold">See How Cozy Digital Works</h2>
-            <p className="mt-1 text-sm text-zinc-300">Quick demo of how we reduce no-shows and improve booked revenue.</p>
+            <p className="mt-1 text-sm text-zinc-300">Quick demo of how we build websites and automation that increase booked revenue.</p>
           </div>
           <video
             className="h-auto w-full rounded-xl border border-white/10"
@@ -96,13 +85,13 @@ export default function CozyPublicPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-6 pb-14">
-        <h2 className="text-center text-2xl font-semibold">Services & Pricing</h2>
+        <h2 className="text-center text-2xl font-semibold">Website Building & AI Services</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {services.map((s) => (
             <div key={s.title} className="rounded-2xl border border-amber-300/20 bg-black/20 p-5 text-center">
               <p className="text-lg font-semibold">{s.title}</p>
               <p className="mt-2 text-sm text-zinc-300">{s.desc}</p>
-              <p className="mt-4 text-sm font-medium text-amber-300">{s.price}</p>
+              
             </div>
           ))}
         </div>
@@ -134,7 +123,7 @@ export default function CozyPublicPage() {
             <button type="submit" className="btn btn-primary md:col-span-2">Request Free Audit</button>
           </form>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
-            <a href="mailto:hello@cozydigital.org?subject=Send%20me%20a%203-point%20booking%20audit" className="btn">Email Instead</a>
+            <a href="mailto:hello@cozydigital.org?subject=Cozy%20Digital%20Inquiry" className="btn">Email Instead</a>
             <a href="/barber-offer" className="btn">See Service Details</a>
           </div>
           <p className="mt-4 text-sm text-zinc-400">hello@cozydigital.org · Chicago, IL</p>
