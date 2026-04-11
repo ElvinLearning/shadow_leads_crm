@@ -1,5 +1,9 @@
 import Image from "next/image";
+
 const services = [
+  { title: "Website Build + Booking Funnel", desc: "Modern mobile-first website that converts visitors into bookings." },
+  { title: "Follow-Up + No-Show Pipeline", desc: "Automated reminders, confirmations, and follow-ups that keep chairs full." },
+  { title: "Ongoing Optimization", desc: "Weekly copy, CTA, and funnel updates that improve conversion over time." },
 ];
 
 const trustPoints = [
@@ -10,18 +14,9 @@ const trustPoints = [
 ];
 
 const faqs = [
-  {
-    q: "Do I need to switch booking platforms?",
-    a: "Usually no. We work around your current setup and improve flow + follow-up.",
-  },
-  {
-    q: "How soon can I see results?",
-    a: "Many shops see confirmation improvements in the first 1-2 weeks after launch.",
-  },
-  {
-    q: "Is there a contract?",
-    a: "No long-term contract is required. Start with setup and expand if results are strong.",
-  },
+  { q: "Do I need to switch booking platforms?", a: "Usually no. We work around your current setup and improve flow + follow-up." },
+  { q: "How soon can I see results?", a: "Many shops see confirmation improvements in the first 1-2 weeks after launch." },
+  { q: "Is there a contract?", a: "No long-term contract is required. Start with setup and expand if results are strong." },
 ];
 
 export default function BarberOfferPage() {
@@ -35,12 +30,8 @@ export default function BarberOfferPage() {
               <Image src="/brand/cozy-digital-logo.jpg" alt="Cozy Digital logo" width={44} height={44} className="rounded-xl border border-white/10 bg-white/5" />
               <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Cozy Digital · Service Details</p>
             </div>
-            <h1 className="mx-auto mt-3 max-w-4xl text-3xl font-semibold leading-tight text-white md:text-4xl">
-              Modern websites and AI systems for appointment-based businesses
-            </h1>
-            <p className="mx-auto mt-4 max-w-3xl text-zinc-200">
-              We combine conversion-focused website design with AI automation so your business looks premium and books more appointments.
-            </p>
+            <h1 className="mx-auto mt-3 max-w-4xl text-3xl font-semibold leading-tight text-white md:text-4xl">Modern websites and booking systems for appointment-based businesses</h1>
+            <p className="mx-auto mt-4 max-w-3xl text-zinc-200">We combine conversion-focused website design with systems that help your business look premium and book more appointments.</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <a href="mailto:hello@cozydigital.org?subject=Cozy%20Digital%20Inquiry" className="btn btn-primary">Request Service Plan</a>
               <a href="/cozy" className="btn">Back to Main Site</a>
@@ -54,32 +45,19 @@ export default function BarberOfferPage() {
         </section>
 
         <section className="grid gap-4 md:grid-cols-3">
-          <img
-            src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=1000&q=80"
-            alt="Barbershop interior"
-            className="h-56 w-full rounded-2xl border border-white/10 object-cover"
-          />
-          <img
-            src="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1000&q=80"
-            alt="Salon chair and mirror"
-            className="h-56 w-full rounded-2xl border border-white/10 object-cover"
-          />
-          <img
-            src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1000&q=80"
-            alt="Business owner working"
-            className="h-56 w-full rounded-2xl border border-white/10 object-cover"
-          />
+          <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=1000&q=80" alt="Barbershop interior" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
+          <img src="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1000&q=80" alt="Salon chair and mirror" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
+          <img src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1000&q=80" alt="Business owner working" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
         </section>
 
         <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
-          <h2 className="text-center text-2xl font-semibold">Website Building & AI Services</h2>
-          <p className="mt-2 text-center text-sm text-zinc-300">Start with a one-time setup, then scale into monthly optimization only if results justify it.</p>
+          <h2 className="text-center text-2xl font-semibold">Website Building & Conversion Services</h2>
+          <p className="mt-2 text-center text-sm text-zinc-300">Start with a one-time setup, then scale into ongoing optimization only if it makes sense.</p>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {services.map((s) => (
               <div key={s.title} className="rounded-2xl border border-amber-300/20 bg-black/20 p-5 text-center">
                 <p className="text-lg font-semibold text-zinc-100">{s.title}</p>
                 <p className="mt-2 text-sm text-zinc-300">{s.desc}</p>
-                
               </div>
             ))}
           </div>
