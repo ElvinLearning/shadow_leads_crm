@@ -1,5 +1,6 @@
 import { bulkDeleteClientLeads, bulkUpdateClientStage, createClientLead, markInstagramDmSent, quickCaptureBarberLeads, quickImportFromPageDump, quickImportInstagramLeads } from "@/actions/tracker";
 import { prisma } from "@/lib/prisma";
+import { instagramUrl, normalizeInstagramHandle } from "@/lib/instagram";
 
 const stages = ["lead", "contacted", "proposal", "won", "lost"] as const;
 const sortOptions = ["updated_desc", "updated_asc", "business_asc", "business_desc", "value_desc", "value_asc"] as const;
@@ -40,7 +41,7 @@ function normalizeSource(v?: string | null): SourceFilter {
 }
 
 function readinessLabel(email?: string | null, phone?: string | null, instagram?: string | null, website?: string | null) {
-  if (String(instagram || '').trim()) return 'instagram-ready';
+  if (normalizeInstagramHandle(instagram)) return 'instagram-ready';
   if (isValidPhone(phone)) return 'phone-ready';
   if (isValidEmail(email)) return 'email-ready';
   if (String(website || '').trim()) return 'website-only';
@@ -188,7 +189,7 @@ export default async function CozyLeadsPage({
                         <td className="p-2">{canEmail ? <span>{lead.contactEmail}</span> : "—"}</td>
                         <td className="p-2">{lead.contactPhone || "—"}</td>
                         <td className="p-2">{lead.source || "—"}</td>
-                        <td className="p-2">{lead.instagramHandle ? <a className="text-pink-300 underline" href={`https://instagram.com/${lead.instagramHandle}`} target="_blank" rel="noreferrer">@{lead.instagramHandle}</a> : "—"}</td>
+                        <td className="p-2">{normalizeInstagramHandle(lead.instagramHandle) ? <a className="text-pink-300 underline" href={instagramUrl(lead.instagramHandle)} target="_blank" rel="noreferrer">@{normalizeInstagramHandle(lead.instagramHandle)}</a> : "—"}</td>
                         <td className="p-2">{lead.website ? <a className="text-blue-300 underline" href={lead.website} target="_blank" rel="noreferrer">Open</a> : "—"}</td>
                         <td className="p-2">{lead.stage || "—"}</td>
                         <td className="p-2">{lead.value ? `$${lead.value}` : "—"}</td>
