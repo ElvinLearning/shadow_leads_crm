@@ -5,6 +5,32 @@ import { updateClientDetails, updateClientStage } from "@/actions/tracker";
 
 const stages = ["lead", "contacted", "proposal", "won", "lost"] as const;
 
+function buildIgMessages(client: {
+  business: string;
+  name: string;
+  instagramHandle?: string | null;
+  website?: string | null;
+  notes?: string | null;
+}) {
+  const business = client.business || "your shop";
+  const firstName = client.name && client.name !== "Owner/Manager" ? client.name.split(" ")[0] : "man";
+  const ig = client.instagramHandle ? `@${client.instagramHandle}` : business;
+  const hasWebsite = Boolean(String(client.website || "").trim());
+  const noteHint = String(client.notes || "").replace(/^\[[^\]]+\]\s*/g, "").trim();
+  const observation = noteHint
+    ? `I noticed ${noteHint.charAt(0).toLowerCase()}${noteHint.slice(1)}`
+    : hasWebsite
+    ? "I took a quick look and saw a chance to tighten the booking flow a bit"
+    : "I noticed there’s probably room to tighten the booking flow and follow-up a bit";
+
+  return [
+    `Hey ${firstName}, just came across ${ig}. ${observation}. I help shops like ${business} turn more profile views into actual bookings with a cleaner site and follow-up flow. If you want, I can send you a quick 3-point audit for free.`,
+    `Yo ${firstName}, I was checking out ${business} and saw a couple easy ways you could make booking smoother and recover more missed appointments. Nothing crazy, just simple fixes. If you want, I can send over a free quick audit.`,
+    `Hey, quick one. ${business} already looks solid, but I can see a few spots where a better website and follow-up system could help turn more traffic into booked clients. Happy to send a short personalized audit if you want.`,
+    `What’s up ${firstName}, I found ${ig} and had a quick idea. A cleaner booking funnel plus better follow-up could probably help ${business} lock in more appointments without making things complicated. Want me to send a free 3-point breakdown?`,
+  ];
+}
+
 export default async function CozyLeadDetailPage({
   params,
   searchParams,
@@ -22,6 +48,9 @@ export default async function CozyLeadDetailPage({
     where: { kind: "client_outreach", sourceId: id },
     orderBy: { updatedAt: "desc" },
   });
+
+  const igMessages = buildIgMessages(client);
+  const igLink = client.instagramHandle ? `https://instagram.com/${client.instagramHandle}` : null;
 
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
@@ -61,6 +90,34 @@ export default async function CozyLeadDetailPage({
             <textarea className="input" name="notes" rows={5} defaultValue={client.notes ?? ""} placeholder="Client notes / timeline" />
             <button className="btn btn-primary" type="submit">Save details</button>
           </form>
+
+          <div className="mt-6 rounded-xl border border-pink-300/20 bg-pink-500/10 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-pink-100">Instagram Outreach Ready</h2>
+              {igLink ? (
+                <a href={igLink} target="_blank" rel="noreferrer" className="btn text-xs">Open IG Profile</a>
+              ) : null}
+            </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-lg border border-white/10 bg-black/20 p-3 text-sm text-zinc-200">
+                <p className="text-xs uppercase tracking-wide text-zinc-400">IG Handle</p>
+                <p className="mt-1 font-medium">{client.instagramHandle ? `@${client.instagramHandle}` : "No IG handle saved"}</p>
+              </div>
+              <div className="rounded-lg border border-white/10 bg-black/20 p-3 text-sm text-zinc-200">
+                <p className="text-xs uppercase tracking-wide text-zinc-400">Best Contact Lane</p>
+                <p className="mt-1 font-medium">{client.instagramHandle ? "Instagram DM" : client.contactPhone ? "Phone" : client.contactEmail ? "Email" : "Website only"}</p>
+              </div>
+            </div>
+
+            <div className="mt-4 space-y-3">
+              {igMessages.map((msg, idx) => (
+                <div key={idx} className="rounded-lg border border-white/10 bg-black/20 p-3">
+                  <p className="mb-2 text-xs uppercase tracking-wide text-zinc-400">Message {idx + 1}</p>
+                  <textarea readOnly className="input min-h-[120px] text-sm" value={msg} />
+                </div>
+              ))}
+            </div>
+          </div>
 
           {outreachDraft ? (
             <div className="mt-6 rounded-xl border border-white/10 bg-black/20 p-4">
