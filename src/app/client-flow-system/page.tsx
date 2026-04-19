@@ -81,7 +81,8 @@ export default function ClientFlowSystemPage() {
           <p className="mx-auto mt-2 max-w-2xl text-zinc-300">Book a free barbershop audit and we’ll show you where your current client flow is leaking appointments.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <a href="mailto:hello@cozydigital.org?subject=Cozy%20Client%20Flow%20Audit" className="btn btn-primary">Request Free Audit</a>
-            <a href="/barbershop-services" className="btn">Back to Service Page</a>
+            <a href="/barbershop-services" className="btn">Barbershop Services</a>
+            <a href="/home" className="btn">Main Site</a>
           </div>
         </div>
       </section>
