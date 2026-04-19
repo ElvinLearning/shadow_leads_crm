@@ -73,9 +73,9 @@ export default function CozyPublicPage() {
 
       <section className="mx-auto max-w-6xl px-6 pb-14">
         <div className="grid gap-4 md:grid-cols-3">
-          <div className="flex h-56 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-zinc-900 to-zinc-800 p-6 text-center text-zinc-200">Barbershop websites built to look more premium and convert better.</div>
-          <div className="flex h-56 items-center justify-center rounded-2xl border border-amber-300/20 bg-gradient-to-br from-amber-900/30 to-zinc-900 p-6 text-center text-zinc-200">Cleaner booking flow from Instagram, profile traffic, and booking links.</div>
-          <div className="flex h-56 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-zinc-900 to-black p-6 text-center text-zinc-200">Simple follow-up systems that help reduce missed appointments and recover drop-offs.</div>
+          <img src="https://images.unsplash.com/photo-1517832606299-7ae9b720a186?auto=format&fit=crop&w=1200&q=80" alt="Premium barbershop interior" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
+          <img src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=1200&q=80" alt="Barber working with client" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
+          <img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=1200&q=80" alt="Modern barber branding and style" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
         </div>
       </section>
 

@@ -54,14 +54,18 @@ export default function BarberOfferPage() {
         </section>
 
         <section className="grid gap-4 md:grid-cols-3">
-          <div className="flex h-56 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-zinc-900 to-zinc-800 p-6 text-center text-zinc-200">A modern site that makes your shop look stronger online.</div>
-          <div className="flex h-56 items-center justify-center rounded-2xl border border-amber-300/20 bg-gradient-to-br from-amber-900/30 to-zinc-900 p-6 text-center text-zinc-200">A cleaner path from profile traffic to booked appointment.</div>
-          <div className="flex h-56 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-zinc-900 to-black p-6 text-center text-zinc-200">Follow-up and rebooking systems that help recover missed opportunities.</div>
+          <img src="https://images.unsplash.com/photo-1517832606299-7ae9b720a186?auto=format&fit=crop&w=1200&q=80" alt="Premium barbershop interior" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
+          <img src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=1200&q=80" alt="Barber working with client" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
+          <img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=1200&q=80" alt="Modern barber branding and style" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
         </section>
 
         <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
           <h2 className="text-center text-2xl font-semibold">What’s included</h2>
           <p className="mt-2 text-center text-sm text-zinc-300">Focused specifically on helping barbershops get more booked appointments from the traffic they already have.</p>
+          <div className="mx-auto mt-5 max-w-3xl rounded-2xl border border-amber-300/20 bg-amber-500/10 p-4 text-center text-sm text-amber-100">
+            <p className="font-semibold">Core outcome</p>
+            <p className="mt-1">Turn more Instagram, Booksy, and profile traffic into real booked appointments with a cleaner barbershop client flow.</p>
+          </div>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {services.map((s) => (
               <div key={s.title} className="rounded-2xl border border-amber-300/20 bg-black/20 p-5 text-center">
@@ -79,6 +83,24 @@ export default function BarberOfferPage() {
               <li key={point}>{point}</li>
             ))}
           </ul>
+        </section>
+
+        <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
+          <h2 className="text-center text-2xl font-semibold">How the Cozy Client Flow works</h2>
+          <div className="mt-4 grid gap-4 md:grid-cols-3">
+            <div className="rounded-xl border border-white/10 bg-black/20 p-4 text-center">
+              <p className="font-semibold text-white">1. Attract attention</p>
+              <p className="mt-2 text-sm text-zinc-300">Make your shop look stronger online so profile visits feel worth acting on.</p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-black/20 p-4 text-center">
+              <p className="font-semibold text-white">2. Convert to booking</p>
+              <p className="mt-2 text-sm text-zinc-300">Tighten the path from Instagram, bio link, and booking app traffic into confirmed appointments.</p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-black/20 p-4 text-center">
+              <p className="font-semibold text-white">3. Recover drop-offs</p>
+              <p className="mt-2 text-sm text-zinc-300">Use follow-up and rebooking systems to catch missed opportunities before they disappear.</p>
+            </div>
+          </div>
         </section>
 
         <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
