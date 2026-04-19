@@ -43,6 +43,7 @@ export default function BarberOfferPage() {
             <p className="mx-auto mt-4 max-w-3xl text-zinc-200">A cleaner barbershop website, booking funnel, and follow-up system built to help you turn more attention into appointments.</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <a href="mailto:hello@cozydigital.org?subject=Barbershop%20Service%20Plan" className="btn btn-primary">Request Service Plan</a>
+              <a href="/client-flow-system" className="btn">See Our Unique System</a>
               <a href="/home" className="btn">Back to Main Site</a>
             </div>
             <div className="mx-auto mt-5 grid w-full max-w-3xl gap-2 rounded-xl border border-amber-300/20 bg-black/20 p-3 text-sm text-zinc-200 md:grid-cols-3">
@@ -100,6 +101,9 @@ export default function BarberOfferPage() {
               <p className="font-semibold text-white">3. Recover drop-offs</p>
               <p className="mt-2 text-sm text-zinc-300">Use follow-up and rebooking systems to catch missed opportunities before they disappear.</p>
             </div>
+          </div>
+          <div className="mt-5 text-center">
+            <a href="/client-flow-system" className="btn btn-primary">View full Cozy Client Flow System</a>
           </div>
         </section>
 
