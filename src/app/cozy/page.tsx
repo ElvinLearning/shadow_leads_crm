@@ -105,19 +105,10 @@ export default function CozyPublicPage() {
 
       <section className="mx-auto max-w-6xl px-6 pb-24">
         <div className="rounded-2xl border border-amber-300/20 bg-black/20 p-8 text-center">
-          <h3 className="text-2xl font-semibold">Want a free barbershop booking audit?</h3>
-          <p className="mx-auto mt-2 max-w-2xl text-zinc-300">Send your details and we’ll send back a free 3-point review of your current website, booking flow, and missed opportunities.</p>
-          <form action={createPublicLeadInquiry} className="mx-auto mt-6 grid max-w-3xl gap-3 text-left md:grid-cols-2">
-            <input name="name" className="input" placeholder="Your name" />
-            <input name="business" className="input" placeholder="Barbershop name" required />
-            <input name="contactEmail" className="input" type="email" placeholder="Email" />
-            <input name="contactPhone" className="input" placeholder="Phone" />
-            <input name="website" className="input md:col-span-2" placeholder="Website, Booksy, or booking link" />
-            <textarea name="message" className="input md:col-span-2" rows={3} placeholder="What booking or no-show problem do you want help with?" />
-            <button type="submit" className="btn btn-primary md:col-span-2">Request Free Barbershop Audit</button>
-          </form>
-          <div className="mt-4 flex flex-wrap justify-center gap-3">
-            <a href="mailto:hello@cozydigital.org?subject=Free%20Barbershop%20Audit" className="btn">Email Instead</a>
+          <h3 className="text-2xl font-semibold">Ready for a stronger booking flow?</h3>
+          <p className="mx-auto mt-2 max-w-2xl text-zinc-300">Scroll a bit and the free audit form will pop up, or reach out directly below if you want to talk first.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <a href="mailto:hello@cozydigital.org?subject=Free%20Barbershop%20Audit" className="btn btn-primary">Email Instead</a>
             <Link href="/barbershop-services" className="btn">See Barbershop Services</Link>
           </div>
           <p className="mt-4 text-sm text-zinc-400">hello@cozydigital.org · Chicago, IL</p>
