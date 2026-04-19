@@ -1,22 +1,31 @@
 import Image from "next/image";
 
 const services = [
-  { title: "Website Build + Booking Funnel", desc: "Modern mobile-first website that converts visitors into bookings." },
-  { title: "Follow-Up + No-Show Pipeline", desc: "Automated reminders, confirmations, and follow-ups that keep chairs full." },
-  { title: "Ongoing Optimization", desc: "Weekly copy, CTA, and funnel updates that improve conversion over time." },
+  { title: "Barbershop Website Build", desc: "A modern, mobile-first website that helps profile traffic turn into appointments." },
+  { title: "Booking Funnel Cleanup", desc: "We simplify the path from Instagram, Booksy, and profile traffic into confirmed bookings." },
+  { title: "Follow-Up + Rebooking", desc: "Simple reminder and follow-up systems designed to reduce missed bookings and recover drop-offs." },
 ];
 
 const trustPoints = [
-  "Built for appointment-based local businesses",
-  "Fast implementation (typically 3-5 days)",
-  "Simple reporting with real booking metrics",
-  "No fluff — direct focus on recovered revenue",
+  "Focused specifically on barbershops",
+  "Built around booked appointments, not vague marketing talk",
+  "Designed to make your shop look more premium online",
+  "Simple system that helps turn attention into real bookings",
 ];
 
 const faqs = [
-  { q: "Do I need to switch booking platforms?", a: "Usually no. We work around your current setup and improve flow + follow-up." },
-  { q: "How soon can I see results?", a: "Many shops see confirmation improvements in the first 1-2 weeks after launch." },
-  { q: "Is there a contract?", a: "No long-term contract is required. Start with setup and expand if results are strong." },
+  {
+    q: "Do I need to stop using Booksy?",
+    a: "No. We can improve the path around your current booking setup and make it easier for people to actually convert.",
+  },
+  {
+    q: "What exactly are you helping with?",
+    a: "We help barbershops improve their website, booking flow, and follow-up so more traffic turns into appointments.",
+  },
+  {
+    q: "Is this only for big shops?",
+    a: "No. This can work for solo barbers, suite barbers, and shops that want a cleaner system for bringing in booked clients.",
+  },
 ];
 
 export default function BarberOfferPage() {
@@ -28,31 +37,31 @@ export default function BarberOfferPage() {
           <div className="relative">
             <div className="mx-auto mb-4 flex w-fit items-center gap-3 rounded-2xl border border-white/10 bg-black/20 px-4 py-3">
               <Image src="/brand/cozy-digital-logo.jpg" alt="Cozy Digital logo" width={44} height={44} className="rounded-xl border border-white/10 bg-white/5" />
-              <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Cozy Digital · Service Details</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Cozy Digital · Barbershop Service</p>
             </div>
-            <h1 className="mx-auto mt-3 max-w-4xl text-3xl font-semibold leading-tight text-white md:text-4xl">Modern websites and booking systems for appointment-based businesses</h1>
-            <p className="mx-auto mt-4 max-w-3xl text-zinc-200">We combine conversion-focused website design with systems that help your business look premium and book more appointments.</p>
+            <h1 className="mx-auto mt-3 max-w-4xl text-3xl font-semibold leading-tight text-white md:text-4xl">The Cozy Client Flow for barbershops</h1>
+            <p className="mx-auto mt-4 max-w-3xl text-zinc-200">A cleaner barbershop website, booking funnel, and follow-up system built to help you turn more attention into appointments.</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <a href="mailto:hello@cozydigital.org?subject=Cozy%20Digital%20Inquiry" className="btn btn-primary">Request Service Plan</a>
-              <a href="/cozy" className="btn">Back to Main Site</a>
+              <a href="mailto:hello@cozydigital.org?subject=Barbershop%20Service%20Plan" className="btn btn-primary">Request Service Plan</a>
+              <a href="/home" className="btn">Back to Main Site</a>
             </div>
             <div className="mx-auto mt-5 grid w-full max-w-3xl gap-2 rounded-xl border border-amber-300/20 bg-black/20 p-3 text-sm text-zinc-200 md:grid-cols-3">
-              <p>⚡ Avg response: under 24 hours</p>
-              <p>📍 Chicago-based local support</p>
-              <p>✅ Clear pricing + no long contracts</p>
+              <p>💈 Built for barbershops</p>
+              <p>📍 Chicago-based support</p>
+              <p>⚡ Avg response under 24 hours</p>
             </div>
           </div>
         </section>
 
         <section className="grid gap-4 md:grid-cols-3">
           <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=1000&q=80" alt="Barbershop interior" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
-          <img src="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1000&q=80" alt="Salon chair and mirror" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
-          <img src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1000&q=80" alt="Business owner working" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
+          <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1000&q=80" alt="Barber cutting hair" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
+          <img src="https://images.unsplash.com/photo-1512690459411-b0fd1c86b8c7?auto=format&fit=crop&w=1000&q=80" alt="Barbershop branding" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
         </section>
 
         <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
-          <h2 className="text-center text-2xl font-semibold">Website Building & Conversion Services</h2>
-          <p className="mt-2 text-center text-sm text-zinc-300">Start with a one-time setup, then scale into ongoing optimization only if it makes sense.</p>
+          <h2 className="text-center text-2xl font-semibold">What’s included</h2>
+          <p className="mt-2 text-center text-sm text-zinc-300">Focused specifically on helping barbershops get more booked appointments from the traffic they already have.</p>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {services.map((s) => (
               <div key={s.title} className="rounded-2xl border border-amber-300/20 bg-black/20 p-5 text-center">
@@ -64,7 +73,7 @@ export default function BarberOfferPage() {
         </section>
 
         <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
-          <h2 className="text-center text-2xl font-semibold">Why people trust this</h2>
+          <h2 className="text-center text-2xl font-semibold">Why this fits barbershops</h2>
           <ul className="mx-auto mt-4 max-w-3xl list-disc space-y-2 pl-5 text-zinc-200">
             {trustPoints.map((point) => (
               <li key={point}>{point}</li>
