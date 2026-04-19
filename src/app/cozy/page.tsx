@@ -73,9 +73,9 @@ export default function CozyPublicPage() {
 
       <section className="mx-auto max-w-6xl px-6 pb-14">
         <div className="grid gap-4 md:grid-cols-3">
-          <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=1200&q=80" alt="Black barber shop interior" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
-          <img src="https://images.unsplash.com/photo-1519699047748-de8e457a634e?auto=format&fit=crop&w=1200&q=80" alt="Black barber giving a haircut" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
-          <img src="https://images.unsplash.com/photo-1616683693504-3ea7e9ad6fec?auto=format&fit=crop&w=1200&q=80" alt="Hair braider working with client" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
+          <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1200&q=80" alt="Black barber giving a haircut in a barbershop" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
+          <img src="https://images.unsplash.com/photo-1517832606299-7ae9b720a186?auto=format&fit=crop&w=1200&q=80" alt="Professional barber haircut in progress" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
+          <img src="https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=1200&q=80" alt="Hair braider styling a client" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
         </div>
       </section>
 
