@@ -9,6 +9,7 @@ const nav = [
   { href: "/class", label: "Class" },
   { href: "/jobs", label: "Jobs" },
   { href: "/skills", label: "Skills" },
+  { href: "/scripts", label: "Scripts" },
   { href: "/clients", label: "Clients" },
 
   { href: "/marketing", label: "Marketing" },
