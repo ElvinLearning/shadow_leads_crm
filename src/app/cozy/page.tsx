@@ -71,9 +71,9 @@ export default function CozyPublicPage() {
 
       <section className="mx-auto max-w-6xl px-6 pb-14">
         <div className="grid gap-4 md:grid-cols-3">
-          <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=1000&q=80" alt="Barbershop interior" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
-          <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1000&q=80" alt="Barber cutting hair" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
-          <img src="https://images.unsplash.com/photo-1512690459411-b0fd1c86b8c7?auto=format&fit=crop&w=1000&q=80" alt="Barbershop brand setup" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
+          <div className="flex h-56 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-zinc-900 to-zinc-800 p-6 text-center text-zinc-200">Barbershop websites built to look more premium and convert better.</div>
+          <div className="flex h-56 items-center justify-center rounded-2xl border border-amber-300/20 bg-gradient-to-br from-amber-900/30 to-zinc-900 p-6 text-center text-zinc-200">Cleaner booking flow from Instagram, profile traffic, and booking links.</div>
+          <div className="flex h-56 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-zinc-900 to-black p-6 text-center text-zinc-200">Simple follow-up systems that help reduce missed appointments and recover drop-offs.</div>
         </div>
       </section>
 

@@ -54,9 +54,9 @@ export default function BarberOfferPage() {
         </section>
 
         <section className="grid gap-4 md:grid-cols-3">
-          <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=1000&q=80" alt="Barbershop interior" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
-          <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1000&q=80" alt="Barber cutting hair" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
-          <img src="https://images.unsplash.com/photo-1512690459411-b0fd1c86b8c7?auto=format&fit=crop&w=1000&q=80" alt="Barbershop branding" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
+          <div className="flex h-56 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-zinc-900 to-zinc-800 p-6 text-center text-zinc-200">A modern site that makes your shop look stronger online.</div>
+          <div className="flex h-56 items-center justify-center rounded-2xl border border-amber-300/20 bg-gradient-to-br from-amber-900/30 to-zinc-900 p-6 text-center text-zinc-200">A cleaner path from profile traffic to booked appointment.</div>
+          <div className="flex h-56 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-zinc-900 to-black p-6 text-center text-zinc-200">Follow-up and rebooking systems that help recover missed opportunities.</div>
         </section>
 
         <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
