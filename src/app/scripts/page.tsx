@@ -1,5 +1,3 @@
-import DashboardShell from "@/components/dashboard/shell";
-
 const opener = `Hey, is this [name]?
 
 Hey [name], this is [your name] from Cozy Digital. Quick reason I’m calling, I took a look at [shop name] and noticed a couple easy ways you could tighten the booking flow and turn more profile traffic into actual appointments. Do you have a quick minute?`;
@@ -48,17 +46,36 @@ const objections = [
   },
 ];
 
+const cozyNav = [
+  { href: "/cozy-boss", label: "Cozy Boss" },
+  { href: "/cozy-leads", label: "Lead Spreadsheet" },
+  { href: "/cozy-boss/bookings", label: "Bookings" },
+  { href: "/scripts", label: "Scripts" },
+  { href: "/cozy", label: "Public Site" },
+  { href: "/service", label: "Service" },
+  { href: "/collab", label: "Partner Collab" },
+];
+
 export default function ScriptsPage() {
   return (
-    <DashboardShell>
-      <div className="space-y-6">
-        <section className="glass p-6">
-          <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">Cozy Digital</p>
-          <h1 className="mt-2 text-2xl font-semibold text-white">Scripts</h1>
-          <p className="mt-2 max-w-3xl text-sm text-zinc-300">Short, usable call scripts for the new barbershop-only positioning. Built around diagnosis first, outcome second, then a simple free-audit close.</p>
-        </section>
+    <main className="min-h-screen bg-zinc-950 text-zinc-100">
+      <section className="border-b border-amber-300/20 bg-gradient-to-br from-amber-900/30 via-zinc-900 to-zinc-950">
+        <div className="mx-auto max-w-6xl px-6 py-8 text-center">
+          <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Cozy Digital Command Center</p>
+          <h1 className="mt-2 text-3xl font-semibold">Scripts</h1>
+          <p className="mx-auto mt-2 max-w-2xl text-sm text-zinc-300">Business-only script bank for the new barbershop-only positioning.</p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            {cozyNav.map((item) => (
+              <a key={item.href} href={item.href} className={`btn ${item.href === "/scripts" ? "btn-primary" : ""}`}>
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
 
-        <section className="glass p-6">
+      <section className="mx-auto max-w-6xl space-y-6 px-6 py-8">
+        <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
           <h2 className="text-lg font-semibold">Cold Call / Warm Lead Script</h2>
           <ScriptCard title="Opener" body={opener} />
           <ScriptCard title="Transition" body={transition} />
@@ -67,7 +84,7 @@ export default function ScriptsPage() {
           <ScriptCard title="Close" body={close} />
         </section>
 
-        <section className="glass p-6">
+        <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
           <h2 className="text-lg font-semibold">Discovery Questions</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-zinc-200">
             {discoveryQuestions.map((q) => (
@@ -76,7 +93,7 @@ export default function ScriptsPage() {
           </ul>
         </section>
 
-        <section className="glass p-6">
+        <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
           <h2 className="text-lg font-semibold">Objection Handling</h2>
           <div className="mt-3 grid gap-4 md:grid-cols-2">
             {objections.map((item) => (
@@ -87,8 +104,8 @@ export default function ScriptsPage() {
             ))}
           </div>
         </section>
-      </div>
-    </DashboardShell>
+      </section>
+    </main>
   );
 }
 
