@@ -45,9 +45,13 @@ export default async function ClassPage({
   const currentEarned = gradedItems.reduce((sum, i) => sum + (i.earnedPoints || 0), 0);
   const currentPossible = gradedItems.reduce((sum, i) => sum + (i.possiblePoints || 0), 0);
   const currentPct = currentPossible > 0 ? (currentEarned / currentPossible) * 100 : 0;
-  const remainingTrackedPoints = upcoming.reduce((sum, i) => sum + (i.points || 0), 0);
-  const finalPossibleTracked = currentPossible + remainingTrackedPoints;
-  const targetA = finalPossibleTracked * 0.9;
+
+  const requiredItems = resolved.filter((i) => typeof i.points === "number" && i.points > 0);
+  const totalTrackedPossible = requiredItems.reduce((sum, i) => sum + (i.points || 0), 0);
+  const remainingTrackedPoints = requiredItems
+    .filter((i) => !(typeof i.earnedPoints === "number" && typeof i.possiblePoints === "number" && i.possiblePoints > 0))
+    .reduce((sum, i) => sum + (i.points || 0), 0);
+  const targetA = totalTrackedPossible * 0.9;
   const pointsNeededForA = Math.max(0, targetA - currentEarned);
   const avgNeededOnRemaining = remainingTrackedPoints > 0 ? (pointsNeededForA / remainingTrackedPoints) * 100 : 0;
 
@@ -82,7 +86,7 @@ export default async function ClassPage({
         <section className="grid gap-4 lg:grid-cols-5">
           <GradeCard title="Current Grade" value={`${currentPct.toFixed(2)}%`} sub={`${currentEarned.toFixed(2)} / ${currentPossible.toFixed(2)} points`} tone="indigo" />
           <GradeCard title="Logged Graded Pts" value={currentEarned.toFixed(2)} sub={`Across ${gradedItems.length} saved grades`} tone="rose" />
-          <GradeCard title="Points Needed for A" value={pointsNeededForA.toFixed(2)} sub={`Tracked target is 90% of ${finalPossibleTracked.toFixed(2)} pts`} tone="amber" />
+          <GradeCard title="Points Needed for A" value={pointsNeededForA.toFixed(2)} sub={`Tracked target is 90% of ${totalTrackedPossible.toFixed(2)} pts`} tone="amber" />
           <GradeCard title="Required Pts Left" value={String(remainingTrackedPoints)} sub="From tracked remaining required items" tone="cyan" />
           <GradeCard title="Avg Needed on Remaining" value={`${avgNeededOnRemaining.toFixed(1)}%`} sub={avgNeededOnRemaining <= 100 ? "A still possible if you execute hard" : "A not reachable from required items alone"} tone="emerald" />
         </section>
