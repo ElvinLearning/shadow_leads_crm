@@ -38,7 +38,7 @@ export default function CozyPublicPage() {
           <p className="mx-auto mt-5 max-w-3xl text-base text-zinc-200 md:text-lg">Cozy Digital helps barbershops turn profile traffic into real appointments with modern websites, cleaner funnels, and smarter follow-up.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a href="mailto:hello@cozydigital.org?subject=Barbershop%20Audit%20Request" className="btn btn-primary">Book Free Barbershop Audit</a>
-            <Link href="/service" className="btn">See Barbershop Services</Link>
+            <Link href="/barbershop-services" className="btn">See Barbershop Services</Link>
           </div>
           <div className="mx-auto mt-5 grid w-full max-w-3xl gap-2 rounded-xl border border-amber-300/20 bg-black/20 p-3 text-sm text-zinc-200 md:grid-cols-3">
             <p>💈 Built for barbershops</p>
@@ -118,7 +118,7 @@ export default function CozyPublicPage() {
           </form>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
             <a href="mailto:hello@cozydigital.org?subject=Free%20Barbershop%20Audit" className="btn">Email Instead</a>
-            <Link href="/service" className="btn">See Barbershop Services</Link>
+            <Link href="/barbershop-services" className="btn">See Barbershop Services</Link>
           </div>
           <p className="mt-4 text-sm text-zinc-400">hello@cozydigital.org · Chicago, IL</p>
         </div>
