@@ -6,6 +6,7 @@ const PUBLIC_PATHS = new Set([
   "/cozy",
   "/service",
   "/barbershop-services",
+  "/client-flow-system",
   "/barber-offer",
   "/site",
   "/scripts",
