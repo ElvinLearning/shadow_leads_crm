@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { createPublicLeadInquiry } from "@/actions/tracker";
+import CozyAuditPopup from "@/components/cozy-audit-popup";
 
 type Service = { title: string; desc: string };
 
@@ -121,6 +122,22 @@ export default function CozyPublicPage() {
           <p className="mt-4 text-sm text-zinc-400">hello@cozydigital.org · Chicago, IL</p>
         </div>
       </section>
+
+      <CozyAuditPopup>
+        <div className="rounded-2xl border border-amber-300/20 bg-zinc-950/95 p-6 text-center text-zinc-100 shadow-2xl">
+          <h3 className="text-2xl font-semibold">Want a free barbershop booking audit?</h3>
+          <p className="mx-auto mt-2 max-w-2xl text-zinc-300">Send your details and we’ll send back a free 3-point review of your current website, booking flow, and missed opportunities.</p>
+          <form action={createPublicLeadInquiry} className="mx-auto mt-6 grid max-w-3xl gap-3 text-left md:grid-cols-2">
+            <input name="name" className="input" placeholder="Your name" />
+            <input name="business" className="input" placeholder="Barbershop name" required />
+            <input name="contactEmail" className="input" type="email" placeholder="Email" />
+            <input name="contactPhone" className="input" placeholder="Phone" />
+            <input name="website" className="input md:col-span-2" placeholder="Website, Booksy, or booking link" />
+            <textarea name="message" className="input md:col-span-2" rows={3} placeholder="What booking or no-show problem do you want help with?" />
+            <button type="submit" className="btn btn-primary md:col-span-2">Request Free Barbershop Audit</button>
+          </form>
+        </div>
+      </CozyAuditPopup>
     </main>
   );
 }

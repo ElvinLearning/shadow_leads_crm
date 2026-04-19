@@ -95,3 +95,52 @@ body {
 .btn-primary:hover {
   filter: brightness(1.08);
 }
+
+.cozy-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  animation: cozyFadeIn 180ms ease-out;
+}
+
+.cozy-popup-panel {
+  position: relative;
+  width: 100%;
+  max-width: 56rem;
+  animation: cozyPopIn 220ms ease-out;
+}
+
+.cozy-popup-close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.8rem;
+  z-index: 2;
+  border: 0;
+  background: transparent;
+  color: #fafafa;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@keyframes cozyFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cozyPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
