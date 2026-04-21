@@ -119,6 +119,32 @@ export const platformPlan = [
   },
 ];
 
+export const tonightChecklist = [
+  "Canva folder created",
+  "4 Canva subfolders created",
+  "Choose Chair-Fill Kit Basic as the only product to build first",
+  "Make first 25 assets only",
+  "Write 10 captions and 10 CTA lines",
+  "Create Gumroad product at $19",
+  "Make 4 product preview images",
+  "Post 1 Reel or TikTok",
+  "Post 1 IG story",
+  "DM 20 barbers",
+];
+
+export const makeIdeasFor = [
+  "Haircut special flyer",
+  "Kids cuts promo",
+  "Back-to-school haircut ad",
+  "Book now this week graphic",
+  "New barber announcement",
+  "Same-day availability story",
+  "Before and after style promo",
+  "Premium shop branding flyer",
+  "Client review quote post",
+  "Limited slots left story",
+];
+
 export const contentAngles = [
   "3 Canva promo mistakes barbers make",
   "Before/after: weak flyer vs clean booking flyer",

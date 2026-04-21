@@ -32,6 +32,7 @@ export async function markMarketingTaskDone(formData: FormData) {
   }
 
   revalidatePath("/marketing");
+  revalidatePath("/digital-products");
   revalidatePath("/dashboard");
 }
 
@@ -46,6 +47,7 @@ export async function markMarketingTaskTodo(formData: FormData) {
   });
 
   revalidatePath("/marketing");
+  revalidatePath("/digital-products");
   revalidatePath("/dashboard");
 }
 
@@ -75,4 +77,5 @@ export async function saveMarketingTaskNote(formData: FormData) {
   }
 
   revalidatePath("/marketing");
+  revalidatePath("/digital-products");
 }
