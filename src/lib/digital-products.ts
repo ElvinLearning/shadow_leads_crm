@@ -229,6 +229,93 @@ export const launchTimeline: DigitalProductTask[] = [
   },
 ];
 
+export const readyPosts = [
+  {
+    name: "Haircut Special",
+    graphicText: [
+      "HAIRCUT SPECIAL",
+      "Fresh fades. Sharp lineups.",
+      "Clean look for the week.",
+      "BOOK TODAY",
+      "@barbershopname",
+    ],
+    caption: "Need a fresh cut this week? Tap in before slots fill up. Clean fades, sharp lineups, and a premium experience from start to finish. DM or book now.",
+    style: "Dark premium layout, black-and-white haircut image, white text, red CTA button.",
+  },
+  {
+    name: "Limited Slots This Week",
+    graphicText: [
+      "LIMITED SLOTS THIS WEEK",
+      "Fresh fades. Sharp lineups.",
+      "Book before the weekend rush.",
+      "BOOK TODAY",
+      "@barbershopname",
+    ],
+    caption: "Appointments are filling up fast this week. Secure your spot now so you are not stuck looking rough when the weekend hits.",
+    style: "Same premium layout as Haircut Special. Keep the dark grayscale image and strong top headline.",
+  },
+  {
+    name: "Same-Day Appointments",
+    graphicText: [
+      "SAME-DAY APPOINTMENTS",
+      "Need a cut today?",
+      "Check availability before spots go.",
+      "BOOK NOW",
+      "@barbershopname",
+    ],
+    caption: "Last-minute cut? Check availability and lock in your spot today before the schedule fills up.",
+    style: "Same premium layout, urgent headline, clean white text, red CTA button.",
+  },
+  {
+    name: "Fresh Fade Promo",
+    graphicText: [
+      "FRESH FADE PROMO",
+      "Clean blends. Sharp finish.",
+      "Step out looking crisp.",
+      "BOOK TODAY",
+      "@barbershopname",
+    ],
+    caption: "A fresh fade can change the whole week. Book your spot and leave the chair looking crispy.",
+    style: "Use a different but similar premium fade image. Keep layout identical.",
+  },
+  {
+    name: "Premium Barber Experience",
+    graphicText: [
+      "PREMIUM BARBER EXPERIENCE",
+      "More than a haircut.",
+      "Clean service from start to finish.",
+      "BOOK NOW",
+      "@barbershopname",
+    ],
+    caption: "It is not just about the cut. It is the service, the detail, the atmosphere, and the confidence you leave with. Book your next appointment today.",
+    style: "Luxury version of the same system. Use the cleanest image and slightly more breathing room.",
+  },
+  {
+    name: "New Barber Available",
+    graphicText: [
+      "NEW BARBER AVAILABLE",
+      "Fresh talent. Fresh chair.",
+      "Now accepting appointments.",
+      "BOOK TODAY",
+      "@barbershopname",
+    ],
+    caption: "We have a new barber available and ready to get you right. Perfect time to book if you have been looking for a new go-to.",
+    style: "Keep premium styling, but use a fresh-chair or new-talent feel in the image.",
+  },
+  {
+    name: "Back to School Cuts",
+    graphicText: [
+      "BACK TO SCHOOL CUTS",
+      "Start the school year fresh.",
+      "Book before slots fill up.",
+      "BOOK NOW",
+      "@barbershopname",
+    ],
+    caption: "First day fit is not complete without the cut. Back-to-school appointments are open, but they will not last long. Book early.",
+    style: "Still premium, but slightly more energetic and youthful.",
+  },
+];
+
 export const playbookSteps = [
   "Pick one niche only: barbershops.",
   "Build one winning bundle first, not ten random products.",
