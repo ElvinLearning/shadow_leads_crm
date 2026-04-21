@@ -79,3 +79,30 @@ export async function saveMarketingTaskNote(formData: FormData) {
   revalidatePath("/marketing");
   revalidatePath("/digital-products");
 }
+
+export async function toggleDigitalProductsSection(formData: FormData) {
+  const sectionId = clean(formData.get("sectionId"));
+  const hidden = clean(formData.get("hidden")) === "1";
+  if (!sectionId) return;
+
+  try {
+    await prisma.marketingTaskProgress.upsert({
+      where: { taskId: sectionId },
+      create: { taskId: sectionId, status: hidden ? "done" : "todo", note: hidden ? "hidden" : null },
+      update: { status: hidden ? "done" : "todo", note: hidden ? "hidden" : null },
+    });
+  } catch (error) {
+    const msg = String(error);
+    if (msg.includes("Unknown argument note")) {
+      await prisma.marketingTaskProgress.upsert({
+        where: { taskId: sectionId },
+        create: { taskId: sectionId, status: hidden ? "done" : "todo" },
+        update: { status: hidden ? "done" : "todo" },
+      });
+    } else {
+      throw error;
+    }
+  }
+
+  revalidatePath("/digital-products");
+}

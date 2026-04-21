@@ -1,5 +1,5 @@
 import DashboardShell from "@/components/dashboard/shell";
-import { markMarketingTaskDone, markMarketingTaskTodo } from "@/actions/marketing";
+import { markMarketingTaskDone, markMarketingTaskTodo, toggleDigitalProductsSection } from "@/actions/marketing";
 import { prisma } from "@/lib/prisma";
 import { contentAngles, launchTimeline, makeIdeasFor, platformPlan, playbookSteps, productStack, productTiers, readyPosts, tonightChecklist } from "@/lib/digital-products";
 
@@ -17,6 +17,8 @@ export default async function DigitalProductsPage() {
     title,
     status: (map.get(`dp-tonight-${index + 1}`) as "todo" | "done" | undefined) ?? (index < 2 ? "done" : "todo"),
   }));
+
+  const postLibraryHidden = map.get("dp-section-ready-posts") === "done";
 
   const grouped = timeline.reduce<Record<number, typeof timeline>>((acc, task) => {
     if (!acc[task.week]) acc[task.week] = [];
@@ -142,24 +144,37 @@ export default async function DigitalProductsPage() {
           </div>
 
           <div className="glass p-5">
-            <h2 className="text-lg font-semibold">Ready-to-Use Post Library</h2>
-            <div className="mt-4 space-y-4">
-              {readyPosts.map((post) => (
-                <div key={post.name} className="rounded-xl border border-white/10 bg-black/20 p-4">
-                  <h3 className="text-base font-semibold text-zinc-100">{post.name}</h3>
-                  <p className="mt-2 text-xs uppercase tracking-wide text-zinc-500">Graphic text</p>
-                  <div className="mt-2 rounded-lg border border-white/10 bg-zinc-950/50 p-3 text-sm text-zinc-200">
-                    {post.graphicText.map((line) => (
-                      <div key={line}>{line}</div>
-                    ))}
-                  </div>
-                  <p className="mt-3 text-xs uppercase tracking-wide text-zinc-500">Caption</p>
-                  <p className="mt-1 text-sm text-zinc-300">{post.caption}</p>
-                  <p className="mt-3 text-xs uppercase tracking-wide text-zinc-500">Style note</p>
-                  <p className="mt-1 text-sm text-zinc-300">{post.style}</p>
-                </div>
-              ))}
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">Ready-to-Use Post Library</h2>
+              <form action={toggleDigitalProductsSection}>
+                <input type="hidden" name="sectionId" value="dp-section-ready-posts" />
+                <input type="hidden" name="hidden" value={postLibraryHidden ? "0" : "1"} />
+                <button className="btn" type="submit">{postLibraryHidden ? "Show" : "Hide"}</button>
+              </form>
             </div>
+            {postLibraryHidden ? (
+              <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-4 text-sm text-zinc-300">
+                Post library hidden. Tap <strong>Show</strong> if you want it back.
+              </div>
+            ) : (
+              <div className="mt-4 space-y-4">
+                {readyPosts.map((post) => (
+                  <div key={post.name} className="rounded-xl border border-white/10 bg-black/20 p-4">
+                    <h3 className="text-base font-semibold text-zinc-100">{post.name}</h3>
+                    <p className="mt-2 text-xs uppercase tracking-wide text-zinc-500">Graphic text</p>
+                    <div className="mt-2 rounded-lg border border-white/10 bg-zinc-950/50 p-3 text-sm text-zinc-200">
+                      {post.graphicText.map((line) => (
+                        <div key={line}>{line}</div>
+                      ))}
+                    </div>
+                    <p className="mt-3 text-xs uppercase tracking-wide text-zinc-500">Caption</p>
+                    <p className="mt-1 text-sm text-zinc-300">{post.caption}</p>
+                    <p className="mt-3 text-xs uppercase tracking-wide text-zinc-500">Style note</p>
+                    <p className="mt-1 text-sm text-zinc-300">{post.style}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="glass p-5">
