@@ -12,7 +12,8 @@ const nav = [
   { href: "/clients", label: "Clients" },
 
   { href: "/marketing", label: "Marketing" },
-    { href: "/cozy-leads", label: "Cozy Leads" },
+  { href: "/digital-products", label: "Digital Products" },
+  { href: "/cozy-leads", label: "Cozy Leads" },
   { href: "/agents", label: "Agents" },
   { href: "/boss", label: "Boss" },
   { href: "/cozy-boss", label: "Cozy Boss" },
