@@ -36,6 +36,7 @@ export default async function CozyBossPage() {
             <Link className="btn" href="/cozy-leads">Lead Spreadsheet</Link>
             <a className="btn" href="/cozy-boss/bookings">Bookings</a>
             <a className="btn" href="/scripts">Scripts</a>
+            <a className="btn" href="/marketing/social-grader">Social Grader</a>
             <a className="btn" href="/collab">Partner Collab</a>
             <a className="btn" href="/cozy">Public Site</a>
             <a className="btn" href="/barber-offer">Service Details</a>

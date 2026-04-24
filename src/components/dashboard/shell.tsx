@@ -12,7 +12,6 @@ const nav = [
   { href: "/clients", label: "Clients" },
 
   { href: "/marketing", label: "Marketing" },
-  { href: "/marketing/social-grader", label: "Social Grader" },
   { href: "/digital-products", label: "Digital Products" },
   { href: "/cozy-leads", label: "Cozy Leads" },
   { href: "/agents", label: "Agents" },
