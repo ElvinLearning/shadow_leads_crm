@@ -16,7 +16,7 @@ export default function SocialGraderPage() {
         <section className="glass p-5">
           <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">Cozy Digital · Social Grader</p>
           <h1 className="mt-1 text-2xl font-semibold text-white">Grade a social post before you publish it</h1>
-          <p className="mt-2 max-w-3xl text-sm text-zinc-400">Upload a post image or paste an image URL, add the caption and goal, then get a keep / revise / cut verdict with specific fixes.</p>
+          <p className="mt-2 max-w-3xl text-sm text-zinc-400">Upload a post image or paste an image URL, optionally add a caption and goal, then get a keep / revise / cut verdict with specific fixes.</p>
         </section>
 
         <section className="grid gap-4 lg:grid-cols-3">
@@ -24,7 +24,7 @@ export default function SocialGraderPage() {
             <h2 className="text-lg font-semibold text-white">Input</h2>
             <form className="mt-4 grid gap-3">
               <input className="input" type="url" placeholder="Image URL (or use file upload in the next version)" />
-              <textarea className="input" rows={5} placeholder="Paste the caption here" />
+              <textarea className="input" rows={5} placeholder="Paste the caption here (optional)" />
               <div className="grid gap-3 md:grid-cols-2">
                 <select className="input">
                   <option>Barbershop</option>
