@@ -12,31 +12,42 @@ const rubric = [
   "Conversion potential",
 ];
 
+type PreviewItem = {
+  name: string;
+  url: string;
+};
+
 export default function SocialGraderPage() {
   const [imageUrl, setImageUrl] = useState("");
-  const [previewUrl, setPreviewUrl] = useState("");
-  const [fileName, setFileName] = useState("");
+  const [previews, setPreviews] = useState<PreviewItem[]>([]);
 
   const previewLabel = useMemo(() => {
-    if (fileName) return `Uploaded: ${fileName}`;
-    if (previewUrl) return "Preview loaded from image URL";
-    return "No image loaded yet";
-  }, [fileName, previewUrl]);
+    if (previews.length > 1) return `${previews.length} images loaded`;
+    if (previews.length === 1) return `Loaded: ${previews[0].name}`;
+    return "No images loaded yet";
+  }, [previews]);
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
 
-    const objectUrl = URL.createObjectURL(file);
-    setPreviewUrl(objectUrl);
-    setFileName(file.name);
+    const next = files.map((file) => ({
+      name: file.name,
+      url: URL.createObjectURL(file),
+    }));
+
+    setPreviews(next);
     setImageUrl("");
   }
 
   function handleUrlChange(value: string) {
     setImageUrl(value);
-    setFileName("");
-    setPreviewUrl(value.trim());
+    const trimmed = value.trim();
+    if (!trimmed) {
+      setPreviews([]);
+      return;
+    }
+    setPreviews([{ name: "Image URL preview", url: trimmed }]);
   }
 
   return (
@@ -44,8 +55,8 @@ export default function SocialGraderPage() {
       <div className="space-y-6">
         <section className="glass p-5">
           <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">Cozy Digital · Social Grader</p>
-          <h1 className="mt-1 text-2xl font-semibold text-white">Grade a social post before you publish it</h1>
-          <p className="mt-2 max-w-3xl text-sm text-zinc-400">Upload a post image directly or paste an image URL, optionally add a caption and goal, then get a keep / revise / cut verdict with specific fixes.</p>
+          <h1 className="mt-1 text-2xl font-semibold text-white">Grade one or multiple social posts before you publish them</h1>
+          <p className="mt-2 max-w-3xl text-sm text-zinc-400">Upload multiple post images directly or paste an image URL, optionally add a caption and goal, then get a keep / revise / cut verdict with specific fixes.</p>
         </section>
 
         <section className="grid gap-4 lg:grid-cols-3">
@@ -53,12 +64,12 @@ export default function SocialGraderPage() {
             <h2 className="text-lg font-semibold text-white">Input</h2>
             <form className="mt-4 grid gap-3">
               <div className="rounded-xl border border-white/10 bg-black/20 p-4">
-                <p className="text-xs uppercase tracking-wide text-zinc-500">Upload image</p>
-                <input className="mt-3 block w-full text-sm text-zinc-300 file:mr-4 file:rounded-lg file:border-0 file:bg-white/10 file:px-4 file:py-2 file:text-sm file:text-white" type="file" accept="image/*" onChange={handleFileChange} />
+                <p className="text-xs uppercase tracking-wide text-zinc-500">Upload images</p>
+                <input className="mt-3 block w-full text-sm text-zinc-300 file:mr-4 file:rounded-lg file:border-0 file:bg-white/10 file:px-4 file:py-2 file:text-sm file:text-white" type="file" accept="image/*" multiple onChange={handleFileChange} />
                 <p className="mt-3 text-xs text-zinc-400">{previewLabel}</p>
               </div>
 
-              <input className="input" type="url" placeholder="Or paste image URL" value={imageUrl} onChange={(e) => handleUrlChange(e.target.value)} />
+              <input className="input" type="url" placeholder="Or paste single image URL" value={imageUrl} onChange={(e) => handleUrlChange(e.target.value)} />
               <textarea className="input" rows={5} placeholder="Paste the caption here (optional)" />
               <div className="grid gap-3 md:grid-cols-2">
                 <select className="input">
@@ -76,20 +87,25 @@ export default function SocialGraderPage() {
                 </select>
               </div>
               <textarea className="input" rows={3} placeholder="Optional context: target audience, vibe, what you want the post to do" />
-              <button className="btn btn-primary" type="button">Grade Post</button>
+              <button className="btn btn-primary" type="button">Grade Posts</button>
             </form>
           </div>
 
           <div className="glass p-5">
             <h2 className="text-lg font-semibold text-white">Image Preview</h2>
-            <div className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-black/20">
-              {previewUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={previewUrl} alt="Social post preview" className="h-auto w-full object-cover" />
-              ) : (
-                <div className="flex min-h-[320px] items-center justify-center p-6 text-center text-sm text-zinc-500">Upload an image or paste an image URL to preview the post here.</div>
-              )}
-            </div>
+            {previews.length ? (
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                {previews.map((item) => (
+                  <div key={item.url} className="overflow-hidden rounded-xl border border-white/10 bg-black/20">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={item.url} alt={item.name} className="h-auto w-full object-cover" />
+                    <div className="border-t border-white/10 px-3 py-2 text-xs text-zinc-400">{item.name}</div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-4 flex min-h-[320px] items-center justify-center rounded-xl border border-white/10 bg-black/20 p-6 text-center text-sm text-zinc-500">Upload one or multiple images, or paste an image URL, to preview the posts here.</div>
+            )}
           </div>
         </section>
 
