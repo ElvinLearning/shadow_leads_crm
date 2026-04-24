@@ -7,6 +7,27 @@ function clean(v: FormDataEntryValue | null) {
   return String(v ?? "").trim();
 }
 
+function normalizeBulletLines(text: string, limit: number) {
+  return text
+    .split(/\n|\r|•|-/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .slice(0, limit)
+    .map((l) => `- ${l}`)
+    .join("\n");
+}
+
+function inferTargetSummary(text: string) {
+  const lower = text.toLowerCase();
+  if (/analyst|analytics|reporting|dashboard|sql|power bi|tableau/.test(lower)) {
+    return "Data-driven analyst with experience using SQL, Python, Excel, and BI tools to analyze business performance, build dashboards, improve workflows, and turn operational data into actionable recommendations.";
+  }
+  if (/operations|workflow|staffing|inventory|shift|process/.test(lower)) {
+    return "Operations-focused professional with experience improving workflows, analyzing performance data, supporting staffing and reporting decisions, and communicating clear recommendations across teams.";
+  }
+  return "Analytical professional with experience translating business and operational data into clear recommendations, stronger reporting, and better day-to-day decision-making.";
+}
+
 function buildTailoredResume({
   company,
   role,
@@ -22,23 +43,11 @@ function buildTailoredResume({
   requirements: string;
   baseResume: string;
 }) {
-  const reqLines = requirements
-    .split(/\n|\r/)
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .slice(0, 8)
-    .map((l) => `- ${l}`)
-    .join("\n");
+  const reqLines = normalizeBulletLines(requirements, 8);
+  const respLines = normalizeBulletLines(responsibilities, 6);
+  const summary = inferTargetSummary(`${role} ${description} ${responsibilities} ${requirements}`);
 
-  const respLines = responsibilities
-    .split(/\n|\r/)
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .slice(0, 6)
-    .map((l) => `- ${l}`)
-    .join("\n");
-
-  return `TAILORED RESUME DRAFT\nTarget: ${role} at ${company}\n\nPROFESSIONAL SUMMARY (Tailored)\nOperations and analytics-focused Economics graduate (UIUC, CS minor) with hands-on leadership in high-volume environments and strong reporting/analysis toolkit (Excel, Power BI, SQL, Python). Experienced in translating operational data into actionable recommendations, improving workflows, and maintaining compliance/quality standards.\n\nTARGETED ALIGNMENT\n${reqLines || "- Add top role requirements here after review."}\n\nRELEVANT IMPACT BULLETS\n- Led daily operations and workforce coordination for high-traffic retail shifts, balancing service quality with labor efficiency.\n- Built and maintained operational KPI dashboards (Excel/Power BI), reducing manual reporting time and improving decision speed.\n- Supported data validation and SQL-based reporting for production investigations and process stability.\n- Prepared structured reports and reconciliations, including cash-flow and variance analysis under tight deadlines.\n\nROLE RESPONSIBILITIES (from posting)\n${respLines || "- Add core responsibilities here after review."}\n\nJOB DESCRIPTION SNAPSHOT\n${description.slice(0, 1200)}\n\nBASE RESUME SOURCE (for editing context)\n${baseResume.slice(0, 4000)}\n\nNOTE\nReview and edit this draft before applying. Keep your voice and verified achievements.`;
+  return `TAILORED RESUME DRAFT\nTarget: ${role} at ${company}\n\nPROFESSIONAL SUMMARY\n${summary}\n\nKEY ALIGNMENT TO THIS ROLE\n${reqLines || "- Pull the top 5 to 8 requirements from the posting and mirror the real ones you actually match."}\n\nEXPERIENCE BULLETS TO EMPHASIZE\n- Walgreens Shift Lead / Manager: analyzed high-volume sales and transaction data to support inventory, staffing, and operational decisions in a fast-paced retail environment.\n- Mackae Tech Business Technical Consultant: built Power BI and Excel dashboards, tracked KPI and user trends, reduced reporting time, and translated business requirements into reporting solutions.\n- Sibel Health Junior Software Engineer: wrote SQL queries, used Python for data validation and preprocessing, analyzed device-generated datasets, and communicated findings across teams.\n\nRESPONSIBILITIES FROM THE POSTING\n${respLines || "- Add the most important day-to-day responsibilities from the posting here before submitting."}\n\nJOB DESCRIPTION SNAPSHOT\n${description.slice(0, 1400)}\n\nBASE RESUME SOURCE\n${baseResume.slice(0, 4500)}\n\nEDITOR NOTE\nTighten this draft before applying. Keep only verified experience, mirror the role language honestly, and prioritize the most relevant bullets first.`;
 }
 
 export async function generateTailoredResume(formData: FormData) {

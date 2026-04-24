@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { createJob } from "@/actions/tracker";
 
 type JobFormState = {
@@ -36,6 +36,13 @@ export default function AddJobForm() {
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState("");
 
+  const extractionHealth = useMemo(() => {
+    const filled = [form.company, form.role, form.location, form.salary, form.description, form.responsibilities, form.requirements].filter((v) => String(v || "").trim()).length;
+    if (filled >= 6) return { label: "Strong autofill", tone: "text-emerald-300" };
+    if (filled >= 4) return { label: "Decent autofill", tone: "text-yellow-300" };
+    return { label: "Needs manual cleanup", tone: "text-zinc-400" };
+  }, [form]);
+
   async function autofill() {
     if (!form.link) {
       setMsg("Paste a job URL first.");
@@ -43,7 +50,7 @@ export default function AddJobForm() {
     }
 
     setLoading(true);
-    setMsg("Autofilling...");
+    setMsg("Reading posting and extracting job data...");
     try {
       const res = await fetch(`/api/jobs/parse?url=${encodeURIComponent(form.link)}`);
       const data = await res.json();
@@ -60,7 +67,7 @@ export default function AddJobForm() {
         requirements: data.requirements || f.requirements,
         notes: data.notes || f.notes,
       }));
-      setMsg("Autofill complete. Review and save.");
+      setMsg("Autofill complete. Review the extraction quality, then save.");
     } catch (e) {
       setMsg(String(e));
     } finally {
@@ -75,39 +82,55 @@ export default function AddJobForm() {
         setForm(initialState);
         setMsg("Saved.");
       }}
-      className="glass space-y-3 p-5"
+      className="glass space-y-4 p-5"
     >
-      <h1 className="text-lg font-semibold">Add Job Application</h1>
-
-      <div className="flex gap-2">
-        <input
-          className="input"
-          name="link"
-          placeholder="Job URL"
-          value={form.link}
-          onChange={(e) => setForm({ ...form, link: e.target.value })}
-        />
-        <button type="button" className="btn" onClick={autofill} disabled={loading}>
-          {loading ? "..." : "Autofill"}
-        </button>
+      <div>
+        <h1 className="text-lg font-semibold">Add Job Application</h1>
+        <p className="mt-1 text-sm text-zinc-400">Paste a job URL first, autofill what you can, then clean up the role details before saving.</p>
       </div>
 
-      <input className="input" name="company" placeholder="Company" required value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} />
-      <input className="input" name="role" placeholder="Role" required value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} />
-      <input className="input" name="location" placeholder="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
-      <input className="input" name="salary" placeholder="Pay / salary" value={form.salary} onChange={(e) => setForm({ ...form, salary: e.target.value })} />
-      <textarea className="input" name="description" rows={3} placeholder="Job description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-      <textarea className="input" name="responsibilities" rows={3} placeholder="Responsibilities" value={form.responsibilities} onChange={(e) => setForm({ ...form, responsibilities: e.target.value })} />
-      <textarea className="input" name="requirements" rows={3} placeholder="Job requirements" value={form.requirements} onChange={(e) => setForm({ ...form, requirements: e.target.value })} />
-      <select className="input" name="stage" value={form.stage} onChange={(e) => setForm({ ...form, stage: e.target.value })}>
-        {stages.map((s) => (
-          <option key={s} value={s}>{s}</option>
-        ))}
-      </select>
-      <textarea className="input" name="notes" placeholder="Notes" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+      <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            className="input"
+            name="link"
+            placeholder="Paste job URL"
+            value={form.link}
+            onChange={(e) => setForm({ ...form, link: e.target.value })}
+          />
+          <button type="button" className="btn" onClick={autofill} disabled={loading}>
+            {loading ? "Scanning..." : "Autofill from URL"}
+          </button>
+        </div>
+        <div className="mt-2 flex items-center justify-between gap-3 text-xs">
+          <span className={extractionHealth.tone}>{extractionHealth.label}</span>
+          {msg ? <span className="text-zinc-400">{msg}</span> : <span className="text-zinc-500">Tip: manual cleanup is normal after autofill.</span>}
+        </div>
+      </div>
 
-      {msg ? <p className="text-xs text-zinc-400">{msg}</p> : null}
-      <button className="btn btn-primary" type="submit">Add Application</button>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input className="input" name="company" placeholder="Company" required value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} />
+        <input className="input" name="role" placeholder="Role" required value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} />
+        <input className="input" name="location" placeholder="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
+        <input className="input" name="salary" placeholder="Pay / salary" value={form.salary} onChange={(e) => setForm({ ...form, salary: e.target.value })} />
+      </div>
+
+      <div className="grid gap-3">
+        <textarea className="input" name="description" rows={4} placeholder="Job description / posting summary" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+        <textarea className="input" name="responsibilities" rows={4} placeholder="Responsibilities / what you'll do" value={form.responsibilities} onChange={(e) => setForm({ ...form, responsibilities: e.target.value })} />
+        <textarea className="input" name="requirements" rows={4} placeholder="Requirements / qualifications" value={form.requirements} onChange={(e) => setForm({ ...form, requirements: e.target.value })} />
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-[180px_1fr]">
+        <select className="input" name="stage" value={form.stage} onChange={(e) => setForm({ ...form, stage: e.target.value })}>
+          {stages.map((s) => (
+            <option key={s} value={s}>{s}</option>
+          ))}
+        </select>
+        <textarea className="input" name="notes" placeholder="Notes, referrals, follow-up plan, salary thoughts" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+      </div>
+
+      <button className="btn btn-primary" type="submit">Save job</button>
     </form>
   );
 }

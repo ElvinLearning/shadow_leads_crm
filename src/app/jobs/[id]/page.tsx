@@ -5,6 +5,7 @@ import { formatDistanceToNow } from "date-fns";
 import { deleteJob, updateJobDetails, updateJobStage } from "@/actions/tracker";
 import { generateTailoredResume } from "@/actions/resume";
 import { calculateJobWinScore } from "@/lib/job-score";
+import { defaultResumeBase } from "@/lib/resume-profile";
 
 const stages = ["discovered", "applied", "interview", "offer", "rejected"] as const;
 
@@ -61,8 +62,8 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
               <textarea
                 className="input"
                 name="baseResume"
-                rows={10}
-                defaultValue={resumeProfile?.content || ""}
+                rows={14}
+                defaultValue={resumeProfile?.content || defaultResumeBase}
                 placeholder="Paste your base resume text here..."
                 required
               />
