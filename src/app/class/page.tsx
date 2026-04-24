@@ -86,9 +86,9 @@ export default async function ClassPage({
         <section className="grid gap-4 lg:grid-cols-5">
           <GradeCard title="Current Grade" value={`${currentPct.toFixed(2)}%`} sub={`${currentEarned.toFixed(2)} / ${currentPossible.toFixed(2)} points`} tone="indigo" />
           <GradeCard title="Logged Graded Pts" value={currentEarned.toFixed(2)} sub={`Across ${gradedItems.length} saved grades`} tone="rose" />
-          <GradeCard title="Points Needed for A" value={pointsNeededForA.toFixed(2)} sub={`Tracked target is 90% of ${totalTrackedPossible.toFixed(2)} pts`} tone="amber" />
-          <GradeCard title="Required Pts Left" value={String(remainingTrackedPoints)} sub="From tracked remaining required items" tone="cyan" />
-          <GradeCard title="Avg Needed on Remaining" value={`${avgNeededOnRemaining.toFixed(1)}%`} sub={avgNeededOnRemaining <= 100 ? "A still possible if you execute hard" : "A not reachable from required items alone"} tone="emerald" />
+          <GradeCard title="Points Needed for A" value={pointsNeededForA.toFixed(2)} sub={`Based on tracked total of ${totalTrackedPossible.toFixed(2)} pts`} tone="amber" />
+          <GradeCard title="Required Pts Left" value={String(remainingTrackedPoints)} sub="Remaining tracked graded points" tone="cyan" />
+          <GradeCard title="Avg Needed on Remaining" value={`${avgNeededOnRemaining.toFixed(1)}%`} sub={avgNeededOnRemaining <= 100 ? "A still mathematically alive" : "A not reachable from remaining tracked points"} tone="emerald" />
         </section>
 
         <section className="glass p-5">
