@@ -1,3 +1,6 @@
+"use client";
+
+import { useMemo, useState } from "react";
 import DashboardShell from "@/components/dashboard/shell";
 
 const rubric = [
@@ -10,20 +13,52 @@ const rubric = [
 ];
 
 export default function SocialGraderPage() {
+  const [imageUrl, setImageUrl] = useState("");
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [fileName, setFileName] = useState("");
+
+  const previewLabel = useMemo(() => {
+    if (fileName) return `Uploaded: ${fileName}`;
+    if (previewUrl) return "Preview loaded from image URL";
+    return "No image loaded yet";
+  }, [fileName, previewUrl]);
+
+  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const objectUrl = URL.createObjectURL(file);
+    setPreviewUrl(objectUrl);
+    setFileName(file.name);
+    setImageUrl("");
+  }
+
+  function handleUrlChange(value: string) {
+    setImageUrl(value);
+    setFileName("");
+    setPreviewUrl(value.trim());
+  }
+
   return (
     <DashboardShell>
       <div className="space-y-6">
         <section className="glass p-5">
           <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">Cozy Digital · Social Grader</p>
           <h1 className="mt-1 text-2xl font-semibold text-white">Grade a social post before you publish it</h1>
-          <p className="mt-2 max-w-3xl text-sm text-zinc-400">Upload a post image or paste an image URL, optionally add a caption and goal, then get a keep / revise / cut verdict with specific fixes.</p>
+          <p className="mt-2 max-w-3xl text-sm text-zinc-400">Upload a post image directly or paste an image URL, optionally add a caption and goal, then get a keep / revise / cut verdict with specific fixes.</p>
         </section>
 
         <section className="grid gap-4 lg:grid-cols-3">
           <div className="glass p-5 lg:col-span-2">
             <h2 className="text-lg font-semibold text-white">Input</h2>
             <form className="mt-4 grid gap-3">
-              <input className="input" type="url" placeholder="Image URL (or use file upload in the next version)" />
+              <div className="rounded-xl border border-white/10 bg-black/20 p-4">
+                <p className="text-xs uppercase tracking-wide text-zinc-500">Upload image</p>
+                <input className="mt-3 block w-full text-sm text-zinc-300 file:mr-4 file:rounded-lg file:border-0 file:bg-white/10 file:px-4 file:py-2 file:text-sm file:text-white" type="file" accept="image/*" onChange={handleFileChange} />
+                <p className="mt-3 text-xs text-zinc-400">{previewLabel}</p>
+              </div>
+
+              <input className="input" type="url" placeholder="Or paste image URL" value={imageUrl} onChange={(e) => handleUrlChange(e.target.value)} />
               <textarea className="input" rows={5} placeholder="Paste the caption here (optional)" />
               <div className="grid gap-3 md:grid-cols-2">
                 <select className="input">
@@ -46,11 +81,14 @@ export default function SocialGraderPage() {
           </div>
 
           <div className="glass p-5">
-            <h2 className="text-lg font-semibold text-white">Rubric</h2>
-            <div className="mt-4 space-y-2">
-              {rubric.map((item) => (
-                <div key={item} className="rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-zinc-300">{item}</div>
-              ))}
+            <h2 className="text-lg font-semibold text-white">Image Preview</h2>
+            <div className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-black/20">
+              {previewUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={previewUrl} alt="Social post preview" className="h-auto w-full object-cover" />
+              ) : (
+                <div className="flex min-h-[320px] items-center justify-center p-6 text-center text-sm text-zinc-500">Upload an image or paste an image URL to preview the post here.</div>
+              )}
             </div>
           </div>
         </section>
@@ -81,7 +119,14 @@ export default function SocialGraderPage() {
           </div>
 
           <div className="glass p-5">
-            <h2 className="text-lg font-semibold text-white">What to do next</h2>
+            <h2 className="text-lg font-semibold text-white">Rubric</h2>
+            <div className="mt-4 space-y-2">
+              {rubric.map((item) => (
+                <div key={item} className="rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-zinc-300">{item}</div>
+              ))}
+            </div>
+
+            <h2 className="mt-6 text-lg font-semibold text-white">What to do next</h2>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-zinc-300">
               <li>Keep if score is 8.5+</li>
               <li>Revise if score is 7.0 to 8.4</li>
