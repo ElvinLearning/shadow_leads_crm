@@ -1,245 +1,208 @@
 import DashboardShell from "@/components/dashboard/shell";
 import { markMarketingTaskDone, markMarketingTaskTodo, toggleDigitalProductsSection } from "@/actions/marketing";
 import { prisma } from "@/lib/prisma";
-import { contentAngles, launchTimeline, makeIdeasFor, platformPlan, playbookSteps, productStack, productTiers, readyPosts, tonightChecklist } from "@/lib/digital-products";
+import { contentAngles, readyPosts } from "@/lib/digital-products";
+
+const focusBoard = [
+  {
+    title: "Main focus",
+    value: "Digital marketing products",
+    sub: "This tab is now your money board.",
+  },
+  {
+    title: "Main offer",
+    value: "Chair-Fill Kit Extended",
+    sub: "Use Gumroad as the main destination.",
+  },
+  {
+    title: "Daily rule",
+    value: "1 post, 1 story, 10 DMs",
+    sub: "Keep this moving while you work your real job.",
+  },
+];
+
+const launchPath = [
+  {
+    id: "dm-focus-1",
+    title: "Post one product promo",
+    details: "Show the pack, show previews, and tell people where to get it.",
+  },
+  {
+    id: "dm-focus-2",
+    title: "Post one value post",
+    details: "Teach one simple barber branding or promo lesson.",
+  },
+  {
+    id: "dm-focus-3",
+    title: "Post one pain-point post",
+    details: "Tie weak content to missed bookings and weak trust.",
+  },
+  {
+    id: "dm-focus-4",
+    title: "Send 10 barber DMs",
+    details: "Use the Gumroad page as the link destination.",
+  },
+  {
+    id: "dm-focus-5",
+    title: "Track what gets replies or clicks",
+    details: "Notice what angle gets attention so you can repeat it.",
+  },
+];
+
+const systemLanes = [
+  {
+    title: "Sell now",
+    bullets: ["Push Chair-Fill Kit Extended first", "Use Etsy as discovery, Gumroad as main destination", "Do not build new products before traffic starts moving"],
+  },
+  {
+    title: "Post consistently",
+    bullets: ["Make content from the product you already built", "Reuse the same angles in different formats", "Focus on Instagram, stories, and DMs first"],
+  },
+  {
+    title: "Automate later",
+    bullets: ["Use OpenRouter for caption drafts and promo ideas", "Add sales follow-up drafts next", "Script repetitive ops only after the flow is proven"],
+  },
+];
 
 export default async function DigitalProductsPage() {
   const progress = await prisma.marketingTaskProgress.findMany();
   const map = new Map(progress.map((p) => [p.taskId, p.status]));
 
-  const timeline = launchTimeline.map((task) => ({
+  const actionBoard = launchPath.map((task) => ({
     ...task,
     status: (map.get(task.id) as "todo" | "done" | undefined) ?? "todo",
   }));
 
-  const tonight = tonightChecklist.map((title, index) => ({
-    id: `dp-tonight-${index + 1}`,
-    title,
-    status: (map.get(`dp-tonight-${index + 1}`) as "todo" | "done" | undefined) ?? (index < 2 ? "done" : "todo"),
-  }));
-
   const postLibraryHidden = map.get("dp-section-ready-posts") === "done";
-
-  const grouped = timeline.reduce<Record<number, typeof timeline>>((acc, task) => {
-    if (!acc[task.week]) acc[task.week] = [];
-    acc[task.week].push(task);
-    return acc;
-  }, {});
-
-  const completedTonight = tonight.filter((item) => item.status === "done").length;
-  const completedTimeline = timeline.filter((item) => item.status === "done").length;
-  const nextTask = tonight.find((item) => item.status !== "done") || timeline.find((item) => item.status !== "done");
+  const doneCount = actionBoard.filter((item) => item.status === "done").length;
+  const nextTask = actionBoard.find((item) => item.status !== "done");
 
   return (
     <DashboardShell>
-      <div className="grid gap-6 lg:grid-cols-4">
-        <section className="space-y-6 lg:col-span-3">
-          <div className="glass p-5">
-            <h1 className="text-2xl font-semibold">Digital Product Playbook</h1>
-            <p className="mt-2 text-sm text-zinc-300">ADHD-friendly version: one product, one platform, one traffic method, one clear next move.</p>
-            <p className="mt-2 text-xs text-zinc-400">Store brand: Cozy Digital. First flagship product: The Chair-Fill Kit.</p>
-          </div>
-
-          <div className="glass p-5">
-            <h2 className="text-lg font-semibold">Start Here</h2>
-            <div className="mt-4 grid gap-4 md:grid-cols-3">
-              <MiniCard title="Product" value="Chair-Fill Kit Basic" sub="Do not build Pro or Full first" />
-              <MiniCard title="Platform" value="Gumroad" sub="Launch here first for speed" />
-              <MiniCard title="Traffic" value="IG DMs + 1 Reel" sub="Do not split attention yet" />
+      <div className="space-y-6">
+        <section className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">Cozy Digital focus board</p>
+              <h1 className="mt-2 text-3xl font-semibold text-zinc-900">Digital marketing is the priority now</h1>
+              <p className="mt-3 max-w-3xl text-sm text-zinc-600">This page is now built to help you see the next move fast, stay on one revenue path, and track what actually gets done.</p>
             </div>
-            <div className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-500/10 p-4 text-sm text-emerald-100">
-              <strong>Next move:</strong> {nextTask ? nextTask.title : "Everything on this board is complete. Time to sell."}
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+              <strong>Next move:</strong> {nextTask ? nextTask.title : "Board complete. Keep selling and posting."}
             </div>
           </div>
+        </section>
 
-          <div className="glass p-5">
+        <section className="grid gap-4 md:grid-cols-3">
+          {focusBoard.map((card) => (
+            <FocusCard key={card.title} {...card} />
+          ))}
+        </section>
+
+        <section className="grid gap-6 xl:grid-cols-[1.5fr,1fr]">
+          <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold">Tonight Checklist</h2>
-              <p className="text-xs text-zinc-400">{completedTonight}/{tonight.length} done</p>
+              <div>
+                <h2 className="text-xl font-semibold text-zinc-900">Action board</h2>
+                <p className="mt-1 text-sm text-zinc-600">Follow this in order. No extra planning unless something is blocked.</p>
+              </div>
+              <p className="text-sm text-zinc-500">{doneCount}/{actionBoard.length} done</p>
             </div>
-            <div className="mt-4 space-y-2">
-              {tonight.map((item) => (
-                <TrackRow key={item.id} item={item} />
+            <div className="mt-5 space-y-3">
+              {actionBoard.map((item, index) => (
+                <TrackRow key={item.id} item={item} index={index + 1} />
               ))}
             </div>
           </div>
 
-          <div className="glass p-5">
-            <h2 className="text-lg font-semibold">What to Make Ideas For</h2>
-            <div className="mt-4 grid gap-3 md:grid-cols-2">
-              {makeIdeasFor.map((idea) => (
-                <div key={idea} className="rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-zinc-200">{idea}</div>
-              ))}
-            </div>
-          </div>
-
-          <div className="glass p-5">
-            <h2 className="text-lg font-semibold">Offer Stack</h2>
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
-              {productStack.map((item) => (
-                <div key={item.name} className="rounded-xl border border-white/10 bg-black/20 p-4">
-                  <h3 className="text-base font-semibold text-zinc-100">{item.name}</h3>
-                  <p className="mt-1 text-xs text-amber-200">{item.price}</p>
-                  <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-zinc-300">
-                    {item.bullets.map((bullet) => (
-                      <li key={bullet}>{bullet}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="glass p-5">
-            <h2 className="text-lg font-semibold">Chair-Fill Kit Pricing</h2>
-            <div className="mt-4 grid gap-4 md:grid-cols-3">
-              {productTiers.map((tier) => (
-                <div key={tier.name} className="rounded-xl border border-white/10 bg-black/20 p-4">
-                  <p className="text-xs uppercase tracking-wide text-zinc-500">{tier.name}</p>
-                  <p className="mt-2 text-2xl font-semibold text-zinc-100">{tier.price}</p>
-                  <p className="mt-2 text-sm text-zinc-300">{tier.subtitle}</p>
-                  <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-zinc-300">
-                    {tier.includes.map((entry) => (
-                      <li key={entry}>{entry}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="glass p-5">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold">4-Week Timeline</h2>
-              <p className="text-xs text-zinc-400">{completedTimeline}/{timeline.length} done</p>
-            </div>
-            <div className="mt-4 space-y-4">
-              {Object.keys(grouped)
-                .map(Number)
-                .sort((a, b) => a - b)
-                .map((week) => (
-                  <div key={week} className="rounded-xl border border-white/10 bg-black/20 p-4">
-                    <p className="text-sm font-semibold text-zinc-100">Week {week}</p>
-                    <div className="mt-3 space-y-2">
-                      {grouped[week].map((task) => (
-                        <TrackRow key={task.id} item={task} />
+          <div className="space-y-6">
+            <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm">
+              <h2 className="text-xl font-semibold text-zinc-900">What matters most</h2>
+              <div className="mt-4 space-y-4">
+                {systemLanes.map((lane) => (
+                  <div key={lane.title} className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
+                    <h3 className="text-sm font-semibold text-zinc-900">{lane.title}</h3>
+                    <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-zinc-700">
+                      {lane.bullets.map((bullet) => (
+                        <li key={bullet}>{bullet}</li>
                       ))}
-                    </div>
+                    </ul>
                   </div>
                 ))}
-            </div>
-          </div>
-
-          <div className="glass p-5">
-            <h2 className="text-lg font-semibold">Platform Launch Order</h2>
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
-              {platformPlan.map((item) => (
-                <div key={item.platform} className="rounded-xl border border-white/10 bg-black/20 p-4">
-                  <p className="text-base font-semibold text-zinc-100">{item.platform}</p>
-                  <p className="mt-2 text-sm text-zinc-300">{item.why}</p>
-                  <p className="mt-2 text-xs text-amber-200">Move: {item.move}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="glass p-5">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold">Ready-to-Use Post Library</h2>
-              <form action={toggleDigitalProductsSection}>
-                <input type="hidden" name="sectionId" value="dp-section-ready-posts" />
-                <input type="hidden" name="hidden" value={postLibraryHidden ? "0" : "1"} />
-                <button className="btn" type="submit">{postLibraryHidden ? "Show" : "Hide"}</button>
-              </form>
-            </div>
-            {postLibraryHidden ? (
-              <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-4 text-sm text-zinc-300">
-                Post library hidden. Tap <strong>Show</strong> if you want it back.
               </div>
-            ) : (
-              <div className="mt-4 space-y-4">
-                {readyPosts.map((post) => (
-                  <div key={post.name} className="rounded-xl border border-white/10 bg-black/20 p-4">
-                    <h3 className="text-base font-semibold text-zinc-100">{post.name}</h3>
-                    <p className="mt-2 text-xs uppercase tracking-wide text-zinc-500">Graphic text</p>
-                    <div className="mt-2 rounded-lg border border-white/10 bg-zinc-950/50 p-3 text-sm text-zinc-200">
+            </div>
+
+            <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm">
+              <h2 className="text-xl font-semibold text-zinc-900">Content angles to rotate</h2>
+              <div className="mt-4 grid gap-3">
+                {contentAngles.map((angle) => (
+                  <div key={angle} className="rounded-2xl border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-700">{angle}</div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-semibold text-zinc-900">Ready-to-use post library</h2>
+              <p className="mt-1 text-sm text-zinc-600">Keep this visible when you need fast posting ideas. Hide it when you want a cleaner board.</p>
+            </div>
+            <form action={toggleDigitalProductsSection}>
+              <input type="hidden" name="sectionId" value="dp-section-ready-posts" />
+              <input type="hidden" name="hidden" value={postLibraryHidden ? "0" : "1"} />
+              <button className="btn" type="submit">{postLibraryHidden ? "Show" : "Hide"}</button>
+            </form>
+          </div>
+
+          {postLibraryHidden ? (
+            <div className="mt-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-600">
+              Post library hidden. Hit <strong>Show</strong> when you want quick plug-and-play ideas again.
+            </div>
+          ) : (
+            <div className="mt-5 grid gap-4 lg:grid-cols-2">
+              {readyPosts.map((post) => (
+                <div key={post.name} className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
+                  <h3 className="text-base font-semibold text-zinc-900">{post.name}</h3>
+                  <div className="mt-3">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Graphic text</p>
+                    <div className="mt-2 rounded-xl border border-zinc-200 bg-white p-3 text-sm text-zinc-700">
                       {post.graphicText.map((line) => (
                         <div key={line}>{line}</div>
                       ))}
                     </div>
-                    <p className="mt-3 text-xs uppercase tracking-wide text-zinc-500">Caption</p>
-                    <p className="mt-1 text-sm text-zinc-300">{post.caption}</p>
-                    <p className="mt-3 text-xs uppercase tracking-wide text-zinc-500">Style note</p>
-                    <p className="mt-1 text-sm text-zinc-300">{post.style}</p>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="glass p-5">
-            <h2 className="text-lg font-semibold">Content to Post</h2>
-            <div className="mt-4 grid gap-3 md:grid-cols-2">
-              {contentAngles.map((angle) => (
-                <div key={angle} className="rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-zinc-200">{angle}</div>
+                  <div className="mt-3">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Caption</p>
+                    <p className="mt-1 text-sm text-zinc-700">{post.caption}</p>
+                  </div>
+                  <div className="mt-3">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Style note</p>
+                    <p className="mt-1 text-sm text-zinc-700">{post.style}</p>
+                  </div>
+                </div>
               ))}
             </div>
-          </div>
-
-          <div className="glass p-5">
-            <h2 className="text-lg font-semibold">Simple Playbook</h2>
-            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-zinc-300">
-              {playbookSteps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-          </div>
+          )}
         </section>
-
-        <aside className="space-y-4">
-          <div className="glass p-5">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Best AI tool stack</h2>
-            <div className="mt-3 space-y-3 text-sm text-zinc-300">
-              <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-                <p className="font-semibold text-zinc-100">1. ChatGPT + me</p>
-                <p className="mt-1 text-xs text-zinc-400">Best overall for generating ad concepts, captions, CTA lines, product angles, and offer ideas fast.</p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-                <p className="font-semibold text-zinc-100">2. Canva Magic Write / Canva AI</p>
-                <p className="mt-1 text-xs text-zinc-400">Best inside your actual design workflow for headline ideas, layout inspiration, and fast text variations.</p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-                <p className="font-semibold text-zinc-100">3. Pinterest + IG swipe file</p>
-                <p className="mt-1 text-xs text-zinc-400">Not AI, but great for visual reference when your brain stalls. Save what looks premium, then remix.</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="glass p-5">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">How we should use AI</h2>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-zinc-300">
-              <li>You tell me the asset type, promo theme, and vibe.</li>
-              <li>I generate 10 to 20 ideas at a time.</li>
-              <li>You pick 1 to 3 and build only those.</li>
-              <li>We repeat in small batches so you do not get overwhelmed.</li>
-            </ul>
-          </div>
-        </aside>
       </div>
     </DashboardShell>
   );
 }
 
-function TrackRow({ item }: { item: { id: string; title: string; status: "todo" | "done"; details?: string; priority?: "high" | "medium" | "low" } }) {
+function TrackRow({ item, index }: { item: { id: string; title: string; status: "todo" | "done"; details?: string }; index: number }) {
   return (
-    <div className="rounded-lg border border-white/10 bg-zinc-950/40 p-3">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <p className={`text-sm ${item.status === "done" ? "line-through text-zinc-500" : "text-zinc-100"}`}>{item.title}</p>
-          {item.details ? <p className="mt-1 text-xs text-zinc-400">{item.details}</p> : null}
+    <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-sm font-semibold text-white">{index}</div>
+          <div>
+            <p className={`text-sm font-medium ${item.status === "done" ? "line-through text-zinc-400" : "text-zinc-900"}`}>{item.title}</p>
+            {item.details ? <p className="mt-1 text-xs text-zinc-600">{item.details}</p> : null}
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          {item.priority ? <PriorityBadge priority={item.priority} /> : null}
+        <div>
           {item.status === "done" ? (
             <form action={markMarketingTaskTodo}>
               <input type="hidden" name="taskId" value={item.id} />
@@ -257,18 +220,12 @@ function TrackRow({ item }: { item: { id: string; title: string; status: "todo" 
   );
 }
 
-function MiniCard({ title, value, sub }: { title: string; value: string; sub: string }) {
+function FocusCard({ title, value, sub }: { title: string; value: string; sub: string }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-black/20 p-4">
-      <p className="text-xs uppercase tracking-wide text-zinc-500">{title}</p>
-      <p className="mt-2 text-base font-semibold text-zinc-100">{value}</p>
-      <p className="mt-1 text-xs text-zinc-400">{sub}</p>
+    <div className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm">
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{title}</p>
+      <p className="mt-2 text-lg font-semibold text-zinc-900">{value}</p>
+      <p className="mt-2 text-sm text-zinc-600">{sub}</p>
     </div>
   );
-}
-
-function PriorityBadge({ priority }: { priority: "high" | "medium" | "low" }) {
-  if (priority === "high") return <span className="rounded-full border border-red-400/30 bg-red-500/20 px-2 py-0.5 text-[10px] uppercase text-red-200">high</span>;
-  if (priority === "medium") return <span className="rounded-full border border-yellow-400/30 bg-yellow-500/20 px-2 py-0.5 text-[10px] uppercase text-yellow-200">medium</span>;
-  return <span className="rounded-full border border-zinc-500/30 bg-zinc-700/20 px-2 py-0.5 text-[10px] uppercase text-zinc-200">low</span>;
 }
