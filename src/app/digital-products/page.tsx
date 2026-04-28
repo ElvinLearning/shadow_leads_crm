@@ -64,6 +64,54 @@ const systemLanes = [
   },
 ];
 
+const seniorTechProducts = [
+  {
+    product: '"iPhone for Seniors" course',
+    format: "Video course",
+    platform: "Teachable or Udemy",
+    move: "Best bigger offer. Start as a simple recorded starter course after the barber products are moving.",
+  },
+  {
+    product: "Avoiding online scams guide",
+    format: "Ebook/PDF",
+    platform: "Gumroad or Etsy",
+    move: "Fastest senior-tech product to make and sell. Strong next low-ticket candidate.",
+  },
+  {
+    product: "Zoom / FaceTime setup guide",
+    format: "Printable PDF",
+    platform: "Etsy",
+    move: "Very giftable and practical. Good simple Etsy-friendly product.",
+  },
+  {
+    product: "Weekly tech tip newsletter",
+    format: "Newsletter",
+    platform: "Beehiiv or Substack",
+    move: "Use beehiiv if you want more built-in product and growth tools. Use Substack if you want easier creator discovery and a simpler writing-first flow.",
+  },
+  {
+    product: "1-on-1 tech coaching",
+    format: "Service / calls",
+    platform: "Intro or your own site",
+    move: "High-ticket offer for people who want direct help. Good later upsell path.",
+  },
+  {
+    product: "YouTube channel",
+    format: "Free + monetized",
+    platform: "YouTube",
+    move: "Longer-term trust and traffic engine. Good for funneling into guides, calls, and the future course.",
+  },
+];
+
+const seniorTechRoadmap = [
+  "Fastest first product: Avoiding online scams guide",
+  "Next easiest: Zoom / FaceTime setup guide",
+  "Then: bundle both into a senior-tech starter bundle",
+  "Then build the iPhone for Seniors course",
+  "Then add coaching and newsletter around the audience",
+  "Use YouTube as traffic, not your first monetization dependency",
+];
+
 export default async function DigitalProductsPage() {
   const progress = await prisma.marketingTaskProgress.findMany();
   const map = new Map(progress.map((p) => [p.taskId, p.status]));
@@ -139,6 +187,37 @@ export default async function DigitalProductsPage() {
                   <div key={angle} className="rounded-2xl border border-white/10 bg-white/5 p-3 text-sm text-zinc-300">{angle}</div>
                 ))}
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-3xl border border-white/10 bg-zinc-900/80 p-6 shadow-[0_18px_50px_rgba(0,0,0,0.28)] backdrop-blur-sm">
+          <h2 className="text-xl font-semibold text-white">Other digital product lane to build next</h2>
+          <p className="mt-1 text-sm text-zinc-400">Keep barber products as the current money push, but start shaping a second lane around senior-friendly tech help.</p>
+          <div className="mt-5 grid gap-4 xl:grid-cols-[1.4fr,1fr]">
+            <div className="space-y-3">
+              {seniorTechProducts.map((item) => (
+                <div key={item.product} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
+                    <div>
+                      <h3 className="text-base font-semibold text-white">{item.product}</h3>
+                      <p className="mt-1 text-sm text-zinc-300">{item.move}</p>
+                    </div>
+                    <div className="rounded-2xl border border-white/10 bg-black/20 px-3 py-2 text-xs text-zinc-300">
+                      <div><strong>Format:</strong> {item.format}</div>
+                      <div className="mt-1"><strong>Platform:</strong> {item.platform}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
+              <h3 className="text-base font-semibold text-white">Best order</h3>
+              <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-zinc-300">
+                {seniorTechRoadmap.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
             </div>
           </div>
         </section>
