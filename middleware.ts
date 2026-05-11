@@ -35,9 +35,10 @@ function isStaticAsset(pathname: string) {
 
 export function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
+  const normalizedPath = pathname !== "/" && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
 
   if (isStaticAsset(pathname)) return NextResponse.next();
-  if (PUBLIC_PATHS.has(pathname)) return NextResponse.next();
+  if (PUBLIC_PATHS.has(pathname) || PUBLIC_PATHS.has(normalizedPath)) return NextResponse.next();
   if (pathname.startsWith("/cozy-leads/")) return NextResponse.next();
   if (pathname.startsWith("/cozy-booking/confirmed")) return NextResponse.next();
   if (pathname === "/api/barber-leads/export") return NextResponse.next();
