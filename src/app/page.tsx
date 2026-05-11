@@ -37,6 +37,7 @@ export default function HomePage() {
           <p className="mx-auto mt-5 max-w-3xl text-base text-zinc-200 md:text-lg">If you want social media help that actually drives leads and sales, we’re your team. We combine creative systems, analytics, and execution to grow your business with clarity.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/service" className="btn btn-primary">View Services</Link>
+            <Link href="/website-builder" className="btn">Website Builder Intake</Link>
             <Link href="/login" className="btn">Client Login</Link>
             <Link href="/marketing" className="btn">See Marketing Hub</Link>
           </div>
