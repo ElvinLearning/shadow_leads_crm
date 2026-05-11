@@ -34,7 +34,7 @@ const products = [
     badge: "Low-ticket add-on",
     description: "Quick plug-in captions, CTA ideas, and promo copy prompts for barbershop content.",
     bullets: ["Caption bank", "CTA ideas", "Fast content help"],
-    href: "https://www.etsy.com/listing/4495812833/barbershop-caption-bank-barber-cta-ideas?ls=r&ref=related-1&dd=1&content_source=f188d8f0fb5554ded904df33b3e8d5a6%253ALT9006b544eb03d3655b220ed512d724e63b8c8e0d&logging_key=f188d8f0fb5554ded904df33b3e8d5a6%3ALT9006b544eb03d3655b220ed512d724e63b8c8e0d
+    href: "https://www.etsy.com/listing/4495812833/barbershop-caption-bank-barber-cta-ideas?ls=r&ref=related-1&dd=1&content_source=f188d8f0fb5554ded904df33b3e8d5a6%253ALT9006b544eb03d3655b220ed512d724e63b8c8e0d&logging_key=f188d8f0fb5554ded904df33b3e8d5a6%3ALT9006b544eb03d3655b220ed512d724e63b8c8e0d",
     cta: "Get Caption Bank",
   },
 ];

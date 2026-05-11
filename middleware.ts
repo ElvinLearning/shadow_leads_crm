@@ -15,6 +15,12 @@ const PUBLIC_PATHS = new Set([
   "/collab",
   "/cozy-boss",
   "/cozy-booking",
+  "/login",
+  "/portal",
+  "/marketing/content-scheduler",
+  "/marketing/stats-checker",
+  "/marketing/clip-factory",
+  "/marketing/ad-grader",
 ]);
 
 function isStaticAsset(pathname: string) {
