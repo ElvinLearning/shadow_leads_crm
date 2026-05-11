@@ -38,6 +38,7 @@ export default function HomePage() {
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/service" className="btn btn-primary">View Services</Link>
             <Link href="/website-builder" className="btn">Website Builder Intake</Link>
+            <Link href="/pricing" className="btn">Pricing Menu</Link>
             <Link href="/login" className="btn">Client Login</Link>
             <Link href="/marketing" className="btn">See Marketing Hub</Link>
           </div>

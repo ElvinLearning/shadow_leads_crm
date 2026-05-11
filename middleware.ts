@@ -22,6 +22,7 @@ const PUBLIC_PATHS = new Set([
   "/marketing/clip-factory",
   "/marketing/ad-grader",
   "/website-builder",
+  "/pricing",
 ]);
 
 function isStaticAsset(pathname: string) {
