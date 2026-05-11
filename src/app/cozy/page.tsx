@@ -6,22 +6,22 @@ import CozyAuditPopup from "@/components/cozy-audit-popup";
 type Service = { title: string; desc: string };
 
 const services: Service[] = [
-  { title: "Barbershop Website Build", desc: "A modern booking-focused site built to turn profile traffic into appointments." },
-  { title: "Booking Flow Cleanup", desc: "We tighten your booking path so fewer people drop off before they schedule." },
-  { title: "Follow-Up + Rebooking System", desc: "Simple automation that helps reduce no-shows and recover missed bookings." },
+  { title: "Marketing Tools Stack", desc: "Templates, caption frameworks, CTA blocks, and promo assets your team can use immediately." },
+  { title: "Growth Analysis + Optimization", desc: "Practical analysis of your current funnel and content so you know what to improve next." },
+  { title: "Website + Booking Conversion Work", desc: "We clean up the path from click to booked client so your traffic converts better." },
 ];
 
 const process = [
-  { title: "1) Free 3-point audit", body: "We review your current booking flow, website, and missed revenue opportunities." },
-  { title: "2) Build your Cozy Client Flow", body: "We install the landing page, CTA flow, and follow-up system for your shop." },
-  { title: "3) Improve booked client flow", body: "You get a cleaner funnel that helps turn more attention into appointments." },
+  { title: "1) Free 3-point audit", body: "We review your current traffic path, offer clarity, and conversion leaks." },
+  { title: "2) Build your Cozy Growth Stack", body: "We install the right marketing tools and tune your message + conversion flow." },
+  { title: "3) Scale with repeatable assets", body: "You get a cleaner system that keeps working across campaigns and platforms." },
 ];
 
 const outcomes = [
-  "More booked appointments from profile traffic",
-  "Cleaner booking flow that feels premium",
-  "Fewer missed opportunities from weak follow-up",
-  "A barbershop brand that looks more legit online",
+  "More leads and booked appointments from existing traffic",
+  "Cleaner offers and stronger conversion messaging",
+  "Less guessing thanks to clear performance analysis",
+  "A reusable template toolkit your team can execute fast",
 ];
 
 export default function CozyPublicPage() {
@@ -34,27 +34,27 @@ export default function CozyPublicPage() {
             <Image src="/brand/cozy-digital-logo.jpg" alt="Cozy Digital logo" width={44} height={44} className="rounded-xl border border-white/10 bg-white/5" />
             <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Cozy Digital</p>
           </div>
-          <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-5xl">We help barbershops get more booked appointments with a better website and booking flow.</h1>
-          <p className="mx-auto mt-5 max-w-3xl text-base text-zinc-200 md:text-lg">Cozy Digital helps barbershops turn profile traffic into real appointments with modern websites, cleaner funnels, and smarter follow-up.</p>
+          <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-5xl">Our unique mechanism: marketing tools + analysis that help your business expand.</h1>
+          <p className="mx-auto mt-5 max-w-3xl text-base text-zinc-200 md:text-lg">We combine practical tools, clear analysis, and conversion-focused implementation so growth is faster and less random.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <a href="mailto:hello@cozydigital.org?subject=Barbershop%20Audit%20Request" className="btn btn-primary">Book Free Barbershop Audit</a>
-            <Link href="/barbershop-services" className="btn">See Barbershop Services</Link>
-            <Link href="/client-flow-system" className="btn">See Our Unique System</Link>
+            <a href="https://cozydigital.org/services" className="btn btn-primary">Start a Service Plan</a>
+            <a href="https://cozydigital.org/templates" className="btn">Get Template Package</a>
+            <Link href="/client-flow-system" className="btn">See Unique Mechanism</Link>
           </div>
           <div className="mx-auto mt-5 grid w-full max-w-3xl gap-2 rounded-xl border border-amber-300/20 bg-black/20 p-3 text-sm text-zinc-200 md:grid-cols-3">
-            <p>💈 Built for barbershops</p>
-            <p>📍 Chicago-based support</p>
-            <p>⚡ Avg response under 24 hours</p>
+            <p>🎁 Free template package with service signup</p>
+            <p>🧠 Analysis-backed optimization</p>
+            <p>⚡ Standalone templates available</p>
           </div>
-          <p className="mx-auto mt-4 max-w-2xl text-sm text-zinc-300">Best for shops that already get attention but want more of that traffic to actually convert into bookings.</p>
+          <p className="mx-auto mt-4 max-w-2xl text-sm text-zinc-300">Best for brands that want practical marketing execution and cleaner conversion systems.</p>
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-14">
         <div className="rounded-2xl border border-amber-300/20 bg-black/20 p-4 md:p-6">
           <div className="mb-4 text-center">
-            <h2 className="text-2xl font-semibold">The Cozy Client Flow for Barbershops</h2>
-            <p className="mt-1 text-sm text-zinc-300">A simple system built to help barbers turn more clicks, views, and profile visits into real appointments.</p>
+            <h2 className="text-2xl font-semibold">The Cozy Growth Stack</h2>
+            <p className="mt-1 text-sm text-zinc-300">Tools + analysis + implementation built to improve real business outcomes.</p>
           </div>
           <video className="h-auto w-full rounded-xl border border-white/10" controls preload="metadata" poster="https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=1400&q=80">
             <source src="/cozy-ad.mp4" type="video/mp4" />
@@ -64,19 +64,11 @@ export default function CozyPublicPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-6 pb-14">
-        <h2 className="text-center text-2xl font-semibold">What we help fix</h2>
+        <h2 className="text-center text-2xl font-semibold">What this helps fix</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           {outcomes.map((item) => (
             <div key={item} className="rounded-2xl border border-white/10 bg-black/20 p-5 text-center text-zinc-200">{item}</div>
           ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-6 pb-14">
-        <div className="grid gap-4 md:grid-cols-3">
-          <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1200&q=80" alt="Black barber giving a haircut in a barbershop" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
-          <img src="https://images.unsplash.com/photo-1517832606299-7ae9b720a186?auto=format&fit=crop&w=1200&q=80" alt="Professional barber haircut in progress" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
-          <img src="https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=1200&q=80" alt="Hair braider styling a client" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
         </div>
       </section>
 
@@ -106,12 +98,12 @@ export default function CozyPublicPage() {
 
       <section className="mx-auto max-w-6xl px-6 pb-24">
         <div className="rounded-2xl border border-amber-300/20 bg-black/20 p-8 text-center">
-          <h3 className="text-2xl font-semibold">Ready for a stronger booking flow?</h3>
-          <p className="mx-auto mt-2 max-w-2xl text-zinc-300">Scroll a bit and the free audit form will pop up, or reach out directly below if you want to talk first.</p>
+          <h3 className="text-2xl font-semibold">Pick your path</h3>
+          <p className="mx-auto mt-2 max-w-2xl text-zinc-300">Get the full service (includes free Template Package) or buy the Template Package separately and execute immediately.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <a href="mailto:hello@cozydigital.org?subject=Free%20Barbershop%20Audit" className="btn btn-primary">Email Instead</a>
-            <Link href="/barbershop-services" className="btn">See Barbershop Services</Link>
-            <Link href="/client-flow-system" className="btn">See Our Unique System</Link>
+            <a href="https://cozydigital.org/services" className="btn btn-primary">Service + Free Templates</a>
+            <a href="https://cozydigital.org/templates" className="btn">Template Package Only</a>
+            <Link href="/client-flow-system" className="btn">See Unique Mechanism</Link>
           </div>
           <p className="mt-4 text-sm text-zinc-400">hello@cozydigital.org · Chicago, IL</p>
         </div>
@@ -119,16 +111,16 @@ export default function CozyPublicPage() {
 
       <CozyAuditPopup>
         <div className="rounded-2xl border border-amber-300/20 bg-zinc-950/95 p-6 text-center text-zinc-100 shadow-2xl">
-          <h3 className="text-2xl font-semibold">Want a free barbershop booking audit?</h3>
-          <p className="mx-auto mt-2 max-w-2xl text-zinc-300">Send your details and we’ll send back a free 3-point review of your current website, booking flow, and missed opportunities.</p>
+          <h3 className="text-2xl font-semibold">Want a free growth audit?</h3>
+          <p className="mx-auto mt-2 max-w-2xl text-zinc-300">Send your details and we’ll return a free 3-point review of your offer, conversion flow, and expansion opportunities.</p>
           <form action={createPublicLeadInquiry} className="mx-auto mt-6 grid max-w-3xl gap-3 text-left md:grid-cols-2">
             <input name="name" className="input" placeholder="Your name" />
-            <input name="business" className="input" placeholder="Barbershop name" required />
+            <input name="business" className="input" placeholder="Business name" required />
             <input name="contactEmail" className="input" type="email" placeholder="Email" />
             <input name="contactPhone" className="input" placeholder="Phone" />
-            <input name="website" className="input md:col-span-2" placeholder="Website, Booksy, or booking link" />
-            <textarea name="message" className="input md:col-span-2" rows={3} placeholder="What booking or no-show problem do you want help with?" />
-            <button type="submit" className="btn btn-primary md:col-span-2">Request Free Barbershop Audit</button>
+            <input name="website" className="input md:col-span-2" placeholder="Website or main social link" />
+            <textarea name="message" className="input md:col-span-2" rows={3} placeholder="What growth or conversion problem do you want help with?" />
+            <button type="submit" className="btn btn-primary md:col-span-2">Request Free Growth Audit</button>
           </form>
         </div>
       </CozyAuditPopup>

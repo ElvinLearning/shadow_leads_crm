@@ -1,30 +1,30 @@
 import Image from "next/image";
 
 const services = [
-  { title: "Barbershop Website Build", desc: "A modern, mobile-first website that helps profile traffic turn into appointments." },
-  { title: "Booking Funnel Cleanup", desc: "We simplify the path from Instagram, Booksy, and profile traffic into confirmed bookings." },
-  { title: "Follow-Up + Rebooking", desc: "Simple reminder and follow-up systems designed to reduce missed bookings and recover drop-offs." },
+  { title: "Marketing Tools Stack", desc: "Templates, captions, CTA frameworks, and promo assets to speed up execution." },
+  { title: "Growth Analysis", desc: "Simple analysis of what is and is not converting so your next moves are clear." },
+  { title: "Website + Booking Optimization", desc: "We improve conversion from profile traffic to confirmed appointments." },
 ];
 
 const trustPoints = [
-  "Focused specifically on barbershops",
-  "Built around booked appointments, not vague marketing talk",
-  "Designed to make your shop look more premium online",
-  "Simple system that helps turn attention into real bookings",
+  "Built specifically for service businesses and barbershops",
+  "Focused on outcomes like leads, bookings, and retained clients",
+  "Template Package included free with service signups",
+  "Template Package also available standalone for DIY teams",
 ];
 
 const faqs = [
   {
-    q: "Do I need to stop using Booksy?",
-    a: "No. We can improve the path around your current booking setup and make it easier for people to actually convert.",
+    q: "Do I need a full service to get value?",
+    a: "No. You can buy the Template Package by itself and start using it right away.",
   },
   {
-    q: "What exactly are you helping with?",
-    a: "We help barbershops improve their website, booking flow, and follow-up so more traffic turns into appointments.",
+    q: "What is your unique mechanism now?",
+    a: "The Cozy Growth Stack: marketing tools + analysis + conversion improvements working together.",
   },
   {
-    q: "Is this only for big shops?",
-    a: "No. This can work for solo barbers, suite barbers, and shops that want a cleaner system for bringing in booked clients.",
+    q: "Do I still get templates if I sign up for services?",
+    a: "Yes. The Template Package is included free with any service signup.",
   },
 ];
 
@@ -37,35 +37,29 @@ export default function BarberOfferPage() {
           <div className="relative">
             <div className="mx-auto mb-4 flex w-fit items-center gap-3 rounded-2xl border border-white/10 bg-black/20 px-4 py-3">
               <Image src="/brand/cozy-digital-logo.jpg" alt="Cozy Digital logo" width={44} height={44} className="rounded-xl border border-white/10 bg-white/5" />
-              <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Cozy Digital · Barbershop Service</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Cozy Digital · Service Offer</p>
             </div>
-            <h1 className="mx-auto mt-3 max-w-4xl text-3xl font-semibold leading-tight text-white md:text-4xl">The Cozy Client Flow for barbershops</h1>
-            <p className="mx-auto mt-4 max-w-3xl text-zinc-200">A cleaner barbershop website, booking funnel, and follow-up system built to help you turn more attention into appointments.</p>
+            <h1 className="mx-auto mt-3 max-w-4xl text-3xl font-semibold leading-tight text-white md:text-4xl">The Cozy Growth Stack for service businesses</h1>
+            <p className="mx-auto mt-4 max-w-3xl text-zinc-200">Our unique mechanism combines marketing tools and analysis to help you expand faster, convert better, and scale with less guessing.</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <a href="mailto:hello@cozydigital.org?subject=Barbershop%20Service%20Plan" className="btn btn-primary">Request Service Plan</a>
-              <a href="/client-flow-system" className="btn">See Our Unique System</a>
-              <a href="/home" className="btn">Back to Main Site</a>
+              <a href="https://cozydigital.org/services" className="btn btn-primary">Start a Service Plan</a>
+              <a href="https://cozydigital.org/templates" className="btn">Get Template Package</a>
+              <a href="/client-flow-system" className="btn">See Unique Mechanism</a>
             </div>
             <div className="mx-auto mt-5 grid w-full max-w-3xl gap-2 rounded-xl border border-amber-300/20 bg-black/20 p-3 text-sm text-zinc-200 md:grid-cols-3">
-              <p>💈 Built for barbershops</p>
-              <p>📍 Chicago-based support</p>
-              <p>⚡ Avg response under 24 hours</p>
+              <p>🎁 Free templates with services</p>
+              <p>🧠 Analysis-backed strategy</p>
+              <p>⚡ Templates sold standalone too</p>
             </div>
           </div>
         </section>
 
-        <section className="grid gap-4 md:grid-cols-3">
-          <img src="https://images.unsplash.com/photo-1517832606299-7ae9b720a186?auto=format&fit=crop&w=1200&q=80" alt="Premium barbershop interior" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
-          <img src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=1200&q=80" alt="Barber working with client" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
-          <img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=1200&q=80" alt="Modern barber branding and style" className="h-56 w-full rounded-2xl border border-white/10 object-cover" />
-        </section>
-
         <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
           <h2 className="text-center text-2xl font-semibold">What’s included</h2>
-          <p className="mt-2 text-center text-sm text-zinc-300">Focused specifically on helping barbershops get more booked appointments from the traffic they already have.</p>
+          <p className="mt-2 text-center text-sm text-zinc-300">A practical stack to improve execution and outcomes, not just vanity metrics.</p>
           <div className="mx-auto mt-5 max-w-3xl rounded-2xl border border-amber-300/20 bg-amber-500/10 p-4 text-center text-sm text-amber-100">
             <p className="font-semibold">Core outcome</p>
-            <p className="mt-1">Turn more Instagram, Booksy, and profile traffic into real booked appointments with a cleaner barbershop client flow.</p>
+            <p className="mt-1">Expand your business with better tools, clearer analysis, and stronger conversion systems.</p>
           </div>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {services.map((s) => (
@@ -78,33 +72,12 @@ export default function BarberOfferPage() {
         </section>
 
         <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
-          <h2 className="text-center text-2xl font-semibold">Why this fits barbershops</h2>
+          <h2 className="text-center text-2xl font-semibold">Why this offer is different</h2>
           <ul className="mx-auto mt-4 max-w-3xl list-disc space-y-2 pl-5 text-zinc-200">
             {trustPoints.map((point) => (
               <li key={point}>{point}</li>
             ))}
           </ul>
-        </section>
-
-        <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
-          <h2 className="text-center text-2xl font-semibold">How the Cozy Client Flow works</h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-3">
-            <div className="rounded-xl border border-white/10 bg-black/20 p-4 text-center">
-              <p className="font-semibold text-white">1. Attract attention</p>
-              <p className="mt-2 text-sm text-zinc-300">Make your shop look stronger online so profile visits feel worth acting on.</p>
-            </div>
-            <div className="rounded-xl border border-white/10 bg-black/20 p-4 text-center">
-              <p className="font-semibold text-white">2. Convert to booking</p>
-              <p className="mt-2 text-sm text-zinc-300">Tighten the path from Instagram, bio link, and booking app traffic into confirmed appointments.</p>
-            </div>
-            <div className="rounded-xl border border-white/10 bg-black/20 p-4 text-center">
-              <p className="font-semibold text-white">3. Recover drop-offs</p>
-              <p className="mt-2 text-sm text-zinc-300">Use follow-up and rebooking systems to catch missed opportunities before they disappear.</p>
-            </div>
-          </div>
-          <div className="mt-5 text-center">
-            <a href="/client-flow-system" className="btn btn-primary">View full Cozy Client Flow System</a>
-          </div>
         </section>
 
         <section className="rounded-2xl border border-white/10 bg-black/20 p-6">
