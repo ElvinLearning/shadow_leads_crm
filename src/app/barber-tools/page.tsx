@@ -7,7 +7,7 @@ const products = [
     badge: "Best main offer",
     description: "Your strongest barber content bundle for cleaner promos, stronger visuals, and faster posting.",
     bullets: ["Editable Canva templates", "Caption bank", "CTA bank", "Hashtag support"],
-    href: "https://www.etsy.com/listing/4495806091/chair-fill-kit-extended-barbershop-canva?sr_prefetch=1&pf_from=shop_home&ref=shop_home_active_2&dd=1&logging_key=5d56175bc5d9024973b9bcd11c55d04e67e650b0%3A4495806091",
+    href: "https://www.etsy.com/listing/4495806091/barbershop-instagram-templates-barber",
     cta: "Get Extended Pack",
   },
   {
@@ -20,13 +20,13 @@ const products = [
     cta: "Buy on Gumroad",
   },
   {
-    name: "Chair Fill Marketing Pack",
+    name: "Chair Fill Kit Basic",
     price: "$9.99",
     badge: "Starter option",
     description: "A lower-cost template pack for barbers who want cleaner posts without grabbing the bigger bundle yet.",
     bullets: ["Barber IG templates", "Editable in Canva", "Good entry-level offer"],
-    href: "https://www.etsy.com/listing/4495800619/barbershop-canva-templates-barber?sr_prefetch=1&pf_from=shop_home&ref=shop_home_active_3&dd=1&logging_key=9125a9b9902ec78c0f615d7e4afc381402c49609%3A4495800619",
-    cta: "Get Starter Pack",
+    href: "https://www.etsy.com/listing/4495800619/barbershop-canva-templates-barber?ls=r&ref=related-4&dd=1&content_source=62f5358e9284f656e6c076e63a40d159%253ALTbc7a671be81769845fe37e085844816e04e53a51&logging_key=62f5358e9284f656e6c076e63a40d159%3ALTbc7a671be81769845fe37e085844816e04e53a51",
+    cta: "Get Basic Pack",
   },
   {
     name: "Barbershop Caption Bank + CTA Ideas",
@@ -34,9 +34,22 @@ const products = [
     badge: "Low-ticket add-on",
     description: "Quick plug-in captions, CTA ideas, and promo copy prompts for barbershop content.",
     bullets: ["Caption bank", "CTA ideas", "Fast content help"],
-    href: "https://www.etsy.com/listing/4495812833/barbershop-caption-bank-barber-cta-ideas",
+    href: "https://www.etsy.com/listing/4495812833/barbershop-caption-bank-barber-cta-ideas?ls=r&ref=related-1&dd=1&content_source=f188d8f0fb5554ded904df33b3e8d5a6%253ALT9006b544eb03d3655b220ed512d724e63b8c8e0d&logging_key=f188d8f0fb5554ded904df33b3e8d5a6%3ALT9006b544eb03d3655b220ed512d724e63b8c8e0d
     cta: "Get Caption Bank",
   },
+];
+
+const chairFillBasicTemplateLinks = [
+  { name: "Back to School Cuts", href: "https://canva.link/k84ghsfflwbf44o" },
+  { name: "Client Testimonial", href: "https://canva.link/zeqjnfpc0ed1n9v" },
+  { name: "Haircut Special", href: "https://canva.link/386fluy3m2wck4v" },
+  { name: "Kids Cuts", href: "https://canva.link/cb7l26erp2sv44l" },
+  { name: "Limited Slots This Week", href: "https://canva.link/3gyxny9xybee0ko" },
+  { name: "Premium Barber Experience", href: "https://canva.link/1xlhi1e9yujituu" },
+  { name: "Same-Day Appointments", href: "https://canva.link/wtu6i8p8majmucw" },
+  { name: "Haircut Special Alt", href: "https://canva.link/sdielwu4fe8yind" },
+  { name: "Kids Cuts Color Version", href: "https://canva.link/5hdc5iypv4xbxgy" },
+  { name: "Limited Slots This Week Alt", href: "https://canva.link/makv65cbz2a7qgf" },
 ];
 
 const ideas = [
@@ -118,6 +131,20 @@ export default function BarberToolsPage() {
           <div className="mt-5 flex flex-wrap gap-3">
             <a href={products[0].href} className="btn btn-primary">Main CTA</a>
             <a href={products[1].href} className="btn">Gumroad Option</a>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-6 pb-14">
+        <div className="rounded-3xl border border-amber-300/20 bg-amber-500/10 p-6">
+          <h2 className="text-2xl font-semibold">Chair-Fill Kit Basic — Canva Template Links</h2>
+          <p className="mt-2 text-sm text-zinc-200">Link to brand template with 10 posts: <a className="underline" href="https://www.canva.com/brand/brand-templates/EAHH4k58_6U">https://www.canva.com/brand/brand-templates/EAHH4k58_6U</a></p>
+          <div className="mt-4 grid gap-2 md:grid-cols-2">
+            {chairFillBasicTemplateLinks.map((item) => (
+              <a key={item.href} href={item.href} className="rounded-xl border border-white/15 bg-black/20 px-4 py-3 text-sm text-zinc-100 hover:border-white/30">
+                {item.name}
+              </a>
+            ))}
           </div>
         </div>
       </section>
