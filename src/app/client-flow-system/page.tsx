@@ -2,32 +2,32 @@ import Image from "next/image";
 
 const pillars = [
   {
-    title: "1. Attract attention",
-    body: "We help your shop look stronger online so Instagram, profile, and booking-app traffic actually feels worth acting on.",
+    title: "1. Marketing tools your team can use fast",
+    body: "Ready-to-use assets like Canva templates, caption starters, CTA blocks, and promo frameworks so content gets published without overthinking.",
   },
   {
-    title: "2. Capture intent",
-    body: "We tighten the path from interest to action with a cleaner site, clearer CTA, and a smoother booking route.",
+    title: "2. Performance analysis that drives decisions",
+    body: "We review what is actually happening in your funnel and content so your next move is based on real signals, not guesswork.",
   },
   {
-    title: "3. Convert to booking",
-    body: "We reduce the drop-off between someone checking you out and someone actually locking in an appointment.",
+    title: "3. Offer and message tuning",
+    body: "We tighten your positioning, hooks, and calls-to-action so more of the right people understand your value and take action.",
   },
   {
-    title: "4. Recover drop-offs",
-    body: "We use follow-up and reminder logic to catch missed opportunities that usually disappear after the first click.",
+    title: "4. Website and booking path optimization",
+    body: "We clean up the path from first click to booked client so traffic converts better and fewer leads drop off.",
   },
   {
-    title: "5. Rebook and retain",
-    body: "We help create a cleaner repeat-client flow so more of your growth comes from better retention, not just chasing new traffic.",
+    title: "5. Scale with a repeatable toolkit",
+    body: "As results improve, we keep expanding your stack with systems and assets you can reuse across campaigns, launches, and platforms.",
   },
 ];
 
 const differentiators = [
-  "Built specifically for barbershops, not generic local-business marketing",
-  "Focused on booked appointments, not vanity metrics",
-  "Designed around how real clients move from Instagram and Booksy into actual appointments",
-  "Combines website, booking flow, follow-up, and rebooking instead of treating them like separate problems",
+  "Built for small service businesses that need momentum now, not bloated agency retainers",
+  "Tools + analysis together, so execution and strategy stay aligned",
+  "Template Package included free with any Cozy Digital service signup",
+  "Template Package can also be purchased separately for DIY teams",
 ];
 
 export default function ClientFlowSystemPage() {
@@ -40,20 +40,26 @@ export default function ClientFlowSystemPage() {
             <Image src="/brand/cozy-digital-logo.jpg" alt="Cozy Digital logo" width={44} height={44} className="rounded-xl border border-white/10 bg-white/5" />
             <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Cozy Digital · Unique Mechanism</p>
           </div>
-          <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-5xl">The Cozy Client Flow System</h1>
-          <p className="mx-auto mt-5 max-w-3xl text-base text-zinc-200 md:text-lg">Our unique mechanism for helping barbershops turn more attention into booked appointments with a cleaner website, better booking flow, and smarter follow-up.</p>
+          <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-5xl">The Cozy Growth Stack</h1>
+          <p className="mx-auto mt-5 max-w-3xl text-base text-zinc-200 md:text-lg">
+            Our unique mechanism is simple: we combine practical marketing tools with clear analysis so businesses can expand faster with less guesswork.
+          </p>
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-14">
         <div className="mx-auto max-w-4xl rounded-2xl border border-amber-300/20 bg-amber-500/10 p-5 text-center text-amber-100">
-          <p className="text-sm uppercase tracking-[0.2em]">What sets us apart</p>
-          <p className="mt-2 text-lg font-semibold">We do not just hand barbershops a website. We build the full client flow that helps more of their existing traffic actually turn into appointments.</p>
+          <p className="text-sm uppercase tracking-[0.2em]">Core Offer</p>
+          <p className="mt-2 text-lg font-semibold">Every service signup includes our Template Package for free. Need only the tools? You can buy the Template Package separately.</p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <a href="https://cozydigital.org/templates" className="btn btn-primary">Get Template Package</a>
+            <a href="https://cozydigital.org/services" className="btn">View Services</a>
+          </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-6 pb-14">
-        <h2 className="text-center text-2xl font-semibold">How the system works</h2>
+        <h2 className="text-center text-2xl font-semibold">How the mechanism works</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {pillars.map((item) => (
             <div key={item.title} className="rounded-2xl border border-white/10 bg-black/20 p-5">
@@ -66,7 +72,7 @@ export default function ClientFlowSystemPage() {
 
       <section className="mx-auto max-w-6xl px-6 pb-14">
         <div className="rounded-2xl border border-white/10 bg-black/20 p-6">
-          <h2 className="text-center text-2xl font-semibold">Why this is different from generic agencies</h2>
+          <h2 className="text-center text-2xl font-semibold">Why this beats generic marketing help</h2>
           <ul className="mx-auto mt-4 max-w-4xl list-disc space-y-2 pl-5 text-zinc-200">
             {differentiators.map((item) => (
               <li key={item}>{item}</li>
@@ -77,11 +83,11 @@ export default function ClientFlowSystemPage() {
 
       <section className="mx-auto max-w-6xl px-6 pb-24 text-center">
         <div className="rounded-2xl border border-amber-300/20 bg-black/20 p-8">
-          <h3 className="text-2xl font-semibold">Want to see how this would apply to your shop?</h3>
-          <p className="mx-auto mt-2 max-w-2xl text-zinc-300">Book a free barbershop audit and we’ll show you where your current client flow is leaking appointments.</p>
+          <h3 className="text-2xl font-semibold">Ready to expand your business with a cleaner system?</h3>
+          <p className="mx-auto mt-2 max-w-2xl text-zinc-300">Start with services (and get the Template Package free) or grab the Template Package by itself and execute today.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <a href="mailto:hello@cozydigital.org?subject=Cozy%20Client%20Flow%20Audit" className="btn btn-primary">Request Free Audit</a>
-            <a href="/barbershop-services" className="btn">Barbershop Services</a>
+            <a href="https://cozydigital.org/services" className="btn btn-primary">Start a Service Plan</a>
+            <a href="https://cozydigital.org/templates" className="btn">Template Package Only</a>
             <a href="/home" className="btn">Main Site</a>
           </div>
         </div>
