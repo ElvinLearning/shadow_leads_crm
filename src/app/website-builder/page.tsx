@@ -10,26 +10,21 @@ const siteTypes = [
   "Not sure yet — need guidance",
 ];
 
-const packages = [
-  "Website Builder Tool",
-  "Extension Package",
-  "Done-For-You Build",
-  "Website + Social Growth Stack",
-];
+const packages = ["Website Builder Tool", "Extension Package", "Done-For-You Build", "Website + Social Growth Stack"];
 
 export default function WebsiteBuilderPage() {
   return (
-    <main className="min-h-screen bg-zinc-950 text-zinc-100 px-6 py-12">
+    <main className="min-h-screen px-6 py-12 text-zinc-100">
       <div className="mx-auto max-w-5xl space-y-6">
-        <section className="rounded-2xl border border-amber-300/20 bg-gradient-to-br from-amber-900/25 via-zinc-900 to-zinc-950 p-7">
-          <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Cozy Digital</p>
-          <h1 className="mt-2 text-3xl md:text-4xl font-semibold">Join Cozy + tell us what type of website you want.</h1>
-          <p className="mt-3 text-zinc-300 max-w-3xl">Pick your site type, choose your package, and we’ll route you straight into a consultation so we can map the right build for your goals.</p>
+        <section className="rounded-2xl border border-amber-200/20 bg-gradient-to-br from-[#22170f] via-[#14141a] to-[#101a26] p-8">
+          <p className="text-xs uppercase tracking-[0.2em] text-amber-200/90">Cozy Digital · Website Intake</p>
+          <h1 className="mt-2 text-3xl font-semibold md:text-4xl">Tell us what type of site you want. We’ll map the right build + consultation.</h1>
+          <p className="mt-3 max-w-3xl text-zinc-300">Pick your site type and package preference. Once submitted, we route you into a focused consultation with the exact next steps.</p>
         </section>
 
-        <section className="rounded-2xl border border-white/10 bg-black/25 p-6">
+        <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
           <h2 className="text-xl font-semibold">Start your website request</h2>
-          <p className="mt-1 text-sm text-zinc-400">Once submitted, we’ll follow up and book your consultation.</p>
+          <p className="mt-1 text-sm text-zinc-400">Fast intake, then direct consultation.</p>
 
           <form action={createPublicLeadInquiry} className="mt-5 grid gap-3 md:grid-cols-2">
             <input name="name" className="input" placeholder="Your name" required />
@@ -70,6 +65,7 @@ export default function WebsiteBuilderPage() {
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/cozy-booking" className="btn">Book Consultation Directly</Link>
             <Link href="/service" className="btn">View Services</Link>
+            <Link href="/pricing" className="btn">See Pricing</Link>
           </div>
         </section>
       </div>
