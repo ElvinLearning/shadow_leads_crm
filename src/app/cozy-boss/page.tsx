@@ -23,7 +23,7 @@ export default async function CozyBossPage() {
               <h1 className="text-3xl font-semibold">Command Center</h1>
             </div>
           </div>
-          <p className="mx-auto mt-3 max-w-2xl text-sm text-zinc-200">Business-only control room for lead generation, pipeline status, and partner execution.</p>
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-zinc-200">Operate leads, outreach, and conversion with one focused stack: tools + analysis + execution.</p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <form action={runLeadRefreshOnly}>
               <button className="btn btn-primary" type="submit">Find New Leads</button>
@@ -39,8 +39,8 @@ export default async function CozyBossPage() {
             <a className="btn" href="/marketing/social-grader">Social Grader</a>
             <a className="btn" href="/collab">Partner Collab</a>
             <a className="btn" href="/cozy">Public Site</a>
-            <a className="btn" href="/barber-offer">Service Details</a>
-            <a className="btn" href="/cozy-booking">Booking Page</a>
+            <a className="btn" href="/service">Service Offer</a>
+            <a className="btn" href="/client-flow-system">Unique Mechanism</a>
           </div>
         </div>
       </section>
@@ -52,66 +52,62 @@ export default async function CozyBossPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-6 pb-10">
-        <div className="rounded-2xl border border-amber-300/20 bg-black/20 p-6">
-          <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Strategy Shift</p>
-          <h2 className="mt-2 text-2xl font-semibold">Cozy is barbershop-only now</h2>
-          <p className="mt-2 max-w-3xl text-sm text-zinc-300">The business is no longer positioned for every appointment-based niche. The new lane is barbershops only, with one clear promise and one clear system.</p>
+        <div className="surface-band p-6">
+          <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Operating Direction</p>
+          <h2 className="mt-2 text-2xl font-semibold">Cozy Growth Stack</h2>
+          <p className="mt-2 max-w-3xl text-sm text-zinc-300">Position Cozy as the stack that combines marketing tools and analysis to help clients expand faster.</p>
 
           <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-white/10 bg-black/20 p-4">
-              <h3 className="font-semibold text-white">What changed</h3>
+            <div className="split-panel p-4">
+              <h3 className="font-semibold text-white">Core offer structure</h3>
               <ul className="mt-3 space-y-2 text-sm text-zinc-300">
-                <li>• Niche narrowed to barbershops only</li>
-                <li>• Public positioning changed from broad services to one specific outcome</li>
-                <li>• Main offer is now the <span className="text-white">Cozy Client Flow System</span></li>
-                <li>• Focus is booked appointments, cleaner booking flow, and reduced no-show leakage</li>
+                <li>• Service signup includes Template Package free</li>
+                <li>• Template Package sold standalone as entry offer</li>
+                <li>• Analysis layer drives what to optimize next</li>
+                <li>• Funnel improvements focused on conversion outcomes</li>
               </ul>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-black/20 p-4">
-              <h3 className="font-semibold text-white">Offer direction</h3>
+            <div className="split-panel p-4">
+              <h3 className="font-semibold text-white">Execution priorities</h3>
               <ul className="mt-3 space-y-2 text-sm text-zinc-300">
-                <li>• One barbershop landing page</li>
-                <li>• Booking funnel cleanup</li>
-                <li>• IG/profile-to-booking improvement</li>
-                <li>• Lead capture + follow-up automation</li>
-                <li>• Missed booking / rebooking recovery</li>
+                <li>• Keep website messaging consistent across all pages</li>
+                <li>• Improve lead response speed and script quality</li>
+                <li>• Publish proof content from client wins weekly</li>
+                <li>• Track conversion metrics and adjust quickly</li>
               </ul>
             </div>
           </div>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-white/10 bg-black/20 p-4">
-              <h3 className="font-semibold text-white">Starter plan</h3>
+            <div className="split-panel p-4">
+              <h3 className="font-semibold text-white">This week</h3>
               <ul className="mt-3 space-y-2 text-sm text-zinc-300">
-                <li>• Close 1 to 2 pilot barbershop clients first</li>
-                <li>• Use honest pilot pricing, not fake high-ticket proof</li>
-                <li>• Collect real screenshots, testimonials, and results</li>
-                <li>• Turn those wins into case studies before scaling hard</li>
+                <li>• Tighten /cozy + /service + /client-flow-system copy</li>
+                <li>• Add one concrete social proof section</li>
+                <li>• Standardize CTA buttons + section spacing</li>
+                <li>• Run daily lead refresh + follow-up cycle</li>
               </ul>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-black/20 p-4">
-              <h3 className="font-semibold text-white">Next changes still needed</h3>
-              <ul className="mt-3 space-y-2 text-sm text-zinc-300">
-                <li>• Tighten lead sheet around verified barbershop outreach only</li>
-                <li>• Add founder VSL to public site</li>
-                <li>• Finalize barbershop DM script and sales script</li>
-                <li>• Build proof assets after first client closes</li>
-                <li>• Test paid ads only after offer and proof are tight</li>
-              </ul>
+            <div className="split-panel p-4">
+              <h3 className="font-semibold text-white">Resource links</h3>
+              <div className="mt-3 grid gap-2 text-sm">
+                <a href="https://cozydigital.org/services" className="rounded-lg border border-white/10 px-3 py-2 text-zinc-200 hover:border-white/20">Services page</a>
+                <a href="https://cozydigital.org/templates" className="rounded-lg border border-white/10 px-3 py-2 text-zinc-200 hover:border-white/20">Template package</a>
+                <Link href="/cozy-boss/bookings" className="rounded-lg border border-white/10 px-3 py-2 text-zinc-200 hover:border-white/20">Bookings board</Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
-
     </main>
   );
 }
 
 function Card({ title, value }: { title: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-amber-300/20 bg-black/20 p-5 text-center">
+    <div className="split-panel p-5 text-center">
       <p className="text-xs uppercase tracking-wide text-zinc-400">{title}</p>
       <p className="mt-2 text-3xl font-semibold">{value}</p>
     </div>
