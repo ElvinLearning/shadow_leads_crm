@@ -29,6 +29,9 @@ export default function HomePage() {
       <section className="relative overflow-hidden border-b border-amber-300/20 bg-gradient-to-br from-amber-900/30 via-zinc-900 to-zinc-950">
         <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, #f59e0b 0, transparent 40%), radial-gradient(circle at 80% 30%, #fb7185 0, transparent 35%)" }} />
         <div className="relative mx-auto max-w-6xl px-6 py-20 text-center">
+          <div className="absolute right-6 top-6">
+            <Link href="/login" className="btn">Client Login</Link>
+          </div>
           <div className="mx-auto mb-4 flex w-fit items-center gap-3 rounded-2xl border border-white/10 bg-black/20 px-4 py-3">
             <Image src="/brand/cozy-digital-logo.jpg" alt="Cozy Digital logo" width={44} height={44} className="rounded-xl border border-white/10 bg-white/5" />
             <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Cozy Digital · Social Growth Agency</p>
@@ -39,7 +42,6 @@ export default function HomePage() {
             <Link href="/service" className="btn btn-primary">View Services</Link>
             <Link href="/website-builder" className="btn">Website Builder Intake</Link>
             <Link href="/pricing" className="btn">Pricing Menu</Link>
-            <Link href="/login" className="btn">Client Login</Link>
             <Link href="/marketing" className="btn">See Marketing Hub</Link>
           </div>
         </div>
