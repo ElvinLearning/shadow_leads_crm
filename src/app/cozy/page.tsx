@@ -96,6 +96,20 @@ export default function CozyPublicPage() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-6 pb-14">
+        <div className="rounded-2xl border border-indigo-300/20 bg-black/20 p-8">
+          <h3 className="text-center text-2xl font-semibold">New Client Onboarding Call</h3>
+          <p className="mx-auto mt-2 max-w-2xl text-center text-zinc-300">Book your onboarding session directly with our Calendly scheduler.</p>
+          <div className="mt-6 overflow-hidden rounded-xl border border-white/10">
+            <iframe
+              src="https://calendly.com/elvinqmclaughlin/30min?hide_gdpr_banner=1"
+              title="Cozy Digital Onboarding"
+              className="h-[760px] w-full"
+            />
+          </div>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-6xl px-6 pb-24">
         <div className="rounded-2xl border border-amber-300/20 bg-black/20 p-8 text-center">
           <h3 className="text-2xl font-semibold">Pick your path</h3>
