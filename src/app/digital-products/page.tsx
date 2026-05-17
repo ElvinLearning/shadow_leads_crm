@@ -6,13 +6,13 @@ import { contentAngles, readyPosts } from "@/lib/digital-products";
 const focusBoard = [
   {
     title: "Main focus",
-    value: "Digital marketing products",
-    sub: "This tab is now your money board.",
+    value: "Digital products (Barbers + Boomers)",
+    sub: "Split lanes: barbers = now money, boomers = next build.",
   },
   {
     title: "Main offer",
     value: "Chair-Fill Kit Extended",
-    sub: "Use Gumroad as the main destination.",
+    sub: "Use Etsy for discovery and post today.",
   },
   {
     title: "Daily rule",
@@ -112,6 +112,8 @@ const seniorTechRoadmap = [
   "Use YouTube as traffic, not your first monetization dependency",
 ];
 
+const todayBarberPromoCaption = `Your chair could be full this week. 💈\n\nMost barbers skip posting because it takes too long.\nThese templates fix that — open Canva, swap the text, post.\n\n✅ Haircut specials\n✅ Client testimonials\n✅ Fresh cuts + kids promos\n✅ $14.99 on Etsy — copy & paste ready\n\n🔗 Link in bio\n\n#BarberLife #BarberMarketing #BarberBusiness #BarberOwner #CanvaTemplates #DigitalDownload`;
+
 export default async function DigitalProductsPage() {
   const progress = await prisma.marketingTaskProgress.findMany();
   const map = new Map(progress.map((p) => [p.taskId, p.status]));
@@ -145,6 +147,51 @@ export default async function DigitalProductsPage() {
           {focusBoard.map((card) => (
             <FocusCard key={card.title} {...card} />
           ))}
+        </section>
+
+        <section className="surface-band p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs uppercase tracking-[0.18em] text-orange-200/70">Digital Products Subcategories</p>
+              <h2 className="mt-1 text-xl font-semibold text-white">Barbers (active) + Boomers (build queue)</h2>
+            </div>
+            <div className="flex flex-wrap gap-2 text-xs">
+              <span className="rounded-full border border-emerald-300/30 bg-emerald-500/10 px-3 py-1 text-emerald-100">Barbers · Active Revenue Lane</span>
+              <span className="rounded-full border border-purple-300/30 bg-purple-500/10 px-3 py-1 text-purple-100">Boomers · Next Product Lane</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="split-panel p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-semibold text-white">Today Barber Post — Publish Flow</h2>
+              <p className="mt-1 text-sm text-zinc-400">Use this exact flow and ship today’s promo without overthinking.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <a className="btn" href="/digital-products/grader">Open Grader Tool</a>
+              <span className="rounded-full border border-orange-300/30 bg-orange-500/10 px-3 py-1 text-xs text-orange-100">Platform: Etsy listing push</span>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-4 xl:grid-cols-[1.1fr,1.4fr]">
+            <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
+              <p className="text-xs uppercase tracking-wide text-zinc-500">Post checklist</p>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-zinc-200">
+                <li>Choose Chair-Fill Kit Extended Etsy listing link</li>
+                <li>Upload best preview carousel (clean before/after style)</li>
+                <li>Paste caption from this board</li>
+                <li>Add hashtags exactly as written</li>
+                <li>Post to feed + share to story</li>
+                <li>Send 10 DMs to barbers with story reply angle</li>
+              </ol>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
+              <p className="text-xs uppercase tracking-wide text-zinc-500">Caption (copy/paste)</p>
+              <pre className="mt-3 whitespace-pre-wrap rounded-xl border border-white/10 bg-zinc-950/70 p-3 text-sm text-zinc-200">{todayBarberPromoCaption}</pre>
+            </div>
+          </div>
         </section>
 
         <section className="grid gap-6 xl:grid-cols-[1.5fr,1fr]">

@@ -1,229 +1,208 @@
 import DashboardShell from "@/components/dashboard/shell";
-import { barberMvpTasks, barberOffer, barberOutreachScript, barberPositioning, moneyPlan14Days } from "@/lib/marketing";
-import { prisma } from "@/lib/prisma";
-import { markMarketingTaskDone, markMarketingTaskTodo } from "@/actions/marketing";
+import Link from "next/link";
 
-export default async function MarketingPage() {
-  const progress = await prisma.marketingTaskProgress.findMany();
-  const map = new Map(progress.map((p) => [p.taskId, p.status]));
+const setupItems = [
+  {
+    tier: "🥇 This Week",
+    color: "border-yellow-400/20 bg-yellow-500/5",
+    badge: "border-yellow-400/30 bg-yellow-500/10 text-yellow-200",
+    tools: [
+      {
+        name: "ManyChat",
+        tag: "IG + FB DM Automation",
+        priority: "Highest ROI",
+        cost: "Free tier",
+        desc: "Someone comments 'cards' → ManyChat auto-DMs them with your Shopify link. Set triggers for: cards, book, link, where, buy, how much, price, get it, order.",
+        action: "https://manychat.com",
+      },
+      {
+        name: "Buffer or Later",
+        tag: "Content Scheduling",
+        priority: "Weekly batch",
+        cost: "Later free · Buffer $6/mo",
+        desc: "Every Sunday: upload 7 images, paste 7 captions + hashtags, set posting times (8am, 7pm). Posts go live automatically.",
+        action: "https://later.com",
+      },
+      {
+        name: "Google Alerts",
+        tag: "Scam News Monitoring",
+        priority: "Free",
+        cost: "Free",
+        desc: "Alerts for: 'senior scam 2026', 'elder fraud', 'AI voice cloning scam', 'grandparent scam'. Breaking news → topical post same day → 3-5x reach.",
+        action: "https://google.com/alerts",
+      },
+    ],
+  },
+  {
+    tier: "🥈 Within 2 Weeks",
+    color: "border-zinc-400/20 bg-zinc-500/5",
+    badge: "border-zinc-400/30 bg-zinc-500/10 text-zinc-200",
+    tools: [
+      {
+        name: "Make.com — Review Requests",
+        tag: "Etsy/Shopify Automation",
+        priority: "Solves review problem",
+        cost: "Free tier",
+        desc: "New order → wait 8 days → auto-email: 'Hi [name], hope the cards arrived safely! If they've been helpful, an honest review means the world 💛'. Runs 24/7.",
+        action: "https://make.com",
+      },
+      {
+        name: "Make.com — Sales Dashboard",
+        tag: "Unified Revenue Tracking",
+        priority: "One view all platforms",
+        cost: "Free tier",
+        desc: "Every Etsy + Shopify + Gumroad sale → row added to one Google Sheet. See all revenue in real time without logging into 3 dashboards.",
+        action: "https://make.com",
+      },
+      {
+        name: "Claude API via Make.com",
+        tag: "Content Repurposing",
+        priority: "1 caption → 3 versions",
+        cost: "API usage",
+        desc: "Post on Instagram → Make.com grabs caption → sends to Claude: 'Rewrite for Facebook group. Remove hashtags. Different opening line.' → drops in Google Doc.",
+        action: "https://make.com",
+      },
+    ],
+  },
+  {
+    tier: "🥉 Next Month",
+    color: "border-orange-400/20 bg-orange-500/5",
+    badge: "border-orange-400/30 bg-orange-500/10 text-orange-200",
+    tools: [
+      {
+        name: "Beehiiv",
+        tag: "Email Newsletter",
+        priority: "At 200 IG followers",
+        cost: "Free to start",
+        desc: "Launch 'The Weekly Shield'. Auto-sequence: Day 0 welcome + free checklist → Day 3 top scams → Day 7 card pack offer → Day 14 book offer. One setup, runs forever.",
+        action: "https://beehiiv.com",
+      },
+      {
+        name: "Klaviyo",
+        tag: "Shopify Email Flows",
+        priority: "Passive revenue",
+        cost: "Free up to 250 contacts",
+        desc: "Abandoned cart → email 1hr later. Post-purchase → review request. 30 days → 'share with a friend' referral email.",
+        action: "https://klaviyo.com",
+      },
+    ],
+  },
+];
 
-  const planTasks = moneyPlan14Days.map((t) => ({
-    ...t,
-    status: (map.get(t.id) as "todo" | "done" | undefined) ?? "todo",
-  }));
+const buildOrder = [
+  { week: "Week 1",   items: "ManyChat → Buffer/Later → Google Alerts" },
+  { week: "Week 2",   items: "Make.com review requests" },
+  { week: "Week 3",   items: "Make.com sales dashboard" },
+  { week: "Month 2",  items: "Claude API content repurposing + Beehiiv newsletter" },
+  { week: "Month 3",  items: "Klaviyo email flows" },
+];
 
-  const mvpTasks = barberMvpTasks.map((t) => ({
-    ...t,
-    status: (map.get(t.id) as "todo" | "done" | undefined) ?? "todo",
-  }));
+const tabs = [
+  { href: "/marketing/social-calendar", label: "📅 Social Calendar", desc: "Sprint 1 · 7 days · 12 posts · Senior Scam Protection Card Pack" },
+  { href: "/ak-marlowe-stats.html",    label: "📈 Stats Tracker",    desc: "Full dashboard for snapshots, post performance, sales, ads, reviews, and AI export." },
+  { href: "/marketing/social-grader",   label: "🔍 Brand Reviewer",  desc: "Grade AK Marlowe visuals for readability, trust, CTA, and conversion." },
+];
 
-  const doneCount = planTasks.filter((t) => t.status === "done").length;
-  const pct = Math.round((doneCount / planTasks.length) * 100);
-
-  const mvpDone = mvpTasks.filter((t) => t.status === "done").length;
-  const mvpPct = Math.round((mvpDone / mvpTasks.length) * 100);
-
-  const nextActions = [
-    ...mvpTasks.filter((t) => t.status !== "done").slice(0, 2),
-    ...planTasks.filter((t) => t.status !== "done").slice(0, 2),
-  ].slice(0, 4);
-
-  const grouped = planTasks.reduce<Record<number, typeof planTasks>>((acc, task) => {
-    if (!acc[task.day]) acc[task.day] = [];
-    acc[task.day].push(task);
-    return acc;
-  }, {});
-
+export default function AKMarlowePage() {
   return (
     <DashboardShell>
-      <div className="grid gap-6 lg:grid-cols-4">
-        <section className="space-y-4 lg:col-span-3">
-          <div className="glass p-5">
-            <h1 className="text-2xl font-semibold">Marketing Command (Barbershop Niche)</h1>
-            <p className="mt-2 text-sm text-zinc-300">Goal: close your first paying barbershop client and launch the no-show reducer MVP.</p>
-            <p className="mt-2 text-xs text-zinc-400">North Star: more booked appointments, fewer no-shows, recurring monthly revenue.</p>
-          </div>
-
-          <div className="glass p-5">
-            <h2 className="text-lg font-semibold">Pipeline Path (Clear Sequence)</h2>
-            <div className="mt-3 grid gap-3 md:grid-cols-4">
-              {[
-                ["1. Offer", "Barber lead-gen + no-show reducer package"],
-                ["2. Outreach", "Contact shops with quick audit message"],
-                ["3. Pilot", "Install MVP + track results for 7 days"],
-                ["4. Convert", "Turn pilot into monthly retainer"],
-              ].map(([title, text]) => (
-                <div key={title} className="rounded-xl border border-white/10 bg-black/20 p-3">
-                  <p className="text-sm font-semibold text-zinc-100">{title}</p>
-                  <p className="mt-1 text-xs text-zinc-400">{text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="glass p-5">
-            <h2 className="text-lg font-semibold">Outreach Tool Decision (Locked)</h2>
-            <p className="mt-2 text-sm text-zinc-300">Use the lightest stack that gets replies fastest. Upgrade only when volume proves it.</p>
-            <div className="mt-3 grid gap-3 md:grid-cols-3">
-              <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-                <p className="text-xs uppercase tracking-wide text-zinc-500">Now</p>
-                <p className="mt-1 text-sm font-semibold text-zinc-100">Gmail + /cozy-leads</p>
-                <p className="mt-1 text-xs text-zinc-400">Use hello@cozydigital.org and send 20-30/day manually.</p>
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="glass p-6">
+          <h1 className="text-2xl font-semibold">AK Marlowe</h1>
+          <p className="mt-1 text-sm text-zinc-400">Senior scam protection content brand. Built for ranking, refining, repeating.</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            {[
+              ["Niche", "Senior scam protection"],
+              ["Offer", "6-card physical card pack"],
+              ["Model", "Shock stat → lesson → tiny action → soft CTA"],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-xl border border-white/10 bg-black/20 p-3">
+                <p className="text-[10px] uppercase tracking-wide text-zinc-500">{label}</p>
+                <p className="mt-1 text-sm text-zinc-200">{value}</p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-                <p className="text-xs uppercase tracking-wide text-zinc-500">When replies start</p>
-                <p className="mt-1 text-sm font-semibold text-zinc-100">Move to Saleshandy</p>
-                <p className="mt-1 text-xs text-zinc-400">At 40-120/day, add warmup, inbox rotation, and simple sequence automation.</p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-                <p className="text-xs uppercase tracking-wide text-zinc-500">Later scale</p>
-                <p className="mt-1 text-sm font-semibold text-zinc-100">Apollo (optional)</p>
-                <p className="mt-1 text-xs text-zinc-400">Only when you need heavier CRM + team workflows.</p>
-              </div>
-            </div>
-            <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-zinc-300">
-              <li>Week 1 send cap: 20-30/day from one mailbox.</li>
-              <li>Include opt-out language in every cold email ("reply pass").</li>
-              <li>Primary KPI: replies and booked calls, not send volume.</li>
-            </ul>
+            ))}
+          </div>
+        </div>
+
+        {/* Sub-tabs */}
+        <div className="grid gap-4 sm:grid-cols-3">
+          {tabs.map((tab) => (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              className="glass p-5 rounded-2xl border border-white/10 hover:border-cyan-300/30 hover:bg-cyan-500/5 transition-all group"
+            >
+              <p className="text-lg font-semibold group-hover:text-cyan-100 transition-colors">{tab.label}</p>
+              <p className="mt-1 text-sm text-zinc-400">{tab.desc}</p>
+              <p className="mt-3 text-xs text-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity">Open →</p>
+            </Link>
+          ))}
+        </div>
+
+        {/* Automation Setup */}
+        <div className="glass p-5 space-y-6">
+          <div>
+            <h2 className="text-lg font-semibold">Automation Setup Roadmap</h2>
+            <p className="mt-1 text-sm text-zinc-400">Tools that run your content + sales engine 24/7 without you.</p>
           </div>
 
-          <div className="glass p-5">
-            <h2 className="text-lg font-semibold">Offer Snapshot</h2>
-            <p className="mt-2 text-sm text-zinc-300">{barberPositioning}</p>
-            <p className="mt-2 text-xs text-zinc-400">{barberOffer.name} · Setup {barberOffer.setup} · Monthly {barberOffer.monthly}</p>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-zinc-300">
-              {barberOffer.includes.map((i) => (
-                <li key={i}>{i}</li>
-              ))}
-            </ul>
-            <div className="mt-3 rounded-xl border border-white/10 bg-zinc-950/70 p-3">
-              <p className="text-[11px] uppercase tracking-wide text-zinc-500">Outreach Script</p>
-              <pre className="mt-1 whitespace-pre-wrap text-xs text-zinc-300">{barberOutreachScript}</pre>
-            </div>
-          </div>
-
-          <div className="glass p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Today / Next Actions</h2>
-              <div className="flex gap-2">
-                <a href="/barber-offer" className="btn btn-primary">Open Sales Page</a>
-                <a href="/product/no-show-reducer" className="btn">Open MVP Page</a>
-              </div>
-            </div>
-            <ul className="mt-3 space-y-2 text-sm text-zinc-200">
-              {nextActions.length ? (
-                nextActions.map((task) => (
-                  <li key={task.id} className="rounded-lg border border-white/10 bg-black/20 p-2">
-                    {"day" in task ? `Day ${task.day} · ` : ""}
-                    {task.title}
-                  </li>
-                ))
-              ) : (
-                <li className="text-zinc-400">Everything is complete — scale outreach and pricing.</li>
-              )}
-            </ul>
-          </div>
-
-          <div className="glass p-5">
-            <h2 className="text-lg font-semibold">Product Build Tracker (No-Show Reducer MVP)</h2>
-            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
-              <div className="h-full rounded-full bg-blue-500" style={{ width: `${mvpPct}%` }} />
-            </div>
-            <p className="mt-2 text-xs text-zinc-400">{mvpDone}/{mvpTasks.length} tasks complete · {mvpPct}%</p>
-
-            <div className="mt-4 grid gap-3 lg:grid-cols-2">
-              {["build", "launch"].map((phase) => (
-                <div key={phase} className="rounded-xl border border-white/10 bg-black/20 p-3">
-                  <h3 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">{phase}</h3>
-                  <div className="mt-2 space-y-2">
-                    {mvpTasks
-                      .filter((t) => t.phase === phase)
-                      .map((task) => (
-                        <TaskRow key={task.id} task={task} />
-                      ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="glass p-5">
-            <h2 className="text-lg font-semibold">14-Day Execution Plan</h2>
-            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
-              <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
-            </div>
-            <p className="mt-2 text-xs text-zinc-400">{doneCount}/{planTasks.length} tasks complete · {pct}%</p>
-
-            <div className="mt-4 space-y-3">
-              {Object.keys(grouped)
-                .map(Number)
-                .sort((a, b) => a - b)
-                .map((day) => (
-                  <div key={day} className="rounded-xl border border-white/10 bg-black/20 p-3">
-                    <p className="mb-2 text-sm font-semibold text-zinc-100">Day {day}</p>
-                    <div className="space-y-2">
-                      {grouped[day].map((task) => (
-                        <TaskRow key={task.id} task={task} compact />
-                      ))}
+          {setupItems.map((tier) => (
+            <div key={tier.tier} className={`rounded-2xl border p-4 space-y-3 ${tier.color}`}>
+              <h3 className="text-sm font-bold">{tier.tier}</h3>
+              <div className="grid gap-3 md:grid-cols-3">
+                {tier.tools.map((tool) => (
+                  <a
+                    key={tool.name}
+                    href={tool.action}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-xl border border-white/10 bg-black/20 p-3 hover:border-cyan-300/30 hover:bg-cyan-500/5 transition-all group block"
+                  >
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <p className="text-sm font-semibold text-zinc-100 group-hover:text-cyan-100 transition-colors">{tool.name}</p>
+                      <span className={`text-[10px] border rounded px-1.5 py-0.5 whitespace-nowrap ${tier.badge}`}>{tool.cost}</span>
                     </div>
-                  </div>
+                    <p className="text-[10px] uppercase tracking-wide text-zinc-500 mb-1">{tool.tag} · {tool.priority}</p>
+                    <p className="text-xs text-zinc-400">{tool.desc}</p>
+                  </a>
                 ))}
+              </div>
             </div>
-          </div>
-        </section>
+          ))}
 
-        <aside className="space-y-4">
-          <div className="glass p-5">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Timeline</h2>
-            <div className="mt-3 space-y-2">
-              {Array.from({ length: 14 }, (_, i) => i + 1).map((day) => {
-                const dayTasks = planTasks.filter((t) => t.day === day);
-                const dayDone = dayTasks.filter((t) => t.status === "done").length;
-                const complete = dayTasks.length > 0 && dayDone === dayTasks.length;
-                return (
-                  <div key={day} className={`rounded-lg border px-3 py-2 text-xs ${complete ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-200" : "border-white/10 bg-black/20 text-zinc-300"}`}>
-                    Day {day} · {dayDone}/{dayTasks.length}
-                  </div>
-                );
-              })}
+          {/* Build order */}
+          <div>
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-zinc-400 mb-3">Your Build Order</h3>
+            <div className="space-y-2">
+              {buildOrder.map((row) => (
+                <div key={row.week} className="flex items-start gap-3 rounded-lg border border-white/10 bg-black/20 px-4 py-2">
+                  <span className="text-xs font-mono text-zinc-500 w-16 flex-shrink-0 mt-0.5">{row.week}</span>
+                  <span className="text-sm text-zinc-300">{row.items}</span>
+                </div>
+              ))}
             </div>
           </div>
-        </aside>
+        </div>
+
+        {/* Quick stats placeholder */}
+        <div className="glass p-5">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400 mb-3">Sprint 1 At a Glance</h2>
+          <div className="grid gap-3 sm:grid-cols-4">
+            {[
+              ["Posts Planned", "12"],
+              ["Days", "7"],
+              ["Platforms", "IG + FB"],
+              ["Goal", "Sales + Saves"],
+            ].map(([label, val]) => (
+              <div key={label} className="rounded-xl border border-white/10 bg-black/20 p-3 text-center">
+                <p className="text-2xl font-bold text-zinc-100">{val}</p>
+                <p className="text-[10px] uppercase tracking-wide text-zinc-500 mt-1">{label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </DashboardShell>
   );
-}
-
-function TaskRow({ task, compact = false }: { task: any; compact?: boolean }) {
-  return (
-    <div className="rounded-lg border border-white/10 bg-zinc-950/40 p-2">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <p className={`text-sm ${task.status === "done" ? "line-through text-zinc-500" : "text-zinc-100"}`}>{task.title}</p>
-          {!compact ? <p className="text-xs text-zinc-400">{task.details}</p> : null}
-        </div>
-        <div className="flex items-center gap-2">
-          <PriorityBadge priority={task.priority} />
-          {task.status === "done" ? (
-            <form action={markMarketingTaskTodo}>
-              <input type="hidden" name="taskId" value={task.id} />
-              <button className="btn" type="submit">Undo</button>
-            </form>
-          ) : (
-            <form action={markMarketingTaskDone}>
-              <input type="hidden" name="taskId" value={task.id} />
-              <button className="btn btn-primary" type="submit">Done</button>
-            </form>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function PriorityBadge({ priority }: { priority: "high" | "medium" | "low" }) {
-  if (priority === "high") return <span className="rounded-full border border-red-400/30 bg-red-500/20 px-2 py-0.5 text-[10px] uppercase text-red-200">high</span>;
-  if (priority === "medium") return <span className="rounded-full border border-yellow-400/30 bg-yellow-500/20 px-2 py-0.5 text-[10px] uppercase text-yellow-200">medium</span>;
-  return <span className="rounded-full border border-zinc-500/30 bg-zinc-700/20 px-2 py-0.5 text-[10px] uppercase text-zinc-200">low</span>;
 }

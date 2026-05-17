@@ -2,31 +2,38 @@
 
 import { createWeeklyReview } from "@/actions/tracker";
 import { useEffect, useState, useTransition } from "react";
+import { readWithFallback, removeDual, writeDual } from "@/lib/storage-safe";
 
-const STORAGE_KEY = "cozy-collab-update-draft-v1";
+const STORAGE_KEY = "lifeos.v2.collab.update.draft";
+const OLD_KEYS = ["cozy-collab-update-draft-v1"];
 
 export default function CollabUpdateForm() {
   const [pending, startTransition] = useTransition();
-  const [weekOf, setWeekOf] = useState("");
-  const [owner, setOwner] = useState("");
-  const [notes, setNotes] = useState("");
-
-  useEffect(() => {
+  const initialDraft = (() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
+      const raw = readWithFallback(STORAGE_KEY, OLD_KEYS);
+      if (!raw) return { weekOf: "", owner: "", notes: "" };
       const d = JSON.parse(raw);
-      setWeekOf(d.weekOf || "");
-      setOwner(d.owner || "");
-      setNotes(d.notes || d.wins || "");
-    } catch {}
-  }, []);
+      return {
+        weekOf: d.weekOf || "",
+        owner: d.owner || "",
+        notes: d.notes || d.wins || "",
+      };
+    } catch {
+      return { weekOf: "", owner: "", notes: "" };
+    }
+  })();
+
+  const [weekOf, setWeekOf] = useState(initialDraft.weekOf);
+  const [owner, setOwner] = useState(initialDraft.owner);
+  const [notes, setNotes] = useState(initialDraft.notes);
 
   useEffect(() => {
     try {
-      localStorage.setItem(
+      writeDual(
         STORAGE_KEY,
         JSON.stringify({ weekOf, owner, notes }),
+        OLD_KEYS,
       );
     } catch {}
   }, [weekOf, owner, notes]);
@@ -48,7 +55,7 @@ export default function CollabUpdateForm() {
           setOwner("");
           setNotes("");
           try {
-            localStorage.removeItem(STORAGE_KEY);
+            removeDual(STORAGE_KEY, OLD_KEYS);
           } catch {}
         });
       }}

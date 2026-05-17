@@ -2,7 +2,7 @@ import DashboardShell from "@/components/dashboard/shell";
 import { econClassItems, urgencyLabel } from "@/lib/course";
 import { format } from "date-fns";
 import { prisma } from "@/lib/prisma";
-import { markCourseItemDone, markCourseItemTodo, saveCourseItemGrade } from "@/actions/class";
+import { markCourseItemDone, markCourseItemTodo, saveBulkGradesFromPaste, saveCourseItemGrade } from "@/actions/class";
 
 export default async function ClassPage({
   searchParams,
@@ -11,6 +11,8 @@ export default async function ClassPage({
 }) {
   const sp = (await searchParams) || {};
   const gradeSaved = String(sp.gradeSaved || "");
+  const bulkSaved = Number(sp.bulkSaved || "");
+  const bulkUnmatched = Number(sp.bulkUnmatched || "");
   const progress = prisma.courseItemProgress?.findMany ? await prisma.courseItemProgress.findMany() : [];
   const progressById = new Map(progress.map((p) => [p.courseItemId, p]));
 
@@ -48,10 +50,15 @@ export default async function ClassPage({
 
   const requiredItems = resolved.filter((i) => typeof i.points === "number" && i.points > 0);
   const totalTrackedPossible = requiredItems.reduce((sum, i) => sum + (i.points || 0), 0);
-  const remainingTrackedPoints = requiredItems
+  const remainingTrackedPointsRaw = requiredItems
     .filter((i) => !(typeof i.earnedPoints === "number" && typeof i.possiblePoints === "number" && i.possiblePoints > 0))
     .reduce((sum, i) => sum + (i.points || 0), 0);
-  const targetA = totalTrackedPossible * 0.9;
+  const remainingTrackedPoints = Math.max(0, remainingTrackedPointsRaw);
+
+  // Guardrails: if imported grades have possible points larger than default tracked totals,
+  // use the larger base so the calculator never shows impossible negative math.
+  const calculatorTotalPossible = Math.max(totalTrackedPossible, currentPossible);
+  const targetA = calculatorTotalPossible * 0.9;
   const pointsNeededForA = Math.max(0, targetA - currentEarned);
   const avgNeededOnRemaining = remainingTrackedPoints > 0 ? (pointsNeededForA / remainingTrackedPoints) * 100 : 0;
 
@@ -77,6 +84,29 @@ export default async function ClassPage({
           <div className="rounded-xl border border-red-300/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">Grade save failed. Enter earned and possible points.</div>
         ) : null}
 
+        {Number.isFinite(bulkSaved) && Number.isFinite(bulkUnmatched) && (bulkSaved > 0 || bulkUnmatched > 0) ? (
+          <div className="rounded-xl border border-cyan-300/20 bg-cyan-500/10 px-4 py-3 text-sm text-cyan-100">
+            Bulk import complete: <b>{bulkSaved}</b> saved, <b>{bulkUnmatched}</b> unmatched.
+          </div>
+        ) : null}
+
+        <section className="glass p-5">
+          <h2 className="text-lg font-semibold">Paste Grades (Bulk Update)</h2>
+          <p className="mt-1 text-sm text-zinc-300">Paste your grades page text (like Canvas) and import all matched assignments at once.</p>
+          <form action={saveBulkGradesFromPaste} className="mt-3 space-y-3">
+            <textarea
+              name="gradesPaste"
+              className="input min-h-36 w-full px-3 py-2 text-sm"
+              placeholder={`Introductory Assignments
+
+100 %
+Part 1: Citing quotes correctly. Text 3 / 3
+Part 2: Citing quotes correctly. Website 3 / 3`}
+            />
+            <button className="btn btn-primary" type="submit">Import pasted grades</button>
+          </form>
+        </section>
+
         <section className="grid gap-4 sm:grid-cols-3">
           <Stat label="Open Assignments" value={upcoming.length} tone="cyan" />
           <Stat label="Due This Week" value={dueThisWeek.length} tone="amber" />
@@ -86,8 +116,8 @@ export default async function ClassPage({
         <section className="grid gap-4 lg:grid-cols-5">
           <GradeCard title="Current Grade" value={`${currentPct.toFixed(2)}%`} sub={`${currentEarned.toFixed(2)} / ${currentPossible.toFixed(2)} points`} tone="indigo" />
           <GradeCard title="Logged Graded Pts" value={currentEarned.toFixed(2)} sub={`Across ${gradedItems.length} saved grades`} tone="rose" />
-          <GradeCard title="Points Needed for A" value={pointsNeededForA.toFixed(2)} sub={`Based on tracked total of ${totalTrackedPossible.toFixed(2)} pts`} tone="amber" />
-          <GradeCard title="Required Pts Left" value={String(remainingTrackedPoints)} sub="Remaining tracked graded points" tone="cyan" />
+          <GradeCard title="Points Needed for A" value={pointsNeededForA.toFixed(2)} sub={`Based on total possible ${calculatorTotalPossible.toFixed(2)} pts`} tone="amber" />
+          <GradeCard title="Required Pts Left" value={remainingTrackedPoints.toFixed(2)} sub="Remaining tracked points" tone="cyan" />
           <GradeCard title="Avg Needed on Remaining" value={`${avgNeededOnRemaining.toFixed(1)}%`} sub={avgNeededOnRemaining <= 100 ? "A still mathematically alive" : "A not reachable from remaining tracked points"} tone="emerald" />
         </section>
 

@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Grader Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-deep: #0b0807;
+    --bg: #110d0a;
+    --surface: #1a1410;
+    --surface-2: #221b15;
+    --surface-3: #2c241c;
+    --line: #2e2620;
+    --line-2: #3a2f26;
+
+    --gold: #d4a445;
+    --gold-bright: #e8b94f;
+    --gold-deep: #8a6a26;
+
+    --orange: #e8772b;
+    --orange-bright: #ff8a3d;
+    --orange-deep: #8c4413;
+
+    --purple: #9b6ef3;
+    --purple-bright: #b48cff;
+    --purple-deep: #4b2d8a;
+
+    --text: #f5ebd9;
+    --text-2: #b8a890;
+    --text-3: #7d6d5b;
+    --text-4: #50443a;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+    --shadow: 0 8px 32px rgba(0,0,0,0.5);
+    --shadow-lg: 0 24px 60px rgba(0,0,0,0.6);
+    --glow-gold: 0 0 32px rgba(212,164,69,0.18);
+    --glow-purple: 0 0 32px rgba(155,110,243,0.18);
+    --glow-orange: 0 0 32px rgba(232,119,43,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg-deep);
+    color: var(--text);
+    font-family: 'Geist', system-ui, sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 0%, rgba(155,110,243,0.07), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 10%, rgba(232,119,43,0.06), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 50% 100%, rgba(212,164,69,0.05), transparent 60%),
+      var(--bg-deep);
+    background-attachment: fixed;
+    position: relative;
+  }
+
+  /* subtle grain */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1, 0 0 0 0 1, 0 0 0 0 1, 0 0 0 0.6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    mix-blend-mode: overlay;
+  }
+
+  ::selection { background: var(--gold); color: var(--bg); }
+
+  .app {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+  }
+
+  /* ============== SIDEBAR ============== */
+  .sidebar {
+    border-right: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(26,20,16,0.6) 0%, rgba(11,8,7,0.4) 100%);
+    backdrop-filter: blur(12px);
+    padding: 28px 22px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand {
+    margin-bottom: 36px;
+  }
+  .brand-mark {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .brand-mark .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--gold-bright);
+    box-shadow: 0 0 12px var(--gold-bright);
+    align-self: center;
+  }
+  .brand-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 26px;
+    line-height: 1;
+    letter-spacing: 0.5px;
+    color: var(--text);
+  }
+  .brand-title em {
+    font-style: italic;
+    color: var(--gold-bright);
+  }
+  .brand-tag {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-top: 6px;
+  }
+
+  .nav-label {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-4);
+    margin: 18px 0 12px;
+    padding-left: 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--text-2);
+    margin-bottom: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid transparent;
+    position: relative;
+  }
+  .nav-item:hover {
+    background: var(--surface);
+    color: var(--text);
+  }
+  .nav-item.active {
+    background: linear-gradient(135deg, rgba(212,164,69,0.12), rgba(155,110,243,0.06));
+    color: var(--text);
+    border-color: var(--line-2);
+  }
+  .nav-item.active::before {
+    content: "";
+    position: absolute;
+    left: -22px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 22px;
+    background: var(--gold-bright);
+    border-radius: 0 3px 3px 0;
+    box-shadow: 0 0 12px var(--gold-bright);
+  }
+  .nav-icon {
+    width: 22px; height: 22px;
+    display: grid; place-items: center;
+    color: var(--text-3);
+    flex-shrink: 0;
+  }
+  .nav-item.active .nav-icon { color: var(--gold-bright); }
+
+  .nav-item .dot-color {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+    color: var(--text-4);
+    line-height: 1.6;
+  }
+
+  /* ============== MAIN ============== */
+  .main {
+    padding: 40px 56px 80px;
+    max-width: 1400px;
+    width: 100%;
+  }
+
+  .view { animation: fadeUp 0.4s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 36px;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .page-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 10px;
+  }
+  .page-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 56px;
+    line-height: 1.05;
+    letter-spacing: -0.5px;
+    font-weight: 400;
+  }
+  .page-title em {
+    font-style: italic;
+    color: var(--gold-bright);
+  }
+  .page-sub {
+    color: var(--text-2);
+    margin-top: 12px;
+    max-width: 560px;
+    line-height: 1.6;
+    font-size: 15px;
+  }
+
+  /* ============== DASHBOARD ============== */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .stat-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--line-2);
+  }
+  .stat-card .glow {
+    position: absolute;
+    inset: -1px;
+    border-radius: 16px;
+    opacity: 0.15;
+    filter: blur(20px);
+    z-index: -1;
+    transition: opacity 0.25s;
+  }
+  .stat-card:hover .glow { opacity: 0.4; }
+
+  .stat-card.gold .glow { background: radial-gradient(circle at 50% 0%, var(--gold), transparent 70%); }
+  .stat-card.purple .glow { background: radial-gradient(circle at 50% 0%, var(--purple), transparent 70%); }
+  .stat-card.orange .glow { background: radial-gradient(circle at 50% 0%, var(--orange), transparent 70%); }
+
+  .stat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .stat-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: grid; place-items: center;
+    border: 1px solid var(--line-2);
+    background: var(--surface-2);
+  }
+  .stat-card.gold .stat-icon { color: var(--gold-bright); }
+  .stat-card.purple .stat-icon { color: var(--purple-bright); }
+  .stat-card.orange .stat-icon { color: var(--orange-bright); }
+
+  .stat-value {
+    font-family: 'Instrument Serif', serif;
+    font-size: 48px;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  .stat-card.gold .stat-value { color: var(--gold-bright); }
+  .stat-card.purple .stat-value { color: var(--purple-bright); }
+  .stat-card.orange .stat-value { color: var(--orange-bright); }
+
+  .stat-meta {
+    margin-top: 10px;
+    color: var(--text-3);
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .stat-trend { font-family: 'Geist Mono', monospace; }
+  .stat-trend.up { color: #6dd47e; }
+  .stat-trend.down { color: #d46d6d; }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 36px 0 18px;
+  }
+  .section-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    letter-spacing: -0.3px;
+  }
+  .section-title em { color: var(--gold-bright); font-style: italic; }
+  .section-link {
+    font-size: 13px;
+    color: var(--text-3);
+    letter-spacing: 0.05em;
+  }
+
+  .start-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .start-card {
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 28px 24px;
+    background: var(--surface);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .start-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 100% 0%, var(--accent-color, var(--gold)) 0%, transparent 50%);
+    opacity: 0.08;
+    transition: opacity 0.3s;
+  }
+  .start-card:hover { transform: translateY(-4px); border-color: var(--line-2); }
+  .start-card:hover::before { opacity: 0.16; }
+  .start-card.gold { --accent-color: var(--gold); }
+  .start-card.purple { --accent-color: var(--purple); }
+  .start-card.orange { --accent-color: var(--orange); }
+
+  .start-card-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: grid; place-items: center;
+    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+  }
+  .start-card.gold .start-card-icon { color: var(--gold-bright); box-shadow: var(--glow-gold); }
+  .start-card.purple .start-card-icon { color: var(--purple-bright); box-shadow: var(--glow-purple); }
+  .start-card.orange .start-card-icon { color: var(--orange-bright); box-shadow: var(--glow-orange); }
+
+  .start-card-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    line-height: 1.15;
+    margin-top: 28px;
+  }
+  .start-card-title em { font-style: italic; }
+  .start-card.gold .start-card-title em { color: var(--gold-bright); }
+  .start-card.purple .start-card-title em { color: var(--purple-bright); }
+  .start-card.orange .start-card-title em { color: var(--orange-bright); }
+
+  .start-card-desc {
+    color: var(--text-2);
+    font-size: 13px;
+    line-height: 1.55;
+    margin-top: 8px;
+  }
+  .start-card-cta {
+    margin-top: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* ============== HISTORY ============== */
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .history-item {
+    display: grid;
+    grid-template-columns: 8px 1fr auto auto auto;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .history-item:hover {
+    border-color: var(--line-2);
+    background: var(--surface-2);
+  }
+  .history-item .stripe {
+    width: 4px; height: 38px;
+    border-radius: 2px;
+    background: var(--gold);
+  }
+  .history-item.purple .stripe { background: var(--purple); }
+  .history-item.orange .stripe { background: var(--orange); }
+
+  .history-name {
+    font-weight: 500;
+    font-size: 15px;
+  }
+  .history-type {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+  .history-date {
+    font-family: 'Geist Mono', monospace;
+    font-size: 12px;
+    color: var(--text-3);
+  }
+  .history-score {
+    font-family: 'Instrument Serif', serif;
+    font-size: 26px;
+    line-height: 1;
+    color: var(--text);
+    min-width: 56px;
+    text-align: right;
+  }
+  .history-score.high { color: var(--gold-bright); }
+  .history-score.mid { color: var(--orange-bright); }
+  .history-score.low { color: var(--purple-bright); }
+
+  .history-arrow { color: var(--text-3); }
+
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-3);
+    font-size: 14px;
+    border: 1px dashed var(--line-2);
+    border-radius: 14px;
+    margin-top: 20px;
+  }
+  .empty-icon { margin-bottom: 12px; opacity: 0.5; }
+
+  /* ============== GRADER ============== */
+  .grader-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 32px;
+  }
+
+  .grader-input {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 26px;
+    margin-bottom: 22px;
+  }
+  .input-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 10px;
+    display: block;
+  }
+  .text-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'Geist', sans-serif;
+    font-size: 15px;
+    transition: all 0.2s;
+  }
+  .text-input:focus {
+    outline: none;
+    border-color: var(--gold-deep);
+    box-shadow: 0 0 0 3px rgba(212,164,69,0.1);
+  }
+  .text-area {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'Geist', sans-serif;
+    font-size: 14px;
+    min-height: 90px;
+    resize: vertical;
+    line-height: 1.6;
+    transition: all 0.2s;
+  }
+  .text-area:focus {
+    outline: none;
+    border-color: var(--gold-deep);
+    box-shadow: 0 0 0 3px rgba(212,164,69,0.1);
+  }
+
+  .criterion {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 12px;
+    transition: all 0.2s;
+  }
+  .criterion:hover { border-color: var(--line-2); }
+
+  .criterion-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .criterion-title {
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .criterion-desc {
+    font-size: 13px;
+    color: var(--text-3);
+    line-height: 1.5;
+  }
+  .criterion-score {
+    font-family: 'Instrument Serif', serif;
+    font-size: 38px;
+    line-height: 1;
+    min-width: 48px;
+    text-align: right;
+    transition: color 0.3s;
+  }
+
+  /* Slider */
+  .slider-wrap {
+    position: relative;
+    padding: 6px 0;
+  }
+  input[type="range"].slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--surface-3);
+    outline: none;
+    cursor: pointer;
+    margin: 8px 0;
+  }
+  input[type="range"].slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--gold-bright);
+    border: 3px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--gold-deep), 0 0 16px rgba(232,185,79,0.6);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  input[type="range"].slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  input[type="range"].slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--gold-bright);
+    border: 3px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--gold-deep), 0 0 16px rgba(232,185,79,0.6);
+    cursor: pointer;
+  }
+
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    color: var(--text-4);
+  }
+
+  /* Sidebar score panel */
+  .score-panel {
+    background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+    border: 1px solid var(--line-2);
+    border-radius: 18px;
+    padding: 28px;
+    position: sticky;
+    top: 24px;
+    height: fit-content;
+  }
+  .score-circle {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto 24px;
+  }
+  .score-circle svg { transform: rotate(-90deg); }
+  .score-circle .ring-bg {
+    fill: none;
+    stroke: var(--surface-3);
+    stroke-width: 10;
+  }
+  .score-circle .ring-fg {
+    fill: none;
+    stroke: url(#scoreGradient);
+    stroke-width: 10;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    filter: drop-shadow(0 0 8px rgba(212,164,69,0.5));
+  }
+  .score-num {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .score-num .big {
+    font-family: 'Instrument Serif', serif;
+    font-size: 72px;
+    line-height: 1;
+    color: var(--text);
+    letter-spacing: -2px;
+  }
+  .score-num .out-of {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-top: 6px;
+  }
+  .score-grade {
+    text-align: center;
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 22px;
+    margin-bottom: 18px;
+    color: var(--gold-bright);
+  }
+
+  .breakdown {
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+    margin-top: 18px;
+  }
+  .breakdown-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 12px;
+  }
+  .breakdown-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    font-size: 13px;
+    color: var(--text-2);
+    gap: 12px;
+  }
+  .breakdown-item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .breakdown-bar {
+    flex: 0 0 60px;
+    height: 4px;
+    background: var(--surface-3);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+  .breakdown-bar > div {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple), var(--gold-bright));
+    transition: width 0.4s ease;
+  }
+  .breakdown-val {
+    font-family: 'Geist Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+    min-width: 28px;
+    text-align: right;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 22px;
+    border-radius: 12px;
+    font-family: 'Geist', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--orange) 100%);
+    color: var(--bg-deep);
+    width: 100%;
+    margin-top: 18px;
+    box-shadow: 0 8px 24px rgba(212,164,69,0.25);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 32px rgba(212,164,69,0.35);
+  }
+  .btn-ghost {
+    background: var(--surface);
+    color: var(--text-2);
+    border: 1px solid var(--line);
+  }
+  .btn-ghost:hover {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--line-2);
+  }
+  .btn-danger {
+    background: transparent;
+    color: #d46d6d;
+    border: 1px solid rgba(212,109,109,0.3);
+  }
+  .btn-danger:hover {
+    background: rgba(212,109,109,0.08);
+  }
+
+  /* Insights / suggestions */
+  .insights {
+    margin-top: 32px;
+  }
+  .insight {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 10px;
+    background: var(--surface);
+    display: flex;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .insight.priority { border-color: var(--orange-deep); }
+  .insight.priority::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 0% 50%, rgba(232,119,43,0.08), transparent 60%);
+    pointer-events: none;
+  }
+  .insight.win { border-color: var(--gold-deep); }
+  .insight.win::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 0% 50%, rgba(212,164,69,0.07), transparent 60%);
+    pointer-events: none;
+  }
+
+  .insight-icon {
+    flex-shrink: 0;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: grid; place-items: center;
+    background: var(--surface-2);
+  }
+  .insight.priority .insight-icon { color: var(--orange-bright); }
+  .insight.win .insight-icon { color: var(--gold-bright); }
+
+  .insight-title {
+    font-weight: 500;
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+  .insight-body {
+    color: var(--text-2);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* Detail view */
+  .detail-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-3);
+    font-size: 13px;
+    margin-bottom: 24px;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .detail-back:hover { color: var(--gold-bright); }
+
+  .detail-meta {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 14px;
+    margin-bottom: 28px;
+  }
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--text-2);
+    font-family: 'Geist Mono', monospace;
+  }
+  .meta-pill .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  .header-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  /* Toasts */
+  .toast {
+    position: fixed;
+    bottom: 32px; right: 32px;
+    background: var(--surface-2);
+    border: 1px solid var(--gold-deep);
+    border-radius: 12px;
+    padding: 14px 20px;
+    color: var(--text);
+    font-size: 14px;
+    box-shadow: var(--shadow-lg), var(--glow-gold);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: toastIn 0.3s ease;
+  }
+  @keyframes toastIn {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .toast.fade-out { animation: toastOut 0.3s ease forwards; }
+  @keyframes toastOut {
+    to { transform: translateY(20px); opacity: 0; }
+  }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    display: grid; place-items: center;
+    z-index: 200;
+    animation: fadeUp 0.2s ease both;
+  }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--line-2);
+    border-radius: 18px;
+    padding: 32px;
+    max-width: 440px;
+    width: 90%;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+  .modal-body {
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  /* small responsive */
+  @media (max-width: 1100px) {
+    .grader-layout { grid-template-columns: 1fr; }
+    .score-panel { position: relative; top: 0; }
+  }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { position: relative; height: auto; }
+    .main { padding: 24px; }
+    .page-title { font-size: 40px; }
+    .dash-grid, .start-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Loader */
+  .loader {
+    width: 16px; height: 16px;
+    border: 2px solid var(--line-2);
+    border-top-color: var(--gold-bright);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <div class="dot"></div>
+        <div class="brand-title">The <em>Grader</em></div>
+      </div>
+      <div class="brand-tag">Studio · v1</div>
+    </div>
+
+    <div class="nav-label">Workspace</div>
+    <div class="nav-item active" data-route="dashboard">
+      <span class="nav-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      </span>
+      Dashboard
+    </div>
+    <div class="nav-item" data-route="history">
+      <span class="nav-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </span>
+      History
+    </div>
+
+    <div class="nav-label" style="margin-top: 26px;">Graders</div>
+    <div class="nav-item" data-route="grade-instagram">
+      <span class="dot-color" style="background: var(--gold-bright); box-shadow: 0 0 8px var(--gold-bright);"></span>
+      Instagram Posts
+    </div>
+    <div class="nav-item" data-route="grade-template">
+      <span class="dot-color" style="background: var(--purple-bright); box-shadow: 0 0 8px var(--purple-bright);"></span>
+      Templates
+    </div>
+    <div class="nav-item" data-route="grade-listing">
+      <span class="dot-color" style="background: var(--orange-bright); box-shadow: 0 0 8px var(--orange-bright);"></span>
+      Listings
+    </div>
+
+    <div class="sidebar-footer">
+      Built for ranking, refining, repeating. Save grades, see your trend, raise the floor.
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN ==================== -->
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+/* =====================================================================
+ *  Data: Criteria for each grader type
+ * ===================================================================== */
+const GRADERS = {
+  instagram: {
+    label: "Instagram Post",
+    eyebrow: "Post Grader",
+    accentVar: "--gold-bright",
+    accentDeepVar: "--gold-deep",
+    accentClass: "gold",
+    description: "Audit a post that's selling your digital product. Score the moments that decide if someone scrolls or stops.",
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
+    criteria: [
+      { id: "hook", title: "Hook strength", desc: "First 3 seconds / first line. Does it stop the thumb? Curiosity, contradiction, or specificity beats general." },
+      { id: "visual", title: "Visual composition", desc: "Color, contrast, focal point, branded look. Cohesive feed, distinct from generic templates." },
+      { id: "value", title: "Value delivered", desc: "Does the post itself give something useful, or is it pure pitch? People save what teaches." },
+      { id: "caption", title: "Caption flow", desc: "Opens with a punch, scannable, doesn't bury the point. Line breaks where it counts." },
+      { id: "cta", title: "Call to action", desc: "One clear ask. Specific, low-friction, and tied to an obvious next step (link, comment, save)." },
+      { id: "audience", title: "Audience fit", desc: "Speaks the language of the buyer, not 'everyone'. Pain or aspiration is named." },
+      { id: "hashtags", title: "Hashtag strategy", desc: "Mix of niche and broad. Avoids banned tags and generic spam (#love, #insta...)." },
+      { id: "save", title: "Save / share value", desc: "Is there a reason to send this to a friend or save it for later? That's the algorithm signal." }
+    ],
+    tips: {
+      hook: "Try a contradiction (\"Stop posting daily\"), a number (\"3 templates that...\"), or call out the buyer directly (\"If you sell on Etsy...\"). First line should make scrolling feel costly.",
+      visual: "Pick one signature color move and repeat it across posts. Strong contrast on the focal element. Phone-test: can you read it at thumbnail size?",
+      value: "Give one teachable thing per post — a reframe, a checklist item, a before/after. Pure pitch posts get scrolled. Teaching posts get saved.",
+      caption: "Lead with the strongest line. Use single-sentence paragraphs. Pattern: hook → context → payoff → CTA. Cut adjectives.",
+      cta: "Pick one ask per post. \"Comment WORD and I'll DM you the link\" outperforms \"link in bio\" by a mile because it tells the algo there's engagement.",
+      audience: "Name the buyer in the first 5 words. \"Etsy sellers,\" \"course creators,\" \"new coaches.\" Specificity converts; \"entrepreneurs\" is wallpaper.",
+      hashtags: "Use 8–15 mid-tier hashtags (10k–500k). Skip the millions-tier ones (you'll never rank). Save a working set per content pillar.",
+      save: "Add a list, a checklist, a quote, or a step-by-step. If a reader can't articulate why they'd save it in 3 seconds, they won't."
+    }
+  },
+  template: {
+    label: "Template",
+    eyebrow: "Template Grader",
+    accentVar: "--purple-bright",
+    accentDeepVar: "--purple-deep",
+    accentClass: "purple",
+    description: "Score a template the way a buyer would after they download it. The scorecard your competitors aren't using on themselves.",
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>',
+    criteria: [
+      { id: "design", title: "Visual design quality", desc: "Typography pairing, color, whitespace, alignment. Polished without trying too hard." },
+      { id: "ease", title: "Ease of customization", desc: "Editable areas obvious, fonts swappable, layers/sections labeled. No buyer has to figure things out twice." },
+      { id: "value", title: "Value vs. effort", desc: "Saves the buyer real time or thinking. Doesn't feel like something they could AI-generate in 5 minutes." },
+      { id: "instructions", title: "Instructions / onboarding", desc: "First-touch guidance: how to open, edit, export. Loom or PDF that doesn't make them email you." },
+      { id: "versatility", title: "Versatility", desc: "Works for a meaningful range of use cases without losing identity. Buyer can adapt without rebuilding." },
+      { id: "fit", title: "Target buyer fit", desc: "Made for a specific person, not 'creators' in general. Niche templates outsell generic ones." },
+      { id: "polish", title: "Finishing details", desc: "Naming conventions, organized files, no junk layers, mockups included. The 5% that signals professional." },
+      { id: "differentiation", title: "Differentiation", desc: "Distinct from the top 5 competing templates in the same niche. Has at least one memorable choice." }
+    ],
+    tips: {
+      design: "Default fonts kill perceived value. Pair a distinctive display font with a clean sans. Use one signature color and let it breathe — generous whitespace > dense layouts.",
+      ease: "Color-code editable layers. Add 'Edit me' or '✏️' on text fields. Lock structural layers. The faster they can ship, the more they recommend you.",
+      value: "Quantify the time you save: \"replaces 4 hours of work\" or \"30 prebuilt sections.\" If a buyer can't name the saving in one breath, raise the depth.",
+      instructions: "5-minute Loom + 1-page PDF. Cover: open, edit text, swap colors, export. This single thing crushes refund requests.",
+      versatility: "Build 2–3 demonstrated variations in the listing photos. Buyers buy what they can imagine using.",
+      fit: "Rename it for the niche. \"Pinterest pin templates for course creators\" beats \"Pin templates pack.\" Specific buyer = specific willingness to pay.",
+      polish: "Name files with semantic conventions (\"01_cover\", \"02_section_a\"). Bonus mockups. A clean cover image alone moves the needle on conversion.",
+      differentiation: "Audit the top 5 listings for your search term. Find the one thing none of them are doing well — make that your headline feature."
+    }
+  },
+  listing: {
+    label: "Product Listing",
+    eyebrow: "Listing Grader",
+    accentVar: "--orange-bright",
+    accentDeepVar: "--orange-deep",
+    accentClass: "orange",
+    description: "Run your listing page through the buyer's filter. Search to scroll, scroll to click, click to add-to-cart.",
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+    criteria: [
+      { id: "title", title: "Title & keywords", desc: "Front-loaded keywords match search intent. Reads naturally, hits the long-tail your buyer types." },
+      { id: "hero", title: "Hero image", desc: "Thumbnail readable at 200px. Distinct from competitors. A buyer's eye finds it in a grid in <1 sec." },
+      { id: "gallery", title: "Gallery & mockups", desc: "Multiple angles, in-context mockups, before/after, what's-included shot. Sells the outcome, not the file." },
+      { id: "description", title: "Description clarity", desc: "First two lines cover who it's for and what they get. Skimmable, with bullets, no wall of text." },
+      { id: "benefits", title: "Benefits over features", desc: "Talks outcomes (saves time, makes you look pro) before specs (file types, sizes). Specs come last." },
+      { id: "price", title: "Price positioning", desc: "Anchored against perceived value, not lowest in market. Bundle/upsell logic considered." },
+      { id: "tags", title: "Tags & categories", desc: "All slots used, varied not duplicate, mix of niche and high-volume terms. Aligned with title." },
+      { id: "trust", title: "Trust signals", desc: "Reviews surfaced, FAQ section, refund/license terms clear, 'made by' signal. Friction-removers." }
+    ],
+    tips: {
+      title: "Front-load with the buyer's search words. Pattern: [Niche/Buyer] + [Product Type] + [Key Modifier]. Skip cute names — search engines don't get it.",
+      hero: "Test it shrunk to 200x200. If you can't read the value at that size, redesign. Color-blocked covers with a single bold word out-perform busy collages.",
+      gallery: "10 slots, all used. Order: hero → in-use mockup → close-up detail → what's-included → before/after → variant → testimonial graphic.",
+      description: "First 2 lines must answer: who's this for + what do you get. Then bullets. Walls of paragraph text are tab-close events.",
+      benefits: "Lead with the outcome (\"Launch a polished sales page in under an hour\"), specs go last. Buyers buy transformation, not file formats.",
+      price: "Price tells a story. Mid-tier triggers value comparisons; ultra-cheap signals \"junk.\" Bundle to anchor a higher single-item perceived value.",
+      tags: "Fill every tag slot. Mix volume: 3–4 broad, 4–5 niche, 2–3 long-tail. Don't duplicate the title verbatim — diversify the surface area.",
+      trust: "FAQ at the bottom answers: refund? license? formats? compatible? Add a one-line founder note. Reviews compound; ask for them on day 3 post-purchase."
+    }
+  }
+};
+
+/* =====================================================================
+ *  State + storage
+ * ===================================================================== */
+const STORE_KEY = "grader-data-v1";
+let state = {
+  route: "dashboard",
+  data: { grades: [] },         // {id, type, name, scores:{}, notes, total, date}
+  draft: { type: null, name: "", scores: {}, notes: "" },
+  detail: null
+};
+
+async function loadStore() {
+  try {
+    const r = await window.storage.get(STORE_KEY);
+    if (r && r.value) state.data = JSON.parse(r.value);
+  } catch (e) {
+    state.data = { grades: [] };
+  }
+}
+async function saveStore() {
+  try {
+    await window.storage.set(STORE_KEY, JSON.stringify(state.data));
+  } catch (e) { console.warn("save failed", e); }
+}
+
+/* =====================================================================
+ *  Routing / render
+ * ===================================================================== */
+function setRoute(route, opts = {}) {
+  state.route = route;
+  if (route.startsWith("grade-")) {
+    const type = route.split("-")[1];
+    state.draft = { type, name: "", scores: {}, notes: "" };
+    GRADERS[type].criteria.forEach(c => state.draft.scores[c.id] = 5);
+  }
+  if (route === "detail") {
+    state.detail = opts.id;
+  }
+  document.querySelectorAll(".nav-item").forEach(el => {
+    el.classList.toggle("active", el.dataset.route === route);
+  });
+  render();
+}
+
+function render() {
+  const main = document.getElementById("main");
+  const r = state.route;
+  if (r === "dashboard") main.innerHTML = renderDashboard();
+  else if (r === "history") main.innerHTML = renderHistory();
+  else if (r === "detail") main.innerHTML = renderDetail();
+  else if (r.startsWith("grade-")) main.innerHTML = renderGrader(r.split("-")[1]);
+
+  attachHandlers();
+}
+
+/* =====================================================================
+ *  DASHBOARD
+ * ===================================================================== */
+function renderDashboard() {
+  const { grades } = state.data;
+  const stats = [
+    { type: "instagram", label: "Instagram", info: GRADERS.instagram },
+    { type: "template", label: "Templates", info: GRADERS.template },
+    { type: "listing", label: "Listings", info: GRADERS.listing },
+  ].map(s => {
+    const g = grades.filter(x => x.type === s.type);
+    const avg = g.length ? Math.round(g.reduce((a, x) => a + x.total, 0) / g.length) : null;
+    let trend = null;
+    if (g.length >= 2) {
+      const sorted = [...g].sort((a,b) => new Date(a.date) - new Date(b.date));
+      trend = sorted[sorted.length-1].total - sorted[sorted.length-2].total;
+    }
+    return { ...s, avg, count: g.length, trend };
+  });
+
+  const recent = [...grades].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 4);
+
+  return `
+    <div class="view">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Studio</div>
+          <h1 class="page-title">Grade. Refine.<br/><em>Repeat.</em></h1>
+          <p class="page-sub">Three graders dialed in for the things that actually move sales: posts that stop thumbs, templates that earn reviews, listings that convert clicks.</p>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        ${stats.map(s => `
+          <div class="stat-card ${s.info.accentClass}" data-go="grade-${s.type}">
+            <div class="glow"></div>
+            <div class="stat-head">
+              <div class="stat-label">${s.label} · avg score</div>
+              <div class="stat-icon">${s.info.icon}</div>
+            </div>
+            <div class="stat-value">${s.avg ?? "—"}</div>
+            <div class="stat-meta">
+              <span>${s.count} graded</span>
+              ${s.trend !== null ? `<span class="stat-trend ${s.trend >= 0 ? 'up' : 'down'}">${s.trend >= 0 ? '↑' : '↓'} ${Math.abs(s.trend)}</span>` : '<span></span>'}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="section-head">
+        <h2 class="section-title">Start a <em>new grade</em></h2>
+        <span class="section-link">Pick what you're scoring →</span>
+      </div>
+
+      <div class="start-grid">
+        ${["instagram","template","listing"].map(t => {
+          const g = GRADERS[t];
+          return `
+            <div class="start-card ${g.accentClass}" data-go="grade-${t}">
+              <div>
+                <div class="start-card-icon">${g.icon}</div>
+                <div class="start-card-title">${g.label.split(" ")[0]} <em>${g.label.split(" ").slice(1).join(" ") || ""}</em></div>
+                <div class="start-card-desc">${g.description}</div>
+              </div>
+              <div class="start-card-cta">
+                Begin grade
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+
+      ${recent.length ? `
+        <div class="section-head">
+          <h2 class="section-title">Recent <em>grades</em></h2>
+          <span class="section-link" data-go="history">View all →</span>
+        </div>
+        <div class="history-list">
+          ${recent.map(renderHistoryItem).join("")}
+        </div>
+      ` : `
+        <div class="section-head">
+          <h2 class="section-title">Recent <em>grades</em></h2>
+        </div>
+        <div class="empty">
+          <div class="empty-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          No grades saved yet. Run your first one above.
+        </div>
+      `}
+    </div>
+  `;
+}
+
+/* =====================================================================
+ *  HISTORY
+ * ===================================================================== */
+function renderHistoryItem(g) {
+  const info = GRADERS[g.type];
+  const date = new Date(g.date);
+  const dateStr = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  const scoreClass = g.total >= 80 ? 'high' : g.total >= 60 ? 'mid' : 'low';
+  return `
+    <div class="history-item ${info.accentClass}" data-detail="${g.id}">
+      <div class="stripe"></div>
+      <div>
+        <div class="history-name">${escapeHtml(g.name || 'Untitled grade')}</div>
+        <div class="history-type">${info.label}</div>
+      </div>
+      <div class="history-date">${dateStr}</div>
+      <div class="history-score ${scoreClass}">${g.total}</div>
+      <div class="history-arrow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+  `;
+}
+
+function renderHistory() {
+  const grades = [...state.data.grades].sort((a,b) => new Date(b.date) - new Date(a.date));
+  return `
+    <div class="view">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Archive</div>
+          <h1 class="page-title">Grade <em>history</em></h1>
+          <p class="page-sub">Every grade you've saved, newest first. Scores climb as your work does.</p>
+        </div>
+        ${grades.length ? `<button class="btn btn-danger" id="clear-all">Clear all</button>` : ''}
+      </div>
+
+      ${grades.length ? `
+        <div class="history-list">
+          ${grades.map(renderHistoryItem).join("")}
+        </div>
+      ` : `
+        <div class="empty">
+          <div class="empty-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          You haven't saved any grades yet.
+        </div>
+      `}
+    </div>
+  `;
+}
+
+/* =====================================================================
+ *  GRADER (active scoring)
+ * ===================================================================== */
+function renderGrader(type) {
+  const g = GRADERS[type];
+  const d = state.draft;
+  const total = computeTotal(d.scores, g.criteria.length);
+  const grade = scoreLabel(total);
+
+  const dasharray = 2 * Math.PI * 90; // r=90
+  const offset = dasharray * (1 - total / 100);
+
+  return `
+    <div class="view">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">${g.eyebrow}</div>
+          <h1 class="page-title">Grade an <em>${g.label.toLowerCase()}</em></h1>
+          <p class="page-sub">${g.description}</p>
+        </div>
+      </div>
+
+      <div class="grader-layout">
+        <div>
+          <div class="grader-input">
+            <label class="input-label">Name this grade</label>
+            <input class="text-input" id="grade-name" placeholder="e.g. ${getNamePlaceholder(type)}" value="${escapeAttr(d.name)}" />
+          </div>
+
+          ${g.criteria.map(c => {
+            const v = d.scores[c.id] ?? 5;
+            return `
+              <div class="criterion" data-cid="${c.id}">
+                <div class="criterion-head">
+                  <div>
+                    <div class="criterion-title">${c.title}</div>
+                    <div class="criterion-desc">${c.desc}</div>
+                  </div>
+                  <div class="criterion-score" id="score-${c.id}" style="color: ${scoreColor(v)};">${v}</div>
+                </div>
+                <div class="slider-wrap">
+                  <input type="range" class="slider" min="1" max="10" step="1" value="${v}" data-cid="${c.id}"/>
+                  <div class="slider-ticks">
+                    <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+
+          <div class="grader-input" style="margin-top: 22px;">
+            <label class="input-label">Notes & observations</label>
+            <textarea class="text-area" id="grade-notes" placeholder="What worked, what didn't, ideas to test next time...">${escapeHtml(d.notes)}</textarea>
+          </div>
+
+          <div class="insights">
+            <div class="section-head" style="margin: 26px 0 14px;">
+              <h2 class="section-title">Improvement <em>plan</em></h2>
+            </div>
+            <div id="insights-body">${renderInsights(type, d.scores)}</div>
+          </div>
+        </div>
+
+        <aside class="score-panel">
+          <div class="score-circle">
+            <svg width="200" height="200" viewBox="0 0 200 200">
+              <defs>
+                <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="var(--purple)"/>
+                  <stop offset="50%" stop-color="var(--orange)"/>
+                  <stop offset="100%" stop-color="var(--gold-bright)"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="100" cy="100" r="90"/>
+              <circle class="ring-fg" id="ring-fg" cx="100" cy="100" r="90"
+                stroke-dasharray="${dasharray}" stroke-dashoffset="${offset}"/>
+            </svg>
+            <div class="score-num">
+              <div class="big" id="total-num">${total}</div>
+              <div class="out-of">out of 100</div>
+            </div>
+          </div>
+          <div class="score-grade" id="grade-label">${grade}</div>
+
+          <div class="breakdown">
+            <div class="breakdown-label">Per-criterion</div>
+            ${g.criteria.map(c => {
+              const v = d.scores[c.id] ?? 5;
+              return `
+                <div class="breakdown-item">
+                  <span class="name">${c.title}</span>
+                  <span class="breakdown-bar"><div id="bar-${c.id}" style="width: ${v*10}%;"></div></span>
+                  <span class="breakdown-val" id="val-${c.id}">${v}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <button class="btn btn-primary" id="save-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save grade
+          </button>
+        </aside>
+      </div>
+    </div>
+  `;
+}
+
+function renderInsights(type, scores) {
+  const g = GRADERS[type];
+  const sorted = g.criteria
+    .map(c => ({ ...c, score: scores[c.id] ?? 5 }))
+    .sort((a, b) => a.score - b.score);
+
+  const lows = sorted.filter(s => s.score <= 6).slice(0, 3);
+  const highs = sorted.filter(s => s.score >= 8).slice(-2);
+
+  let html = "";
+  lows.forEach(c => {
+    html += `
+      <div class="insight priority">
+        <div class="insight-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+        </div>
+        <div>
+          <div class="insight-title">${c.title} · ${c.score}/10 — focus area</div>
+          <div class="insight-body">${g.tips[c.id]}</div>
+        </div>
+      </div>
+    `;
+  });
+  highs.forEach(c => {
+    html += `
+      <div class="insight win">
+        <div class="insight-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div>
+          <div class="insight-title">${c.title} · ${c.score}/10 — strength</div>
+          <div class="insight-body">Lead with this in your next variation. What works here is the formula to copy across other ${g.label.toLowerCase()}s.</div>
+        </div>
+      </div>
+    `;
+  });
+  if (!html) {
+    html = `<div class="empty" style="margin-top:0;">Move the sliders to see tailored coaching.</div>`;
+  }
+  return html;
+}
+
+/* =====================================================================
+ *  DETAIL view
+ * ===================================================================== */
+function renderDetail() {
+  const g = state.data.grades.find(x => x.id === state.detail);
+  if (!g) {
+    return `<div class="empty">Grade not found.</div>`;
+  }
+  const info = GRADERS[g.type];
+  const date = new Date(g.date);
+  const dateStr = date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const dasharray = 2 * Math.PI * 90;
+  const offset = dasharray * (1 - g.total / 100);
+
+  const sortedCrit = info.criteria.map(c => ({...c, score: g.scores[c.id] ?? 0}));
+  const lows = [...sortedCrit].sort((a,b) => a.score - b.score).slice(0, 2).filter(c => c.score <= 7);
+
+  return `
+    <div class="view">
+      <div class="detail-back" data-go="history">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        Back to history
+      </div>
+
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">${info.eyebrow}</div>
+          <h1 class="page-title">${escapeHtml(g.name || 'Untitled grade')}</h1>
+          <div class="detail-meta">
+            <span class="meta-pill"><span class="dot" style="background: var(${info.accentVar});"></span> ${info.label}</span>
+            <span class="meta-pill">${dateStr}</span>
+            <span class="meta-pill">Score · ${g.total}/100</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-ghost" id="regrade-btn">Run again</button>
+          <button class="btn btn-danger" id="delete-btn">Delete</button>
+        </div>
+      </div>
+
+      <div class="grader-layout">
+        <div>
+          ${info.criteria.map(c => {
+            const v = g.scores[c.id] ?? 0;
+            return `
+              <div class="criterion">
+                <div class="criterion-head">
+                  <div>
+                    <div class="criterion-title">${c.title}</div>
+                    <div class="criterion-desc">${c.desc}</div>
+                  </div>
+                  <div class="criterion-score" style="color: ${scoreColor(v)};">${v}</div>
+                </div>
+                <div class="slider-wrap">
+                  <div style="height:6px; background: var(--surface-3); border-radius:3px; overflow:hidden;">
+                    <div style="width:${v*10}%; height:100%; background: linear-gradient(90deg, var(--purple), var(--gold-bright));"></div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+
+          ${g.notes ? `
+            <div class="grader-input" style="margin-top: 22px;">
+              <label class="input-label">Notes</label>
+              <div style="color: var(--text); line-height: 1.7; font-size: 14px; white-space: pre-wrap;">${escapeHtml(g.notes)}</div>
+            </div>
+          ` : ''}
+
+          ${lows.length ? `
+            <div class="insights">
+              <div class="section-head" style="margin: 26px 0 14px;">
+                <h2 class="section-title">Where to <em>push next</em></h2>
+              </div>
+              ${lows.map(c => `
+                <div class="insight priority">
+                  <div class="insight-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+                  </div>
+                  <div>
+                    <div class="insight-title">${c.title} · ${c.score}/10</div>
+                    <div class="insight-body">${info.tips[c.id]}</div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          ` : ''}
+        </div>
+
+        <aside class="score-panel">
+          <div class="score-circle">
+            <svg width="200" height="200" viewBox="0 0 200 200">
+              <defs>
+                <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="var(--purple)"/>
+                  <stop offset="50%" stop-color="var(--orange)"/>
+                  <stop offset="100%" stop-color="var(--gold-bright)"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="100" cy="100" r="90"/>
+              <circle class="ring-fg" cx="100" cy="100" r="90" stroke-dasharray="${dasharray}" stroke-dashoffset="${offset}"/>
+            </svg>
+            <div class="score-num">
+              <div class="big">${g.total}</div>
+              <div class="out-of">out of 100</div>
+            </div>
+          </div>
+          <div class="score-grade">${scoreLabel(g.total)}</div>
+
+          <div class="breakdown">
+            <div class="breakdown-label">Per-criterion</div>
+            ${info.criteria.map(c => {
+              const v = g.scores[c.id] ?? 0;
+              return `
+                <div class="breakdown-item">
+                  <span class="name">${c.title}</span>
+                  <span class="breakdown-bar"><div style="width:${v*10}%;"></div></span>
+                  <span class="breakdown-val">${v}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </aside>
+      </div>
+    </div>
+  `;
+}
+
+/* =====================================================================
+ *  Helpers
+ * ===================================================================== */
+function computeTotal(scores, denom) {
+  const sum = Object.values(scores).reduce((a, b) => a + b, 0);
+  return Math.round((sum / (denom * 10)) * 100);
+}
+
+function scoreLabel(t) {
+  if (t >= 90) return "Elite tier";
+  if (t >= 80) return "Strong work";
+  if (t >= 70) return "Solid · ship it";
+  if (t >= 60) return "Promising · refine";
+  if (t >= 45) return "Needs work";
+  return "Back to the table";
+}
+
+function scoreColor(v) {
+  if (v >= 8) return "var(--gold-bright)";
+  if (v >= 5) return "var(--orange-bright)";
+  return "var(--purple-bright)";
+}
+
+function getNamePlaceholder(type) {
+  return {
+    instagram: "Carousel: 5 mistakes Etsy sellers make",
+    template: "Notion content planner v2",
+    listing: "Pinterest pin templates – pastel set"
+  }[type];
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+function escapeAttr(s) { return escapeHtml(s); }
+
+function uid() {
+  return "g_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+}
+
+/* =====================================================================
+ *  Toasts + modal
+ * ===================================================================== */
+function toast(msg) {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--gold-bright);"><polyline points="20 6 9 17 4 12"/></svg> ${msg}`;
+  document.body.appendChild(el);
+  setTimeout(() => el.classList.add("fade-out"), 1800);
+  setTimeout(() => el.remove(), 2200);
+}
+
+function confirmModal({ title, body, confirm = "Confirm", danger = false }) {
+  return new Promise(resolve => {
+    const bg = document.createElement("div");
+    bg.className = "modal-bg";
+    bg.innerHTML = `
+      <div class="modal">
+        <div class="modal-title">${title}</div>
+        <div class="modal-body">${body}</div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" data-act="cancel">Cancel</button>
+          <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" style="${danger ? '' : 'width: auto;'}" data-act="ok">${confirm}</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(bg);
+    bg.addEventListener("click", e => {
+      if (e.target === bg || e.target.dataset.act === "cancel") {
+        bg.remove(); resolve(false);
+      } else if (e.target.dataset.act === "ok") {
+        bg.remove(); resolve(true);
+      }
+    });
+  });
+}
+
+/* =====================================================================
+ *  Event handlers (re-attached after each render)
+ * ===================================================================== */
+function attachHandlers() {
+  // navigation links
+  document.querySelectorAll("[data-go]").forEach(el => {
+    el.addEventListener("click", () => setRoute(el.dataset.go));
+  });
+  document.querySelectorAll(".nav-item").forEach(el => {
+    el.addEventListener("click", () => setRoute(el.dataset.route));
+  });
+  document.querySelectorAll("[data-detail]").forEach(el => {
+    el.addEventListener("click", () => setRoute("detail", { id: el.dataset.detail }));
+  });
+
+  // grader inputs
+  const nameEl = document.getElementById("grade-name");
+  if (nameEl) nameEl.addEventListener("input", e => state.draft.name = e.target.value);
+  const notesEl = document.getElementById("grade-notes");
+  if (notesEl) notesEl.addEventListener("input", e => state.draft.notes = e.target.value);
+
+  document.querySelectorAll("input.slider").forEach(s => {
+    s.addEventListener("input", e => {
+      const cid = e.target.dataset.cid;
+      const v = parseInt(e.target.value, 10);
+      state.draft.scores[cid] = v;
+      // update score number
+      const sn = document.getElementById("score-" + cid);
+      if (sn) {
+        sn.textContent = v;
+        sn.style.color = scoreColor(v);
+      }
+      // update breakdown
+      const bar = document.getElementById("bar-" + cid);
+      const val = document.getElementById("val-" + cid);
+      if (bar) bar.style.width = (v * 10) + "%";
+      if (val) val.textContent = v;
+      // update total
+      const type = state.route.split("-")[1];
+      const denom = GRADERS[type].criteria.length;
+      const total = computeTotal(state.draft.scores, denom);
+      const tn = document.getElementById("total-num");
+      if (tn) tn.textContent = total;
+      const ring = document.getElementById("ring-fg");
+      if (ring) {
+        const dasharray = 2 * Math.PI * 90;
+        ring.setAttribute("stroke-dashoffset", dasharray * (1 - total / 100));
+      }
+      const gl = document.getElementById("grade-label");
+      if (gl) gl.textContent = scoreLabel(total);
+      // refresh insights
+      const ib = document.getElementById("insights-body");
+      if (ib) ib.innerHTML = renderInsights(type, state.draft.scores);
+    });
+  });
+
+  // save grade
+  const save = document.getElementById("save-btn");
+  if (save) save.addEventListener("click", async () => {
+    const type = state.route.split("-")[1];
+    const denom = GRADERS[type].criteria.length;
+    const total = computeTotal(state.draft.scores, denom);
+    const grade = {
+      id: uid(),
+      type,
+      name: state.draft.name.trim() || "Untitled grade",
+      scores: { ...state.draft.scores },
+      notes: state.draft.notes,
+      total,
+      date: new Date().toISOString()
+    };
+    state.data.grades.push(grade);
+    await saveStore();
+    toast("Grade saved");
+    setRoute("detail", { id: grade.id });
+  });
+
+  // detail buttons
+  const regrade = document.getElementById("regrade-btn");
+  if (regrade) regrade.addEventListener("click", () => {
+    const g = state.data.grades.find(x => x.id === state.detail);
+    if (!g) return;
+    setRoute("grade-" + g.type);
+  });
+  const del = document.getElementById("delete-btn");
+  if (del) del.addEventListener("click", async () => {
+    const ok = await confirmModal({
+      title: "Delete this grade?",
+      body: "This action removes the saved grade. You can always run a new one.",
+      confirm: "Delete",
+      danger: true
+    });
+    if (!ok) return;
+    state.data.grades = state.data.grades.filter(x => x.id !== state.detail);
+    await saveStore();
+    toast("Grade deleted");
+    setRoute("history");
+  });
+
+  // clear all
+  const clearAll = document.getElementById("clear-all");
+  if (clearAll) clearAll.addEventListener("click", async () => {
+    const ok = await confirmModal({
+      title: "Clear all grades?",
+      body: "Every saved grade will be permanently removed. This can't be undone.",
+      confirm: "Clear everything",
+      danger: true
+    });
+    if (!ok) return;
+    state.data.grades = [];
+    await saveStore();
+    toast("History cleared");
+    render();
+  });
+}
+
+/* =====================================================================
+ *  Boot
+ * ===================================================================== */
+(async function init() {
+  await loadStore();
+  render();
+})();
+</script>
+</body>
+</html>

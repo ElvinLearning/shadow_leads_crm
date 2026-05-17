@@ -8,59 +8,66 @@ datasource db {
 }
 
 model Goal {
-  id           String   @id @default(cuid())
+  id           String    @id @default(cuid())
   title        String
-  category     String // job, skills, client, personal
+  category     String
   targetValue  Int?
-  currentValue Int      @default(0)
+  currentValue Int       @default(0)
   dueDate      DateTime?
-  status       String   @default("active")
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  status       String    @default("active")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 }
 
 model Task {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   title     String
-  area      String // jobs, skills, clients, life
-  priority  String   @default("medium")
+  area      String
+  priority  String    @default("medium")
   dueDate   DateTime?
-  completed Boolean  @default(false)
-  createdAt DateTime @default(now())
+  completed Boolean   @default(false)
+  createdAt DateTime  @default(now())
 }
 
 model JobApplication {
-  id           String   @id @default(cuid())
-  company      String
-  role         String
-  stage        String   @default("applied") // discovered, applied, interview, offer, rejected
-  location     String?
-  salary       String?
-  link         String?
-  notes        String?
-  description  String?
+  id               String   @id @default(cuid())
+  company          String
+  role             String
+  stage            String   @default("applied")
+  location         String?
+  salary           String?
+  link             String?
+  notes            String?
+  contactName      String?
+  contactRole      String?
+  contactEmail     String?
+  contactPhone     String?
+  followUpAt       DateTime?
+  interviewPrep    String?
+  source           String   @default("manual")
+  externalId       String?
+  discoveredAt     DateTime @default(now())
+  matchScore       Int?
+  appliedAt        DateTime?
+  description      String?
   responsibilities String?
-  requirements   String?
-  source       String   @default("manual")
-  externalId   String?
-  discoveredAt DateTime @default(now())
-  matchScore   Int?
-  appliedAt    DateTime @default(now())
+  requirements     String?
 }
 
 model StudySession {
   id         String   @id @default(cuid())
   topic      String
-  track      String // cyber, cs, sql, python
+  track      String
   minutes    Int
   happenedAt DateTime @default(now())
 }
 
 model ClientLead {
-  id              String   @id @default(cuid())
+  id              String    @id @default(cuid())
   name            String
   business        String
-  stage           String   @default("lead") // lead, contacted, proposal, won, lost
+  stage           String    @default("lead")
+  priority        String    @default("medium")
   value           Int?
   notes           String?
   contactEmail    String?
@@ -68,11 +75,12 @@ model ClientLead {
   website         String?
   instagramHandle String?
   igDmSentAt      DateTime?
-  source          String   @default("manual")
+  cozyOutreachSentAt DateTime?
+  source          String    @default("manual")
   externalId      String?
-  discoveredAt    DateTime @default(now())
+  discoveredAt    DateTime  @default(now())
   matchScore      Int?
-  updatedAt       DateTime @updatedAt
+  updatedAt       DateTime  @updatedAt
 }
 
 model WeeklyReview {
@@ -86,11 +94,11 @@ model WeeklyReview {
 
 model DraftItem {
   id        String   @id @default(cuid())
-  kind      String   // job_resume, client_outreach
+  kind      String
   sourceId  String
   title     String
   content   String
-  status    String   @default("pending") // pending, approved, rejected
+  status    String   @default("pending")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -101,7 +109,7 @@ model MissionRun {
   id         String   @id @default(cuid())
   agentId    String
   mission    String
-  status     String   // success, error
+  status     String
   summary    String
   details    String?
   startedAt  DateTime
@@ -109,30 +117,27 @@ model MissionRun {
   createdAt  DateTime @default(now())
 }
 
-
 model CourseItemProgress {
-  id             String   @id @default(cuid())
-  courseItemId   String   @unique
-  status         String   @default("todo") // todo, done
+  id             String    @id @default(cuid())
+  courseItemId   String    @unique
+  status         String    @default("todo")
   completedAt    DateTime?
+  updatedAt      DateTime  @updatedAt
+  createdAt      DateTime  @default(now())
   earnedPoints   Float?
   possiblePoints Float?
-  updatedAt      DateTime @updatedAt
-  createdAt      DateTime @default(now())
 }
-
 
 model MarketingTaskProgress {
-  id          String   @id @default(cuid())
-  taskId      String   @unique
-  status      String   @default("todo") // todo, done
+  id          String    @id @default(cuid())
+  taskId      String    @unique
+  status      String    @default("todo")
+  completedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime  @default(now())
   note        String?
   resolution  String?
-  completedAt DateTime?
-  updatedAt   DateTime @updatedAt
-  createdAt   DateTime @default(now())
 }
-
 
 model ResumeProfile {
   id        String   @id @default(cuid())
@@ -150,7 +155,7 @@ model Booking {
   service   String
   dayLabel  String
   timeLabel String
-  status    String   @default("booked") // booked, completed, cancelled, no_show
+  status    String   @default("booked")
   source    String   @default("cozy-booking")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -159,7 +164,7 @@ model Booking {
 model CollabTask {
   id        String   @id @default(cuid())
   title     String
-  status    String   @default("todo") // todo, done
+  status    String   @default("todo")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

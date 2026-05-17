@@ -4,21 +4,32 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 function keyFor(pathname: string) {
+  return `lifeos.v2:draft:${pathname}`;
+}
+
+function legacyKeyFor(pathname: string) {
   return `lifeos:draft:${pathname}`;
 }
 
-function readDraft(key: string) {
+function readDraft(key: string, legacyKey: string) {
   try {
-    return sessionStorage.getItem(key) || localStorage.getItem(key);
+    return (
+      sessionStorage.getItem(key) ||
+      localStorage.getItem(key) ||
+      sessionStorage.getItem(legacyKey) ||
+      localStorage.getItem(legacyKey)
+    );
   } catch {
     return null;
   }
 }
 
-function writeDraft(key: string, value: string) {
+function writeDraft(key: string, legacyKey: string, value: string) {
   try {
     sessionStorage.setItem(key, value);
     localStorage.setItem(key, value);
+    sessionStorage.setItem(legacyKey, value);
+    localStorage.setItem(legacyKey, value);
   } catch {}
 }
 
@@ -27,10 +38,11 @@ export default function FormDraftGuard() {
 
   useEffect(() => {
     const key = keyFor(pathname || "/");
+    const legacyKey = legacyKeyFor(pathname || "/");
 
     const restore = () => {
       try {
-        const raw = readDraft(key);
+        const raw = readDraft(key, legacyKey);
         if (!raw) return;
         const data = JSON.parse(raw) as Record<string, string>;
 
@@ -72,7 +84,7 @@ export default function FormDraftGuard() {
           out[fieldKey] = v;
         });
 
-        writeDraft(key, JSON.stringify(out));
+        writeDraft(key, legacyKey, JSON.stringify(out));
       } catch {}
     };
 

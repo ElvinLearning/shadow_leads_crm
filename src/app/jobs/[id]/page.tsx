@@ -1,13 +1,19 @@
 import DashboardShell from "@/components/dashboard/shell";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
-import { formatDistanceToNow } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import { deleteJob, updateJobDetails, updateJobStage } from "@/actions/tracker";
 import { generateTailoredResume } from "@/actions/resume";
+import { generateCoverLetterDraft } from "@/actions/cover-letter";
 import { calculateJobWinScore } from "@/lib/job-score";
 import { defaultResumeBase } from "@/lib/resume-profile";
+import ApplicationChecklist from "@/components/jobs/application-checklist";
 
 const stages = ["discovered", "applied", "interview", "offer", "rejected"] as const;
+
+function dateInputValue(date?: Date | null) {
+  return date ? format(date, "yyyy-MM-dd") : "";
+}
 
 export default async function JobDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -46,14 +52,41 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
               <input className="input" name="salary" defaultValue={job.salary ?? ""} placeholder="Pay / salary" />
             </div>
             <input className="input" name="link" defaultValue={job.link ?? ""} placeholder="Job URL" />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input className="input" name="contactName" defaultValue={job.contactName ?? ""} placeholder="Company contact / recruiter" />
+              <input className="input" name="contactRole" defaultValue={job.contactRole ?? ""} placeholder="Contact title / team" />
+              <input className="input" name="contactEmail" defaultValue={job.contactEmail ?? ""} placeholder="Contact email" />
+              <input className="input" name="contactPhone" defaultValue={job.contactPhone ?? ""} placeholder="Contact phone" />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="space-y-1 text-xs uppercase tracking-wide text-zinc-500">
+                <span>Application date</span>
+                <input className="input" type="date" name="appliedAt" defaultValue={dateInputValue(job.appliedAt)} />
+              </label>
+              <label className="space-y-1 text-xs uppercase tracking-wide text-zinc-500">
+                <span>Follow-up date</span>
+                <input className="input" type="date" name="followUpAt" defaultValue={dateInputValue(job.followUpAt)} />
+              </label>
+            </div>
             <textarea className="input" name="description" rows={5} defaultValue={job.description ?? ""} placeholder="Description" />
             <textarea className="input" name="responsibilities" rows={5} defaultValue={job.responsibilities ?? ""} placeholder="Responsibilities" />
             <textarea className="input" name="requirements" rows={4} defaultValue={job.requirements ?? ""} placeholder="Job requirements" />
+            <textarea className="input" name="interviewPrep" rows={4} defaultValue={job.interviewPrep ?? ""} placeholder="Interview prep notes / questions / stories" />
             <textarea className="input" name="notes" rows={4} defaultValue={job.notes ?? ""} placeholder="Notes" />
             <button className="btn btn-primary" type="submit">Save details</button>
           </form>
 
-          
+          <div className="mt-6">
+            <ApplicationChecklist
+              jobId={job.id}
+              company={job.company}
+              role={job.role}
+              stage={job.stage}
+              link={job.link}
+              salary={job.salary}
+            />
+          </div>
+
           <div className="mt-6 rounded-xl border border-white/10 bg-black/20 p-4">
             <h2 className="text-sm font-semibold text-zinc-200">Resume Tailor</h2>
             <p className="mt-1 text-xs text-zinc-400">Paste your latest base resume text, then generate a tailored version for this specific job.</p>
@@ -68,6 +101,10 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
                 required
               />
               <button className="btn btn-primary" type="submit">Generate tailored resume</button>
+            </form>
+            <form action={generateCoverLetterDraft} className="mt-3">
+              <input type="hidden" name="jobId" value={job.id} />
+              <button className="btn w-full" type="submit">Generate cover letter draft</button>
             </form>
           </div>
 
@@ -113,12 +150,36 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
               </select>
               <button className="btn w-full" type="submit">Update stage</button>
             </form>
+            <div className="mt-3 grid gap-2">
+              <form action={updateJobStage}>
+                <input type="hidden" name="id" value={job.id} />
+                <input type="hidden" name="stage" value="applied" />
+                <button className="btn w-full" type="submit">Mark applied</button>
+              </form>
+              <form action={updateJobStage}>
+                <input type="hidden" name="id" value={job.id} />
+                <input type="hidden" name="stage" value="interview" />
+                <button className="btn w-full" type="submit">Mark interview</button>
+              </form>
+            </div>
+          </section>
+
+          <section className="glass p-5">
+            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-400">Contact Snapshot</h2>
+            <div className="space-y-2 text-sm text-zinc-300">
+              <p>{job.contactName || "No contact saved"}</p>
+              {job.contactRole ? <p className="text-zinc-400">{job.contactRole}</p> : null}
+              {job.contactEmail ? <p className="text-zinc-400">{job.contactEmail}</p> : null}
+              {job.contactPhone ? <p className="text-zinc-400">{job.contactPhone}</p> : null}
+              <p className="text-xs text-zinc-500">Applied: {job.appliedAt ? format(new Date(job.appliedAt), "MMM d, yyyy") : "not logged"}</p>
+              <p className="text-xs text-zinc-500">Follow-up: {job.followUpAt ? format(new Date(job.followUpAt), "MMM d, yyyy") : "not set"}</p>
+            </div>
           </section>
 
           <section className="glass p-5 text-sm text-zinc-300">
             <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-400">Timeline</h2>
             <p>Discovered {formatDistanceToNow(new Date(job.discoveredAt), { addSuffix: true })}</p>
-            <p>Applied {formatDistanceToNow(new Date(job.appliedAt), { addSuffix: true })}</p>
+            <p>Applied {job.appliedAt ? formatDistanceToNow(new Date(job.appliedAt), { addSuffix: true }) : "not logged"}</p>
             <p className="mt-2 text-zinc-400">Source: {job.source}</p>
             {typeof job.matchScore === "number" ? <p className="text-zinc-400">Match score: {job.matchScore}/100</p> : null}
             {job.link ? <a className="mt-2 inline-block text-emerald-300 underline" href={job.link} target="_blank" rel="noreferrer">Open posting</a> : null}

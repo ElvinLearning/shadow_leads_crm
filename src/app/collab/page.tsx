@@ -45,7 +45,7 @@ const dayByDayPlan = [
 ];
 
 export default async function CollabPage() {
-  const collabTaskDelegate = (prisma as any).collabTask;
+  const collabTaskDelegate = (prisma as typeof prisma & { collabTask?: { findMany: (args: { orderBy: { createdAt: "desc" }; take: number }) => Promise<unknown[]> } }).collabTask;
 
   const [leadCount, contactedCount, wonCount, pendingApprovals, meetingNotes, todoProgress, customTasks] = await Promise.all([
     prisma.clientLead.count({ where: { stage: "lead" } }),
@@ -64,14 +64,13 @@ export default async function CollabPage() {
   return (
     <DashboardShell>
       <div className="space-y-6">
+        <section className="rounded-2xl border border-white/10 bg-black/20 p-4 text-xs text-zinc-400">Partner Collab is read-only for business rhythm, updates, and shared planning. It does not surface other command-center operations.</section>
         <section className="relative overflow-hidden rounded-2xl border border-cyan-300/20 bg-gradient-to-br from-cyan-800/25 via-zinc-900 to-indigo-900/20 p-6">
           <div className="absolute inset-0 opacity-25" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, #22d3ee 0, transparent 40%), radial-gradient(circle at 80% 30%, #818cf8 0, transparent 35%)" }} />
           <div className="relative">
             <h1 className="text-2xl font-semibold">Partner Collab Hub</h1>
             <p className="mt-2 text-sm text-zinc-200">Shared workspace for updates, timelines, meetings, and execution rhythm.</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <a href="/cozy-leads" className="btn btn-primary">Open Lead Spreadsheet</a>
-              <a href="/approvals" className="btn">Open Approvals</a>
               <a href="/cozy" className="btn">Public Site</a>
               <a href="/barber-offer" className="btn">Service Details</a>
             </div>

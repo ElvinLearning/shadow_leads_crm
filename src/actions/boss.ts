@@ -85,8 +85,42 @@ async function findEmailFromWebsite(website?: string | null) {
 }
 
 function outreachDraft(lead: any) {
-  return `Subject: Quick idea to reduce no-shows at ${lead.business}\n\nHi ${lead.name},\n\nI took a quick look at ${lead.business} and saw an opportunity to recover missed appointments.\n\nI help barbershops reduce no-shows with a lightweight reminder + confirmation flow (no platform switch required).\n\nIf useful, I can send a free 3-point booking-flow audit for ${lead.business}.\n\nBest regards,\nCozy Digital\nhello@cozydigital.org\n\nP.S. If this isn't relevant, reply \"pass\" and I won't follow up again.`;
+  const name = String(lead?.name || "there").replace(/^@/, "").trim() || "there";
+  const biz = String(lead?.business || "your business").trim() || "your business";
+  const notes = String(lead?.notes || "").toLowerCase();
+  const niche = notes.includes("barber")
+    ? "barber"
+    : notes.includes("lash")
+    ? "lash tech"
+    : notes.includes("clean")
+    ? "cleaning"
+    : "trade";
+
+  const templates = [
+    `Hey ${name}! I was looking through ${niche} businesses and came across your page — love what you're doing with ${biz}.
+
+I actually put together some free caption templates / content ideas / social media tips specifically for ${niche} owners and thought you might find them useful.
+
+Would it be okay if I sent them over? No pitch, just something I think could actually help you. 🙌\n\n{name}\nwww.cozydigital.com`,
+
+    `Hey ${name}! Quick question — are you handling all your own social media on top of running ${biz}?
+
+I ask because I work with a lot of ${niche} owners and the number one thing they tell me is they never have time to post consistently, even when they know they should be.
+
+I put together something that might save you a few hours a week — would you want me to send it over?\n\n{name}\nwww.cozydigital.com`,
+
+    `Hey ${name}! I help ${niche} businesses get more consistent on social media without it taking over their life — usually through done-for-you content or templates they can just fill in and post.
+
+I came across your page and honestly think you have a great thing going — just wanted to see if getting more eyes on it is something you're thinking about right now?
+
+Either way, happy to send over something useful for free if you'd like.\n\n{name}\nwww.cozydigital.com`,
+  ];
+
+  const seed = String(lead?.id || lead?.business || "");
+  const idx = Math.abs(seed.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0)) % templates.length;
+  return templates[idx];
 }
+
 
 async function refreshJobs() {
   const url = `https://remotive.com/api/remote-jobs?search=${encodeURIComponent(JOB_QUERY)}`;
@@ -251,10 +285,10 @@ async function refreshBarberLeads() {
 
         await prisma.clientLead.create({
           data: {
-            name: "Owner/Manager",
+            name: "Business Owner",
             business,
             stage: "lead",
-            value: 500,
+            value: 0,
             notes: phoneOnly
               ? `[barber] source: osm-overpass | city: ${city} | [phone-only] [needs-email-enrichment]`
               : `[barber] source: osm-overpass | city: ${city}`,
@@ -345,7 +379,12 @@ export async function runBossCycle() {
   revalidatePath("/barber-leads");
 }
 
-export async function runLeadRefreshOnly() {
+export async function runLeadRefreshOnly(formData: FormData) {
+  const confirm = String(formData.get("confirm") || "").trim();
+  if (confirm !== "RUN LEADS") {
+    return;
+  }
+
   const startedAt = new Date();
   const barber = await refreshBarberLeads();
 

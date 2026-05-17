@@ -1,3 +1,4 @@
+import { promises as fs } from "fs";
 import { bulkDeleteClientLeads, bulkUpdateClientStage, createClientLead, markInstagramDmSent, quickCaptureBarberLeads, quickImportFromPageDump, quickImportInstagramLeads } from "@/actions/tracker";
 import { prisma } from "@/lib/prisma";
 import { instagramUrl, normalizeInstagramHandle } from "@/lib/instagram";
@@ -86,6 +87,26 @@ export default async function CozyLeadsPage({
       default: return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
     }
   });
+
+  const stageCounts = (() => {
+    const counts: Record<string, number> = {};
+    for (const l of allLeads) {
+      counts[l.stage || "lead"] = (counts[l.stage || "lead"] || 0) + 1;
+    }
+    return counts;
+  })();
+  const totalStageCount = Object.values(stageCounts).reduce((a, b) => a + b, 0);
+
+  // Read inbox status file (written by inbox-reply-checker skill)
+  type InboxStatus = { unread_count: number; latest_subject: string; recent: Array<{ from: string; subject: string; date: string }> };
+  let inboxData: InboxStatus = { unread_count: 0, latest_subject: "", recent: [] };
+  try {
+    const raw = await fs.readFile(process.env.HOME + "/.hermes/inbox-status.json", "utf8");
+    inboxData = JSON.parse(raw);
+  } catch { /* haven't run yet */ }
+  const unreadCount = inboxData.unread_count ?? 0;
+  const latestReplySubject = inboxData.latest_subject ?? "";
+  const recentReplies: Array<{ from: string; subject: string; date: string }> = inboxData.recent?.slice(0, 5) ?? [];
 
   const totalValue = leads.reduce((sum, l) => sum + (l.value || 0), 0);
 

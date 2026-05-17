@@ -14,6 +14,8 @@ const PUBLIC_PATHS = new Set([
   "/cozy-leads",
   "/collab",
   "/cozy-boss",
+  "/projects",
+  "/command-center",
   "/cozy-booking",
   "/login",
   "/portal",
@@ -43,6 +45,7 @@ export function middleware(req: NextRequest) {
   if (pathname.startsWith("/cozy-leads/")) return NextResponse.next();
   if (pathname.startsWith("/cozy-booking/confirmed")) return NextResponse.next();
   if (pathname === "/api/barber-leads/export") return NextResponse.next();
+  if (pathname === "/api/cozy-leads/scout-intake") return NextResponse.next();
 
   const adminKey = process.env.SITE_ADMIN_KEY;
   if (!adminKey) {

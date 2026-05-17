@@ -51,6 +51,16 @@ export const agentTeam: AgentRole[] = [
     status: "active",
   },
   {
+    id: "brand-reviewer",
+    name: "Brand Reviewer Agent",
+    codename: "Lens",
+    mission: "Reviews images/posts for AK Marlowe + Cozy Digital against brand fit, readability, and conversion quality with strict fix-first feedback.",
+    cadence: "On demand",
+    outputs: ["Scorecards by post", "Top 3 priority fixes", "Launch-ready keep/revise/cut verdicts"],
+    handoffTo: ["builder"],
+    status: "active",
+  },
+  {
     id: "builder",
     name: "Builder Agent",
     codename: "Shipwright",

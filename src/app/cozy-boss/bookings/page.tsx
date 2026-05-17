@@ -17,7 +17,6 @@ export default async function CozyBossBookingsPage() {
               <p className="mt-1 text-sm text-zinc-300">Live appointment feed from cozy-booking form.</p>
             </div>
             <div className="flex gap-2">
-              <a href="/cozy-boss" className="btn">Back to Cozy Boss</a>
               <a href="/cozy-booking" className="btn btn-primary">Open Booking Page</a>
             </div>
           </div>

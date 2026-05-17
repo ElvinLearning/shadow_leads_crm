@@ -9,6 +9,13 @@ type JobFormState = {
   location: string;
   salary: string;
   link: string;
+  contactName: string;
+  contactRole: string;
+  contactEmail: string;
+  contactPhone: string;
+  appliedAt: string;
+  followUpAt: string;
+  interviewPrep: string;
   description: string;
   responsibilities: string;
   requirements: string;
@@ -22,6 +29,13 @@ const initialState: JobFormState = {
   location: "",
   salary: "",
   link: "",
+  contactName: "",
+  contactRole: "",
+  contactEmail: "",
+  contactPhone: "",
+  appliedAt: "",
+  followUpAt: "",
+  interviewPrep: "",
   description: "",
   responsibilities: "",
   requirements: "",
@@ -107,6 +121,20 @@ export default function AddJobForm() {
           {msg ? <span className="text-zinc-400">{msg}</span> : <span className="text-zinc-500">Tip: manual cleanup is normal after autofill.</span>}
         </div>
       </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input className="input" name="contactName" placeholder="Company contact / recruiter" value={form.contactName} onChange={(e) => setForm({ ...form, contactName: e.target.value })} />
+        <input className="input" name="contactRole" placeholder="Contact title / team" value={form.contactRole} onChange={(e) => setForm({ ...form, contactRole: e.target.value })} />
+        <input className="input" name="contactEmail" placeholder="Contact email" value={form.contactEmail} onChange={(e) => setForm({ ...form, contactEmail: e.target.value })} />
+        <input className="input" name="contactPhone" placeholder="Contact phone" value={form.contactPhone} onChange={(e) => setForm({ ...form, contactPhone: e.target.value })} />
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input className="input" type="date" name="appliedAt" value={form.appliedAt} onChange={(e) => setForm({ ...form, appliedAt: e.target.value })} />
+        <input className="input" type="date" name="followUpAt" value={form.followUpAt} onChange={(e) => setForm({ ...form, followUpAt: e.target.value })} />
+      </div>
+
+      <textarea className="input" name="interviewPrep" placeholder="Interview prep notes / questions / stories" rows={3} value={form.interviewPrep} onChange={(e) => setForm({ ...form, interviewPrep: e.target.value })} />
 
       <div className="grid gap-3 sm:grid-cols-2">
         <input className="input" name="company" placeholder="Company" required value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} />

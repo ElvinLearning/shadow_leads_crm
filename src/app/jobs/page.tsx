@@ -44,13 +44,27 @@ export default async function JobsPage() {
                       <div>
                         <p className="font-medium text-zinc-100">{job.role} · {job.company}</p>
                         <p className="text-xs text-zinc-400">{job.stage} · {job.location || "location tbd"}</p>
+                        <p className="text-xs text-zinc-500">
+                          {job.contactName ? `contact: ${job.contactName}` : "no contact yet"}
+                          {job.followUpAt ? ` · follow-up ${new Date(job.followUpAt).toLocaleDateString()}` : ""}
+                        </p>
                       </div>
                       <span className={`rounded-full px-2 py-0.5 text-xs ${job.win.band === "high" ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/30" : job.win.band === "medium" ? "bg-yellow-500/20 text-yellow-200 border border-yellow-400/30" : "bg-zinc-700/30 text-zinc-200 border border-zinc-500/30"}`}>
                         {job.win.score}%
                       </span>
                     </div>
-                    <div className="mt-2 flex justify-end">
-                      <Link href={`/jobs/${job.id}`} className="btn">Open</Link>
+                    <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                      <form action={updateJobStage}>
+                        <input type="hidden" name="id" value={job.id} />
+                        <input type="hidden" name="stage" value="applied" />
+                        <button className="btn w-full" type="submit">Applied</button>
+                      </form>
+                      <form action={updateJobStage}>
+                        <input type="hidden" name="id" value={job.id} />
+                        <input type="hidden" name="stage" value="interview" />
+                        <button className="btn w-full" type="submit">Interview</button>
+                      </form>
+                      <Link href={`/jobs/${job.id}`} className="btn w-full text-center">Open</Link>
                     </div>
                   </div>
                 ))

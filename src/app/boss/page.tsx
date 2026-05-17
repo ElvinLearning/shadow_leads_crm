@@ -21,8 +21,9 @@ export default async function BossPage() {
             <form action={runBossCycle}>
               <button className="btn btn-primary" type="submit">GO · Run Full Cycle</button>
             </form>
-            <form action={runLeadRefreshOnly}>
-              <button className="btn" type="submit">Find New Leads</button>
+            <form action={runLeadRefreshOnly} className="flex items-center gap-2">
+              <input name="confirm" className="input" placeholder="RUN LEADS" />
+              <button className="btn" type="submit">Run Lead Scraper</button>
             </form>
           </div>
         </div>

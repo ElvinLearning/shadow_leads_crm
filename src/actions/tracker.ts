@@ -3,16 +3,33 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { promises as fs } from "fs";
 
 function clean(v: FormDataEntryValue | null) {
   return String(v ?? "").trim();
 }
 
-function appendContactedNote(existing?: string | null) {
-  const stamp = `Contacted: ${new Date().toISOString()}`;
-  const base = String(existing || "").trim();
-  return base ? `${base}\n${stamp}` : stamp;
+function parseOptionalDate(value: string) {
+  if (!value) return null;
+  const date = new Date(`${value}T12:00:00Z`);
+  return Number.isNaN(date.getTime()) ? null : date;
 }
+
+const WORKSPACE_ROOT = "/Users/cozykace/.openclaw/workspace";
+const PROJECTS_ROOT = `${WORKSPACE_ROOT}/projects`;
+const SKILLS_ROOT = `${WORKSPACE_ROOT}/skills`;
+const FOLDERS_PATH = `${PROJECTS_ROOT}/folders.json`;
+
+type FolderItem = { id: string; name: string; path: string };
+
+function slugify(value: string) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+}
+
 
 function isValidEmail(email?: string | null) {
   if (!email) return false;
@@ -43,6 +60,13 @@ export async function createJob(formData: FormData) {
   const salary = clean(formData.get("salary")) || null;
   const link = clean(formData.get("link")) || null;
   const notes = clean(formData.get("notes")) || null;
+  const contactName = clean(formData.get("contactName")) || null;
+  const contactRole = clean(formData.get("contactRole")) || null;
+  const contactEmail = clean(formData.get("contactEmail")) || null;
+  const contactPhone = clean(formData.get("contactPhone")) || null;
+  const appliedAt = stage === "discovered" ? null : parseOptionalDate(clean(formData.get("appliedAt"))) || new Date();
+  const followUpAt = parseOptionalDate(clean(formData.get("followUpAt")));
+  const interviewPrep = clean(formData.get("interviewPrep")) || null;
   const description = clean(formData.get("description")) || null;
   const responsibilities = clean(formData.get("responsibilities")) || null;
   const requirements = clean(formData.get("requirements")) || null;
@@ -57,6 +81,13 @@ export async function createJob(formData: FormData) {
     salary,
     link,
     notes,
+    contactName,
+    contactRole,
+    contactEmail,
+    contactPhone,
+    appliedAt,
+    followUpAt,
+    interviewPrep,
     description,
     responsibilities,
     requirements,
@@ -85,7 +116,15 @@ export async function updateJobStage(formData: FormData) {
   const stage = clean(formData.get("stage"));
   if (!id || !stage) return;
 
-  await prisma.jobApplication.update({ where: { id }, data: { stage } });
+  const current = await prisma.jobApplication.findUnique({ where: { id }, select: { appliedAt: true } });
+  await prisma.jobApplication.update({
+    where: { id },
+    data: {
+      stage,
+      ...(stage === "applied" && !current?.appliedAt ? { appliedAt: new Date() } : {}),
+      ...(stage === "interview" && !current?.appliedAt ? { appliedAt: new Date() } : {}),
+    },
+  });
   revalidatePath("/jobs");
   revalidatePath(`/jobs/${id}`);
   revalidatePath("/dashboard");
@@ -102,6 +141,13 @@ export async function updateJobDetails(formData: FormData) {
     location: clean(formData.get("location")) || null,
     salary: clean(formData.get("salary")) || null,
     link: clean(formData.get("link")) || null,
+    appliedAt: parseOptionalDate(clean(formData.get("appliedAt"))),
+    followUpAt: parseOptionalDate(clean(formData.get("followUpAt"))),
+    contactName: clean(formData.get("contactName")) || null,
+    contactRole: clean(formData.get("contactRole")) || null,
+    contactEmail: clean(formData.get("contactEmail")) || null,
+    contactPhone: clean(formData.get("contactPhone")) || null,
+    interviewPrep: clean(formData.get("interviewPrep")) || null,
     description: clean(formData.get("description")) || null,
     responsibilities: clean(formData.get("responsibilities")) || null,
     requirements: clean(formData.get("requirements")) || null,
@@ -132,6 +178,7 @@ export async function deleteJob(formData: FormData) {
   if (confirmText !== "DELETE") return;
 
   await prisma.draftItem.deleteMany({ where: { kind: "job_resume", sourceId: id } });
+  await prisma.draftItem.deleteMany({ where: { kind: "job_cover_letter", sourceId: id } });
   await prisma.jobApplication.delete({ where: { id } });
 
   revalidatePath("/jobs");
@@ -190,22 +237,25 @@ export async function createClientLead(formData: FormData) {
 export async function updateClientStage(formData: FormData) {
   const id = clean(formData.get("id"));
   const stage = clean(formData.get("stage"));
+  const returnTo = clean(formData.get("returnTo")) || `/cozy-leads/${id}`;
   if (!id || !stage) return;
 
-  const current = await prisma.clientLead.findUnique({ where: { id }, select: { notes: true } });
+  const current = await prisma.clientLead.findUnique({ where: { id }, select: { igDmSentAt: true } });
   await prisma.clientLead.update({
     where: { id },
     data: {
       stage,
-      ...(stage === "contacted" ? { notes: appendContactedNote(current?.notes) } : {}),
+      ...(stage === "contacted" && !current?.igDmSentAt ? { igDmSentAt: new Date() } : {}),
     },
   });
   revalidatePath("/clients");
   revalidatePath(`/clients/${id}`);
   revalidatePath("/barber-leads");
   revalidatePath("/cozy-leads");
+  revalidatePath(`/cozy-leads/${id}`);
   revalidatePath("/dashboard");
   revalidatePath("/inbox");
+  redirect(`${returnTo}?stageSaved=1`);
 }
 
 export async function updateClientDetails(formData: FormData) {
@@ -215,9 +265,13 @@ export async function updateClientDetails(formData: FormData) {
   const returnTo = clean(formData.get("returnTo")) || `/cozy-leads/${id}`;
   const value = Number(formData.get("value") || 0);
 
+  const rawPriority = clean(formData.get("priority")).toLowerCase();
+  const priority = rawPriority === "high" || rawPriority === "low" ? rawPriority : "medium";
+
   const data = {
     name: clean(formData.get("name")),
     business: clean(formData.get("business")),
+    priority,
     value: value > 0 ? value : null,
     contactEmail: clean(formData.get("contactEmail")) || null,
     contactPhone: clean(formData.get("contactPhone")) || null,
@@ -239,6 +293,7 @@ export async function updateClientDetails(formData: FormData) {
           name = ${data.name},
           business = ${data.business},
           value = ${data.value},
+          priority = ${data.priority},
           contactEmail = ${data.contactEmail},
           contactPhone = ${data.contactPhone},
           website = ${data.website},
@@ -269,6 +324,76 @@ export async function updateClientDetails(formData: FormData) {
   redirect(`${returnTo}?saved=1`);
 }
 
+export async function createLeadProjectFolder(formData: FormData) {
+  const id = clean(formData.get("id"));
+  if (!id) return;
+
+  const lead = await prisma.clientLead.findUnique({ where: { id } });
+  if (!lead) return;
+
+  const folderId = slugify(lead.business) || slugify(lead.name);
+  if (!folderId) return;
+
+  const folderName = `${(lead.business || lead.name || folderId).trim()} Workspace`;
+  const projectPath = `${PROJECTS_ROOT}/${folderId}`;
+  const skillPath = `${SKILLS_ROOT}/${folderId}`;
+
+  await fs.mkdir(projectPath, { recursive: true });
+  await fs.mkdir(skillPath, { recursive: true });
+
+  const tasksPath = `${projectPath}/TASKS.json`;
+  const skillFile = `${skillPath}/SKILL.md`;
+
+  try {
+    await fs.access(tasksPath);
+  } catch {
+    const tasks = {
+      project: folderId,
+      status: "new-lead",
+      lead: {
+        name: lead.name,
+        business: lead.business,
+        source: "cozy-leads",
+      },
+      phases: [
+        {
+          id: "phase-1",
+          name: "Lead Qualification",
+          due: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+          tasks: [
+            { id: "t1", owner: "you", status: "todo", task: "Confirm goals, urgency, and current offer" },
+            { id: "t2", owner: "you", status: "todo", task: "Book discovery call" },
+            { id: "t3", owner: "both", status: "todo", task: "Define top bottlenecks and success metric" },
+          ],
+        },
+      ],
+    };
+    await fs.writeFile(tasksPath, `${JSON.stringify(tasks, null, 2)}\n`, "utf8");
+  }
+
+  try {
+    await fs.access(skillFile);
+  } catch {
+    const skill = `# ${folderId}\n\n## Purpose\nOperate the ${lead.business || lead.name} workspace from lead qualification through close.\n\n## Working Rules\n1. Always check \`projects/${folderId}/TASKS.json\` first.\n2. Keep actions practical and tied to revenue outcomes.\n3. Assign owner and next step for each task.\n`;
+    await fs.writeFile(skillFile, skill, "utf8");
+  }
+
+  let folders: FolderItem[] = [];
+  try {
+    folders = JSON.parse(await fs.readFile(FOLDERS_PATH, "utf8")) as FolderItem[];
+  } catch {
+    folders = [];
+  }
+
+  if (!folders.find((f) => f.id === folderId)) {
+    folders.push({ id: folderId, name: folderName, path: projectPath });
+    await fs.writeFile(FOLDERS_PATH, `${JSON.stringify(folders, null, 2)}\n`, "utf8");
+  }
+
+  revalidatePath("/projects");
+  revalidatePath("/cozy-leads");
+}
+
 export async function deleteClientLead(formData: FormData) {
   const id = clean(formData.get("id"));
   if (!id) return;
@@ -293,13 +418,14 @@ export async function bulkUpdateClientStage(formData: FormData) {
   if (!ids.length || !stage) return;
 
   if (stage === "contacted") {
-    const rows = await prisma.clientLead.findMany({ where: { id: { in: ids } }, select: { id: true, notes: true } });
-    for (const row of rows) {
-      await prisma.clientLead.update({
-        where: { id: row.id },
-        data: { stage, notes: appendContactedNote(row.notes) },
-      });
-    }
+    await prisma.clientLead.updateMany({
+      where: { id: { in: ids }, igDmSentAt: null },
+      data: { stage, igDmSentAt: new Date() },
+    });
+    await prisma.clientLead.updateMany({
+      where: { id: { in: ids }, NOT: { igDmSentAt: null } },
+      data: { stage },
+    });
   } else {
     await prisma.clientLead.updateMany({ where: { id: { in: ids } }, data: { stage } });
   }
@@ -348,7 +474,7 @@ export async function quickCaptureBarberLeads(formData: FormData) {
 
     const [businessRaw, nameRaw, emailRaw, websiteRaw, phoneRaw] = parts.map((p) => String(p || "").trim());
     const business = businessRaw;
-    const name = nameRaw || "Owner/Manager";
+    const name = nameRaw || "Business Owner";
     const email = (emailRaw || "").toLowerCase();
     const website = websiteRaw || null;
     const phone = phoneRaw || null;
@@ -368,7 +494,7 @@ export async function quickCaptureBarberLeads(formData: FormData) {
         name,
         business,
         stage: "lead",
-        value: 500,
+        value: 0,
         notes: "[barber] source: quick-capture",
         contactEmail: email,
         contactPhone: phone,
@@ -485,10 +611,10 @@ export async function quickImportInstagramLeads(formData: FormData) {
     try {
       await prisma.clientLead.create({
         data: {
-          name: "Owner/Manager",
+          name: "Business Owner",
           business,
           stage: "lead",
-          value: 500,
+          value: 0,
           notes: notes ? `[instagram-import @${handle}] ${notes}` : `[instagram-import @${handle}] needs enrichment`,
           instagramHandle: handle,
           source: "instagram",
@@ -497,10 +623,10 @@ export async function quickImportInstagramLeads(formData: FormData) {
     } catch {
       await prisma.clientLead.create({
         data: {
-          name: "Owner/Manager",
+          name: "Business Owner",
           business,
           stage: "lead",
-          value: 500,
+          value: 0,
           notes: notes ? `[instagram-import @${handle}] ${notes}` : `[instagram-import @${handle}] needs enrichment`,
           source: "instagram",
         },
@@ -553,10 +679,10 @@ export async function quickImportFromPageDump(formData: FormData) {
 
     await prisma.clientLead.create({
       data: {
-        name: "Owner/Manager",
+        name: "Business Owner",
         business,
         stage: "lead",
-        value: 500,
+        value: 0,
         notes: `[page-dump] auto-parsed${igHandle ? ` @${igHandle}` : ""}`,
         contactEmail: email || null,
         contactPhone: phone || null,
@@ -595,7 +721,7 @@ export async function createWeeklyReview(formData: FormData) {
 }
 
 export async function createPublicLeadInquiry(formData: FormData) {
-  const name = clean(formData.get("name")) || "Owner/Manager";
+  const name = clean(formData.get("name")) || "Business Owner";
   const business = clean(formData.get("business"));
   const contactEmail = clean(formData.get("contactEmail")) || null;
   const contactPhone = clean(formData.get("contactPhone")) || null;
@@ -616,7 +742,7 @@ export async function createPublicLeadInquiry(formData: FormData) {
       contactPhone,
       website,
       source: "public-site",
-      value: 500,
+      value: 0,
     },
   });
 

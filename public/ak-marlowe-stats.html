@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AK Marlowe — Stats Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg-deep: #0a1220;
+    --bg: #0f1a2e;
+    --surface: #1a2942;
+    --surface-2: #233354;
+    --surface-3: #2c3f63;
+    --line: #2a3a5c;
+    --line-2: #3a4d70;
+    --gold: #d4a445;
+    --gold-bright: #e8b94f;
+    --gold-deep: #8a6a26;
+    --orange: #e8772b;
+    --orange-bright: #ff8a3d;
+    --purple: #9b6ef3;
+    --purple-bright: #b48cff;
+    --teal: #4ECDC4;
+    --pink: #ff6b9e;
+    --green: #6dd47e;
+    --red: #ff5b6e;
+    --cream: #f5ebd9;
+    --cream-2: #d4c5a8;
+    --cream-3: #a89878;
+    --text-faint: #5a6a8a;
+    --shadow-lg: 0 24px 60px rgba(0,0,0,0.6);
+    --glow-gold: 0 0 32px rgba(212,164,69,0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg-deep);
+    color: var(--cream);
+    font-family: 'Geist', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 0%, rgba(212,164,69,0.08), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 10%, rgba(232,119,43,0.05), transparent 60%),
+      var(--bg-deep);
+    background-attachment: fixed;
+    position: relative;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1, 0 0 0 0 1, 0 0 0 0 1, 0 0 0 0.6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    mix-blend-mode: overlay;
+  }
+  ::selection { background: var(--gold); color: var(--bg-deep); }
+
+  .app {
+    position: relative; z-index: 2;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    border-right: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(26,41,66,0.6) 0%, rgba(15,26,46,0.4) 100%);
+    backdrop-filter: blur(12px);
+    padding: 32px 22px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .brand { margin-bottom: 28px; }
+  .brand-mark { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .brand-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-deep) 100%);
+    display: grid; place-items: center;
+    box-shadow: 0 0 20px rgba(212,164,69,0.3);
+    flex-shrink: 0;
+  }
+  .brand-icon svg { color: var(--bg-deep); width: 18px; height: 18px; }
+  .brand-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--cream);
+  }
+  .brand-title em { font-style: italic; color: var(--gold-bright); }
+  .brand-tag {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--cream-3);
+    margin-top: 6px;
+    margin-left: 48px;
+  }
+  .nav-label {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 12px 0 10px;
+    padding-left: 4px;
+  }
+  .nav-item {
+    display: flex; align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--cream-2);
+    margin-bottom: 3px;
+    font-size: 13.5px;
+    font-weight: 500;
+    border: 1px solid transparent;
+    background: transparent;
+    width: 100%; text-align: left;
+    font-family: inherit;
+  }
+  .nav-item:hover { background: var(--surface); color: var(--cream); }
+  .nav-item.active {
+    background: linear-gradient(135deg, rgba(212,164,69,0.12), rgba(232,119,43,0.04));
+    color: var(--cream);
+    border-color: var(--line-2);
+  }
+  .nav-icon { width: 16px; height: 16px; color: var(--cream-3); flex-shrink: 0; }
+  .nav-item.active .nav-icon { color: var(--gold-bright); }
+  .nav-count {
+    margin-left: auto;
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    color: var(--cream-3);
+    background: var(--surface-2);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .nav-item.active .nav-count {
+    color: var(--gold-bright);
+    background: rgba(212,164,69,0.15);
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 10px;
+    color: var(--text-faint);
+    line-height: 1.7;
+  }
+
+  /* MAIN */
+  .main { padding: 40px 48px 80px; max-width: 1280px; }
+  .view { animation: fadeUp 0.4s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .page-head { margin-bottom: 32px; }
+  .page-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .page-eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--gold); }
+  .page-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 56px;
+    line-height: 1.02;
+    letter-spacing: -0.5px;
+    margin-bottom: 14px;
+  }
+  .page-title em { font-style: italic; color: var(--gold-bright); }
+  .page-sub {
+    color: var(--cream-2);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 680px;
+  }
+
+  /* DASHBOARD KPI CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(circle at 100% 0%, var(--accent), transparent 60%);
+    opacity: 0.08;
+    pointer-events: none;
+  }
+  .kpi-card.gold { --accent: var(--gold); }
+  .kpi-card.purple { --accent: var(--purple); }
+  .kpi-card.orange { --accent: var(--orange); }
+  .kpi-card.teal { --accent: var(--teal); }
+  .kpi-card.green { --accent: var(--green); }
+  .kpi-card.pink { --accent: var(--pink); }
+  .kpi-label {
+    font-size: 9.5px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--cream-3);
+    margin-bottom: 10px;
+  }
+  .kpi-value {
+    font-family: 'Instrument Serif', serif;
+    font-size: 36px;
+    line-height: 1;
+    letter-spacing: -1px;
+    color: var(--cream);
+  }
+  .kpi-card.gold .kpi-value { color: var(--gold-bright); }
+  .kpi-card.purple .kpi-value { color: var(--purple-bright); }
+  .kpi-card.orange .kpi-value { color: var(--orange-bright); }
+  .kpi-card.teal .kpi-value { color: var(--teal); }
+  .kpi-card.green .kpi-value { color: var(--green); }
+  .kpi-card.pink .kpi-value { color: var(--pink); }
+  .kpi-delta {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10.5px;
+    color: var(--cream-3);
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .kpi-delta.up { color: var(--green); }
+  .kpi-delta.down { color: var(--red); }
+
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px 24px;
+  }
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 16px;
+  }
+  .chart-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    color: var(--cream);
+  }
+  .chart-title em { font-style: italic; color: var(--gold-bright); }
+  .chart-meta {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--cream-3);
+    text-transform: uppercase;
+  }
+  .chart-canvas-wrap { position: relative; height: 240px; }
+
+  /* SECTIONS */
+  .section { margin-bottom: 36px; }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .section-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 26px;
+    line-height: 1;
+  }
+  .section-title em { font-style: italic; color: var(--gold-bright); }
+  .section-meta {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cream-3);
+  }
+
+  /* FORMS */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+  }
+  .form-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .form-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 720px) {
+    .form-grid, .form-grid.cols-3, .form-grid.cols-2 { grid-template-columns: 1fr; }
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field-label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--cream-3);
+    font-weight: 500;
+  }
+  .input, .select, .textarea {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: var(--cream);
+    font-family: 'Geist Mono', monospace;
+    font-size: 13.5px;
+    transition: all 0.2s;
+    width: 100%;
+  }
+  .input:focus, .select:focus, .textarea:focus {
+    outline: none;
+    border-color: var(--gold-deep);
+    box-shadow: 0 0 0 3px rgba(212,164,69,0.1);
+    background: var(--bg-deep);
+  }
+  .textarea {
+    resize: vertical;
+    min-height: 60px;
+    font-family: 'Geist', sans-serif;
+    line-height: 1.5;
+  }
+  .select { appearance: none; cursor: pointer;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a89878' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 11px 22px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.02em;
+  }
+  .btn svg { width: 14px; height: 14px; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--cream-2);
+    border-color: var(--line-2);
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold-bright); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--orange) 100%);
+    color: var(--bg-deep);
+    box-shadow: 0 6px 20px rgba(212,164,69,0.25);
+  }
+  .btn-primary:hover { transform: translateY(-1px); }
+  .btn-danger {
+    background: transparent;
+    color: var(--red);
+    border-color: rgba(255,91,110,0.3);
+  }
+  .btn-danger:hover { background: rgba(255,91,110,0.1); }
+
+  /* DATA TABLE */
+  .data-table {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .data-table-scroll { overflow-x: auto; }
+  .data-table table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+  }
+  .data-table th {
+    background: var(--bg-deep);
+    color: var(--cream-3);
+    text-align: left;
+    padding: 14px 18px;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+    color: var(--cream);
+    vertical-align: top;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--surface-2); }
+  .data-table .num {
+    font-family: 'Geist Mono', monospace;
+    color: var(--cream-2);
+    text-align: right;
+  }
+  .data-table .currency { color: var(--gold-bright); }
+  .data-table .date { color: var(--cream-3); font-family: 'Geist Mono', monospace; font-size: 12px; }
+  .data-table .platform-tag {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: 'Geist Mono', monospace;
+    background: var(--surface-3);
+    color: var(--cream);
+  }
+  .data-table .platform-tag.amazon { background: rgba(232,119,43,0.15); color: var(--orange-bright); }
+  .data-table .platform-tag.etsy { background: rgba(232,119,43,0.15); color: var(--orange-bright); }
+  .data-table .platform-tag.shopify { background: rgba(109,212,126,0.15); color: var(--green); }
+  .data-table .platform-tag.gumroad { background: rgba(155,110,243,0.15); color: var(--purple-bright); }
+  .data-table .platform-tag.bn { background: rgba(78,205,196,0.15); color: var(--teal); }
+  .data-table .platform-tag.instagram { background: rgba(255,107,158,0.15); color: var(--pink); }
+  .data-table .platform-tag.facebook { background: rgba(155,110,243,0.15); color: var(--purple-bright); }
+  .data-table .row-action {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--cream-3);
+    padding: 5px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .data-table .row-action:hover {
+    color: var(--red);
+    border-color: rgba(255,91,110,0.3);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--cream-3);
+  }
+  .empty-state-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    color: var(--cream-2);
+    margin-bottom: 8px;
+  }
+  .empty-state-text {
+    font-size: 13px;
+    color: var(--cream-3);
+    line-height: 1.6;
+  }
+
+  /* EXPORT */
+  .export-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 18px;
+  }
+  .export-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .export-btn {
+    padding: 18px 20px;
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--cream);
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .export-btn:hover {
+    border-color: var(--gold-bright);
+    background: var(--bg-deep);
+    transform: translateY(-2px);
+  }
+  .export-btn .icon {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-deep) 100%);
+    display: grid; place-items: center;
+    color: var(--bg-deep);
+    margin-bottom: 12px;
+  }
+  .export-btn .title {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .export-btn .desc {
+    font-size: 12px;
+    color: var(--cream-3);
+    line-height: 1.5;
+  }
+
+  .ai-prompt-block {
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 22px;
+    color: var(--cream-2);
+    font-family: 'Geist Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    max-height: 380px;
+    overflow-y: auto;
+    position: relative;
+  }
+  .ai-prompt-block code {
+    color: var(--gold-bright);
+  }
+
+  .checklist-item {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .checklist-item .num {
+    font-family: 'Instrument Serif', serif;
+    font-size: 24px;
+    color: var(--gold-bright);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .checklist-item .content { flex: 1; }
+  .checklist-item .label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--cream);
+    margin-bottom: 3px;
+  }
+  .checklist-item .where {
+    font-size: 12px;
+    color: var(--cream-3);
+    line-height: 1.5;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--surface-2);
+    border: 1px solid var(--gold-deep);
+    border-radius: 12px;
+    padding: 14px 20px;
+    color: var(--cream);
+    font-size: 14px;
+    box-shadow: var(--shadow-lg), var(--glow-gold);
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: toastIn 0.3s ease;
+  }
+  @keyframes toastIn {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .toast.fade-out { animation: toastOut 0.3s ease forwards; }
+  @keyframes toastOut { to { transform: translateY(20px); opacity: 0; } }
+  .toast svg { color: var(--gold-bright); }
+
+  @media (max-width: 1024px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { position: relative; height: auto; }
+    .main { padding: 28px 20px 60px; }
+    .page-title { font-size: 36px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .chart-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <polyline points="9 12 11 14 15 10"/>
+          </svg>
+        </div>
+        <div><div class="brand-title">AK <em>Marlowe</em></div></div>
+      </div>
+      <div class="brand-tag">Stats Tracker</div>
+    </div>
+
+    <div class="nav-label">Overview</div>
+    <button class="nav-item active" data-route="dashboard">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </button>
+
+    <div class="nav-label">Track</div>
+    <button class="nav-item" data-route="snapshots">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Daily Snapshots
+      <span class="nav-count" id="cntSnapshots">0</span>
+    </button>
+    <button class="nav-item" data-route="posts">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      Post Performance
+      <span class="nav-count" id="cntPosts">0</span>
+    </button>
+    <button class="nav-item" data-route="sales">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Sales Log
+      <span class="nav-count" id="cntSales">0</span>
+    </button>
+    <button class="nav-item" data-route="ads">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+      Ad Campaigns
+      <span class="nav-count" id="cntAds">0</span>
+    </button>
+    <button class="nav-item" data-route="reviews">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Reviews
+      <span class="nav-count" id="cntReviews">0</span>
+    </button>
+
+    <div class="nav-label">Tools</div>
+    <button class="nav-item" data-route="guide">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      Where to Find Data
+    </button>
+    <button class="nav-item" data-route="export">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export for AI
+    </button>
+
+    <div class="sidebar-footer">
+      All data lives in your browser. Export regularly to keep a backup. Built for clarity, not bloat.
+    </div>
+  </aside>
+
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+/* =====================================================================
+ *  DATA STORE
+ * ===================================================================== */
+const STORAGE_KEY = "akmarlowe-stats-tracker-v1";
+const IMPORTED_SNAPSHOTS = [
+  {
+    id: "kdp-may-2026-import",
+    date: "2026-05-01",
+    amazonSales: 0,
+    kuPages: 0,
+    notes: "Imported from KDP Dashboard (May 2026 summary): 0 net units sold across eBook/paperback/hardcover, 0 KENP read, 0 royalties."
+  }
+];
+
+const IMPORTED_ADS = [
+  {
+    id: "meta-ads-2026-05-01_to_2026-05-09-import",
+    date: "2026-05-09",
+    campaign: "Meta Ads (imported summary)",
+    objective: "traffic",
+    spend: 35.13,
+    impressions: 3925,
+    clicks: 345,
+    conversions: 0,
+    revenue: 0,
+    notes: "Imported CSV range 2026-05-01 to 2026-05-09. Reach: 3576. CPC (all): $0.1018."
+  },
+  {
+    id: "meta-ads-too-smart-to-scam-2026-05-09-import",
+    date: "2026-05-09",
+    campaign: "Too Smart to Scam — Amazon Traffic — May 2026",
+    objective: "traffic",
+    spend: 34.27,
+    impressions: 3836,
+    clicks: 341,
+    conversions: 0,
+    revenue: 0,
+    notes: "Ad: Too Smart to Scam — Stat Graphic — V1. Reach: 3504. CPC (all): $0.1005."
+  },
+  {
+    id: "meta-ads-card-pack-2026-05-09-import",
+    date: "2026-05-09",
+    campaign: "Card Pack — Emotional — May 2026",
+    objective: "sales",
+    spend: 0.86,
+    impressions: 89,
+    clicks: 4,
+    conversions: 0,
+    revenue: 0,
+    notes: "Ad: She Raised You Now Protect Her. Reach: 77. CPC (all): $0.2150."
+  }
+];
+
+let state = {
+  route: "dashboard",
+  snapshots: [],   // daily numerical state
+  posts: [],       // individual post performance
+  sales: [],       // individual sales
+  ads: [],         // ad daily entries
+  reviews: []      // customer reviews
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) state = { ...state, ...JSON.parse(saved) };
+  } catch (e) {}
+
+  // Merge imported snapshots (dedupe by id/date) so file updates appear automatically.
+  try {
+    const existing = state.snapshots || [];
+    const has = new Set(existing.map(s => `${s.id || ""}|${s.date || ""}`));
+    for (const snap of IMPORTED_SNAPSHOTS) {
+      const key = `${snap.id || ""}|${snap.date || ""}`;
+      if (!has.has(key)) existing.push(snap);
+    }
+    state.snapshots = existing;
+
+    const legacyAdImportIds = new Set([
+      "meta-ads-2026-05-01_to_2026-05-08-import"
+    ]);
+    const existingAds = (state.ads || []).filter(a => !legacyAdImportIds.has(a?.id));
+    const hasAds = new Set(existingAds.map(a => `${a.id || ""}|${a.date || ""}|${a.campaign || ""}`));
+    for (const ad of IMPORTED_ADS) {
+      const key = `${ad.id || ""}|${ad.date || ""}|${ad.campaign || ""}`;
+      if (!hasAds.has(key)) existingAds.push(ad);
+    }
+    state.ads = existingAds;
+
+    saveState();
+  } catch (e) {}
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
+}
+function uid() { return Math.random().toString(36).slice(2, 11); }
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+
+/* =====================================================================
+ *  RENDER
+ * ===================================================================== */
+function render() {
+  document.querySelectorAll(".nav-item").forEach(el => {
+    el.classList.toggle("active", el.dataset.route === state.route);
+  });
+  document.getElementById("cntSnapshots").textContent = state.snapshots.length;
+  document.getElementById("cntPosts").textContent = state.posts.length;
+  document.getElementById("cntSales").textContent = state.sales.length;
+  document.getElementById("cntAds").textContent = state.ads.length;
+  document.getElementById("cntReviews").textContent = state.reviews.length;
+
+  const main = document.getElementById("main");
+  if (state.route === "dashboard") main.innerHTML = renderDashboard();
+  else if (state.route === "snapshots") main.innerHTML = renderSnapshots();
+  else if (state.route === "posts") main.innerHTML = renderPosts();
+  else if (state.route === "sales") main.innerHTML = renderSales();
+  else if (state.route === "ads") main.innerHTML = renderAds();
+  else if (state.route === "reviews") main.innerHTML = renderReviews();
+  else if (state.route === "guide") main.innerHTML = renderGuide();
+  else if (state.route === "export") main.innerHTML = renderExport();
+
+  attachHandlers();
+
+  // Render charts after DOM is ready
+  if (state.route === "dashboard") setTimeout(() => renderCharts(), 50);
+}
+
+/* =====================================================================
+ *  DASHBOARD
+ * ===================================================================== */
+function renderDashboard() {
+  const latest = state.snapshots[state.snapshots.length - 1] || {};
+  const prior = state.snapshots[state.snapshots.length - 2] || {};
+
+  const totalSales = state.sales.reduce((s, x) => s + (parseFloat(x.gross) || 0), 0);
+  const totalNet = state.sales.reduce((s, x) => s + (parseFloat(x.net) || 0), 0);
+  const totalAdSpend = state.ads.reduce((s, x) => s + (parseFloat(x.spend) || 0), 0);
+  const totalAdRevenue = state.ads.reduce((s, x) => s + (parseFloat(x.revenue) || 0), 0);
+  const totalUnits = state.sales.reduce((s, x) => s + (parseInt(x.qty) || 1), 0);
+  const roas = totalAdSpend > 0 ? (totalAdRevenue / totalAdSpend).toFixed(2) : "0.00";
+  const totalReach = state.posts.reduce((s, x) => s + (parseInt(x.reach) || 0), 0);
+  const avgRating = state.reviews.length > 0
+    ? (state.reviews.reduce((s, x) => s + (parseInt(x.rating) || 0), 0) / state.reviews.length).toFixed(1)
+    : "—";
+
+  const snapsByDate = [...state.snapshots].sort((a,b) => b.date.localeCompare(a.date));
+  const socialSnaps = snapsByDate.filter(s => Number.isFinite(Number(s.igFollowers)) || Number.isFinite(Number(s.fbFollowers)));
+  const latestSocial = socialSnaps[0] || {};
+  const priorSocial = socialSnaps[1] || {};
+
+  const igFollowers = Number.isFinite(Number(latestSocial.igFollowers)) ? Number(latestSocial.igFollowers) : 0;
+  const fbFollowers = Number.isFinite(Number(latestSocial.fbFollowers)) ? Number(latestSocial.fbFollowers) : 0;
+  const igDelta = igFollowers - (Number.isFinite(Number(priorSocial.igFollowers)) ? Number(priorSocial.igFollowers) : 0);
+  const fbDelta = fbFollowers - (Number.isFinite(Number(priorSocial.fbFollowers)) ? Number(priorSocial.fbFollowers) : 0);
+
+  return `
+    <div class="view">
+      <div class="page-head">
+        <div class="page-eyebrow">All-Time Overview</div>
+        <h1 class="page-title">Where AK Marlowe <em>stands.</em></h1>
+        <p class="page-sub">Every number that matters, in one place. Update daily snapshots after your morning coffee. Log sales, ads, and reviews as they come in. Export anytime to feed any AI for analysis.</p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card gold">
+          <div class="kpi-label">Total Revenue</div>
+          <div class="kpi-value">$${totalSales.toFixed(2)}</div>
+          <div class="kpi-delta">${totalUnits} units · ${state.sales.length} orders</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">Net Revenue</div>
+          <div class="kpi-value">$${totalNet.toFixed(2)}</div>
+          <div class="kpi-delta">After platform fees</div>
+        </div>
+        <div class="kpi-card pink">
+          <div class="kpi-label">IG Followers</div>
+          <div class="kpi-value">${igFollowers.toLocaleString()}</div>
+          <div class="kpi-delta ${igDelta > 0 ? 'up' : igDelta < 0 ? 'down' : ''}">${igDelta > 0 ? '+' : ''}${igDelta} since last snapshot</div>
+        </div>
+        <div class="kpi-card purple">
+          <div class="kpi-label">FB Followers</div>
+          <div class="kpi-value">${fbFollowers.toLocaleString()}</div>
+          <div class="kpi-delta ${fbDelta > 0 ? 'up' : fbDelta < 0 ? 'down' : ''}">${fbDelta > 0 ? '+' : ''}${fbDelta} since last snapshot</div>
+        </div>
+        <div class="kpi-card orange">
+          <div class="kpi-label">Ad Spend</div>
+          <div class="kpi-value">$${totalAdSpend.toFixed(2)}</div>
+          <div class="kpi-delta">ROAS ${roas}x</div>
+        </div>
+        <div class="kpi-card teal">
+          <div class="kpi-label">Total Reach</div>
+          <div class="kpi-value">${totalReach.toLocaleString()}</div>
+          <div class="kpi-delta">Across ${state.posts.length} posts</div>
+        </div>
+        <div class="kpi-card gold">
+          <div class="kpi-label">Avg Review</div>
+          <div class="kpi-value">${avgRating} ★</div>
+          <div class="kpi-delta">${state.reviews.length} total reviews</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">Days Tracked</div>
+          <div class="kpi-value">${state.snapshots.length}</div>
+          <div class="kpi-delta">Daily snapshots</div>
+        </div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-head">
+            <div class="chart-title">Revenue <em>over time</em></div>
+            <div class="chart-meta">By day · all platforms</div>
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="chartRevenue"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head">
+            <div class="chart-title">Sales by <em>platform</em></div>
+            <div class="chart-meta">Lifetime</div>
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="chartPlatform"></canvas></div>
+        </div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-head">
+            <div class="chart-title">Follower <em>growth</em></div>
+            <div class="chart-meta">IG + FB</div>
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="chartFollowers"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head">
+            <div class="chart-title">Top <em>posts</em></div>
+            <div class="chart-meta">By engagement</div>
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="chartPosts"></canvas></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCharts() {
+  const charts = [];
+
+  // Revenue over time
+  const revCanvas = document.getElementById("chartRevenue");
+  if (revCanvas) {
+    const byDate = {};
+    state.sales.forEach(s => {
+      byDate[s.date] = (byDate[s.date] || 0) + (parseFloat(s.gross) || 0);
+    });
+    const dates = Object.keys(byDate).sort();
+    new Chart(revCanvas, {
+      type: 'line',
+      data: {
+        labels: dates,
+        datasets: [{
+          label: 'Daily Revenue',
+          data: dates.map(d => byDate[d]),
+          borderColor: '#e8b94f',
+          backgroundColor: 'rgba(212, 164, 69, 0.1)',
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2,
+          pointRadius: 3,
+          pointBackgroundColor: '#e8b94f'
+        }]
+      },
+      options: chartOpts({ y: { ticks: { callback: v => '$' + v } } })
+    });
+  }
+
+  // Platform pie
+  const platCanvas = document.getElementById("chartPlatform");
+  if (platCanvas) {
+    const byPlat = {};
+    state.sales.forEach(s => {
+      byPlat[s.platform] = (byPlat[s.platform] || 0) + (parseFloat(s.gross) || 0);
+    });
+    const labels = Object.keys(byPlat);
+    new Chart(platCanvas, {
+      type: 'doughnut',
+      data: {
+        labels: labels.length ? labels : ['No data yet'],
+        datasets: [{
+          data: labels.length ? labels.map(l => byPlat[l]) : [1],
+          backgroundColor: ['#e8b94f', '#e8772b', '#9b6ef3', '#4ECDC4', '#ff6b9e', '#6dd47e'],
+          borderColor: '#1a2942',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        plugins: {
+          legend: { labels: { color: '#d4c5a8', font: { family: 'Geist', size: 11 } } }
+        },
+        maintainAspectRatio: false,
+        responsive: true
+      }
+    });
+  }
+
+  // Followers
+  const folCanvas = document.getElementById("chartFollowers");
+  if (folCanvas) {
+    const sortedSnaps = [...state.snapshots].sort((a, b) => a.date.localeCompare(b.date));
+    new Chart(folCanvas, {
+      type: 'line',
+      data: {
+        labels: sortedSnaps.map(s => s.date),
+        datasets: [
+          {
+            label: 'Instagram',
+            data: sortedSnaps.map(s => s.igFollowers || 0),
+            borderColor: '#ff6b9e',
+            backgroundColor: 'rgba(255, 107, 158, 0.08)',
+            fill: true,
+            tension: 0.35,
+            borderWidth: 2,
+            pointRadius: 3
+          },
+          {
+            label: 'Facebook',
+            data: sortedSnaps.map(s => s.fbFollowers || 0),
+            borderColor: '#9b6ef3',
+            backgroundColor: 'rgba(155, 110, 243, 0.08)',
+            fill: true,
+            tension: 0.35,
+            borderWidth: 2,
+            pointRadius: 3
+          }
+        ]
+      },
+      options: chartOpts()
+    });
+  }
+
+  // Top posts
+  const postCanvas = document.getElementById("chartPosts");
+  if (postCanvas) {
+    const top = [...state.posts]
+      .map(p => ({ ...p, engagement: (parseInt(p.likes)||0) + (parseInt(p.comments)||0) + (parseInt(p.shares)||0) + (parseInt(p.saves)||0) }))
+      .sort((a, b) => b.engagement - a.engagement)
+      .slice(0, 5);
+    new Chart(postCanvas, {
+      type: 'bar',
+      data: {
+        labels: top.length ? top.map(p => (p.title || 'Untitled').slice(0, 20)) : ['No data'],
+        datasets: [{
+          label: 'Engagement',
+          data: top.length ? top.map(p => p.engagement) : [0],
+          backgroundColor: 'rgba(212, 164, 69, 0.7)',
+          borderColor: '#e8b94f',
+          borderWidth: 1,
+          borderRadius: 6
+        }]
+      },
+      options: { ...chartOpts(), indexAxis: 'y' }
+    });
+  }
+}
+
+function chartOpts(extra = {}) {
+  return {
+    plugins: {
+      legend: {
+        labels: { color: '#d4c5a8', font: { family: 'Geist', size: 11 } },
+        position: 'bottom'
+      }
+    },
+    scales: {
+      x: {
+        ticks: { color: '#a89878', font: { family: 'Geist Mono', size: 10 } },
+        grid: { color: 'rgba(42, 58, 92, 0.4)' }
+      },
+      y: {
+        beginAtZero: true,
+        ticks: { color: '#a89878', font: { family: 'Geist Mono', size: 10 }, ...(extra.y && extra.y.ticks) },
+        grid: { color: 'rgba(42, 58, 92, 0.4)' }
+      }
+    },
+    maintainAspectRatio: false,
+    responsive: true
+  };
+}
+
+/* =====================================================================
+ *  SNAPSHOTS
+ * ===================================================================== */
+function renderSnapshots() {
+  return `
+    <div class="view">
+      <div class="page-head">
+        <div class="page-eyebrow">Daily Snapshots</div>
+        <h1 class="page-title">Capture today's <em>numbers.</em></h1>
+        <p class="page-sub">Take 5 minutes every morning. Log followers, cumulative sales counts, ad spend, reviews. Building this trend line is what turns vibes into a real dashboard.</p>
+      </div>
+
+      <div class="form-card">
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label">Date</label>
+            <input class="input" type="date" id="snap-date" value="${todayISO()}" />
+          </div>
+          <div class="field">
+            <label class="field-label">IG Followers (@a.k.marlowe)</label>
+            <input class="input" type="number" id="snap-igFollowers" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">FB Page Followers</label>
+            <input class="input" type="number" id="snap-fbFollowers" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Pinterest Followers</label>
+            <input class="input" type="number" id="snap-pinFollowers" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Email Subscribers</label>
+            <input class="input" type="number" id="snap-emailSubs" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Amazon Cumulative Sales</label>
+            <input class="input" type="number" id="snap-amazonSales" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">KU Pages Read (cumulative)</label>
+            <input class="input" type="number" id="snap-kuPages" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Etsy Cumulative Sales</label>
+            <input class="input" type="number" id="snap-etsySales" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Shopify Cumulative Sales</label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input class="input" type="number" id="snap-shopifySales" placeholder="0" min="0" style="flex:1;" />
+              <button class="btn btn-ghost" id="btn-sync-shopify" data-action="sync-shopify" title="Auto-fill from Shopify" style="white-space:nowrap;padding:11px 14px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                Sync
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Gumroad Cumulative Sales</label>
+            <input class="input" type="number" id="snap-gumroadSales" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Amazon Reviews</label>
+            <input class="input" type="number" id="snap-amazonReviews" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Etsy Reviews</label>
+            <input class="input" type="number" id="snap-etsyReviews" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Beacons Clicks (cumulative)</label>
+            <input class="input" type="number" id="snap-beaconClicks" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">FB Ad Cumulative Spend ($)</label>
+            <input class="input" type="number" id="snap-adSpend" placeholder="0" min="0" step="0.01" />
+          </div>
+        </div>
+        <div class="field" style="margin-top: 14px;">
+          <label class="field-label">Notes (optional)</label>
+          <textarea class="textarea" id="snap-notes" placeholder="What happened today? Big spike? Slow day? Anything notable…"></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" data-action="snap-clear">Clear</button>
+          <button class="btn btn-primary" data-action="snap-save">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Save Snapshot
+          </button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">All <em>snapshots</em></h2>
+          <span class="section-meta">${state.snapshots.length} saved</span>
+        </div>
+        ${state.snapshots.length === 0 ? emptyState("No snapshots yet", "Add your first one above. Pull the numbers from your phone — IG, FB, Amazon KDP, Etsy. Takes 3 minutes.") : `
+          <div class="data-table">
+            <div class="data-table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>IG</th>
+                    <th>FB</th>
+                    <th>Amazon</th>
+                    <th>Etsy</th>
+                    <th>Shopify</th>
+                    <th>Gumroad</th>
+                    <th>Reviews</th>
+                    <th>Ad Spend</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${[...state.snapshots].sort((a,b) => b.date.localeCompare(a.date)).map(s => `
+                    <tr>
+                      <td class="date">${s.date}</td>
+                      <td class="num">${s.igFollowers || 0}</td>
+                      <td class="num">${s.fbFollowers || 0}</td>
+                      <td class="num">${s.amazonSales || 0}</td>
+                      <td class="num">${s.etsySales || 0}</td>
+                      <td class="num">${s.shopifySales || 0}</td>
+                      <td class="num">${s.gumroadSales || 0}</td>
+                      <td class="num">${(s.amazonReviews || 0) + (s.etsyReviews || 0)}</td>
+                      <td class="num currency">$${parseFloat(s.adSpend || 0).toFixed(2)}</td>
+                      <td><button class="row-action" data-delete="snap" data-id="${s.id}">×</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+/* =====================================================================
+ *  POSTS
+ * ===================================================================== */
+function renderPosts() {
+  return `
+    <div class="view">
+      <div class="page-head">
+        <div class="page-eyebrow">Post Performance</div>
+        <h1 class="page-title">Track every <em>post.</em></h1>
+        <p class="page-sub">Log each post 24-48 hours after publishing. The numbers stabilize then. Compare reach, saves, and link clicks across post types to see what actually drives the audience to your shop.</p>
+      </div>
+
+      <div class="form-card">
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label">Date Posted</label>
+            <input class="input" type="date" id="post-date" value="${todayISO()}" />
+          </div>
+          <div class="field">
+            <label class="field-label">Platform</label>
+            <select class="select" id="post-platform">
+              <option value="instagram">Instagram</option>
+              <option value="facebook">Facebook</option>
+              <option value="instagram+facebook">Both (IG + FB)</option>
+              <option value="pinterest">Pinterest</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Post Type</label>
+            <select class="select" id="post-type">
+              <option value="image">Image</option>
+              <option value="carousel">Carousel</option>
+              <option value="reel">Reel / Video</option>
+              <option value="story">Story</option>
+              <option value="text">Text Only</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Title / Topic</label>
+            <input class="input" type="text" id="post-title" placeholder="e.g. AI Voice Cloning post" />
+          </div>
+          <div class="field">
+            <label class="field-label">Reach</label>
+            <input class="input" type="number" id="post-reach" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Impressions</label>
+            <input class="input" type="number" id="post-impressions" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Likes</label>
+            <input class="input" type="number" id="post-likes" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Comments</label>
+            <input class="input" type="number" id="post-comments" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Shares</label>
+            <input class="input" type="number" id="post-shares" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Saves</label>
+            <input class="input" type="number" id="post-saves" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Profile Visits</label>
+            <input class="input" type="number" id="post-profileVisits" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Link Clicks</label>
+            <input class="input" type="number" id="post-linkClicks" placeholder="0" min="0" />
+          </div>
+        </div>
+        <div class="field" style="margin-top: 14px;">
+          <label class="field-label">Notes</label>
+          <textarea class="textarea" id="post-notes" placeholder="Best performing comment? Spike from a share? Anything to learn…"></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" data-action="post-clear">Clear</button>
+          <button class="btn btn-primary" data-action="post-save">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Save Post
+          </button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">All <em>posts</em></h2>
+          <span class="section-meta">${state.posts.length} logged</span>
+        </div>
+        ${state.posts.length === 0 ? emptyState("No posts logged yet", "After your first post hits 24-48 hours old, come back and log the numbers from Insights.") : `
+          <div class="data-table">
+            <div class="data-table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Platform</th>
+                    <th>Type</th>
+                    <th>Title</th>
+                    <th>Reach</th>
+                    <th>♥</th>
+                    <th>💬</th>
+                    <th>Saves</th>
+                    <th>Links</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${[...state.posts].sort((a,b) => b.date.localeCompare(a.date)).map(p => `
+                    <tr>
+                      <td class="date">${p.date}</td>
+                      <td><span class="platform-tag ${(p.platform || '').split('+')[0]}">${p.platform || ''}</span></td>
+                      <td><span class="platform-tag">${p.type || ''}</span></td>
+                      <td>${escapeHtml(p.title || '—')}</td>
+                      <td class="num">${p.reach || 0}</td>
+                      <td class="num">${p.likes || 0}</td>
+                      <td class="num">${p.comments || 0}</td>
+                      <td class="num">${p.saves || 0}</td>
+                      <td class="num">${p.linkClicks || 0}</td>
+                      <td><button class="row-action" data-delete="post" data-id="${p.id}">×</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+/* =====================================================================
+ *  SALES
+ * ===================================================================== */
+function renderSales() {
+  return `
+    <div class="view">
+      <div class="page-head">
+        <div class="page-eyebrow">Sales Log</div>
+        <h1 class="page-title">Every order, <em>every platform.</em></h1>
+        <p class="page-sub">Log each sale as it happens (or batch at end of day). This becomes your single source of truth for revenue across Amazon, Etsy, Shopify, Gumroad, and B&N.</p>
+      </div>
+
+      <div class="form-card">
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label">Date</label>
+            <input class="input" type="date" id="sale-date" value="${todayISO()}" />
+          </div>
+          <div class="field">
+            <label class="field-label">Platform</label>
+            <select class="select" id="sale-platform">
+              <option value="amazon">Amazon</option>
+              <option value="etsy">Etsy</option>
+              <option value="shopify">Shopify</option>
+              <option value="gumroad">Gumroad</option>
+              <option value="bn">Barnes & Noble</option>
+              <option value="d2d">Draft2Digital</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Product</label>
+            <select class="select" id="sale-product">
+              <option value="Too Smart to Scam — Kindle">Too Smart to Scam — Kindle</option>
+              <option value="Too Smart to Scam — Paperback">Too Smart to Scam — Paperback</option>
+              <option value="Card Pack — Complete Set">Card Pack — Complete Set</option>
+              <option value="Single Card — STOP Checklist">Single Card — STOP Checklist</option>
+              <option value="Single Card — Hang-Up Script">Single Card — Hang-Up Script</option>
+              <option value="Single Card — Top 10 Scams">Single Card — Top 10 Scams</option>
+              <option value="Single Card — If It Already Happened">Single Card — If It Already Happened</option>
+              <option value="Single Card — Numbers To Know">Single Card — Numbers To Know</option>
+              <option value="Single Card — Family Code Word">Single Card — Family Code Word</option>
+              <option value="Gumroad Bundle">Gumroad Bundle</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Quantity</label>
+            <input class="input" type="number" id="sale-qty" placeholder="1" min="1" value="1" />
+          </div>
+          <div class="field">
+            <label class="field-label">Gross Revenue ($)</label>
+            <input class="input" type="number" id="sale-gross" placeholder="0.00" min="0" step="0.01" />
+          </div>
+          <div class="field">
+            <label class="field-label">Platform Fees ($)</label>
+            <input class="input" type="number" id="sale-fees" placeholder="0.00" min="0" step="0.01" />
+          </div>
+          <div class="field">
+            <label class="field-label">Net Revenue ($)</label>
+            <input class="input" type="number" id="sale-net" placeholder="0.00" min="0" step="0.01" />
+          </div>
+        </div>
+        <div class="field" style="margin-top: 14px;">
+          <label class="field-label">Notes</label>
+          <textarea class="textarea" id="sale-notes" placeholder="Repeat customer? Gift order? Bulk?"></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" data-action="sale-clear">Clear</button>
+          <button class="btn btn-primary" data-action="sale-save">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Save Sale
+          </button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">All <em>sales</em></h2>
+          <span class="section-meta">$${state.sales.reduce((s,x) => s + (parseFloat(x.gross)||0), 0).toFixed(2)} total · ${state.sales.length} orders</span>
+        </div>
+        ${state.sales.length === 0 ? emptyState("No sales logged yet", "Log your first one above when it lands. The 'first $1' moment is worth marking.") : `
+          <div class="data-table">
+            <div class="data-table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Platform</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Gross</th>
+                    <th>Fees</th>
+                    <th>Net</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${[...state.sales].sort((a,b) => b.date.localeCompare(a.date)).map(s => `
+                    <tr>
+                      <td class="date">${s.date}</td>
+                      <td><span class="platform-tag ${s.platform}">${s.platform}</span></td>
+                      <td>${escapeHtml(s.product || '—')}</td>
+                      <td class="num">${s.qty || 1}</td>
+                      <td class="num currency">$${parseFloat(s.gross||0).toFixed(2)}</td>
+                      <td class="num">$${parseFloat(s.fees||0).toFixed(2)}</td>
+                      <td class="num currency">$${parseFloat(s.net||0).toFixed(2)}</td>
+                      <td><button class="row-action" data-delete="sale" data-id="${s.id}">×</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+/* =====================================================================
+ *  ADS
+ * ===================================================================== */
+function renderAds() {
+  return `
+    <div class="view">
+      <div class="page-head">
+        <div class="page-eyebrow">Ad Campaigns</div>
+        <h1 class="page-title">Where the <em>money goes.</em></h1>
+        <p class="page-sub">Track daily ad performance and funnel signals so pivots are based on evidence, not panic.</p>
+      </div>
+
+      <div class="form-card">
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label">Date</label>
+            <input class="input" type="date" id="ad-date" value="${todayISO()}" />
+          </div>
+          <div class="field">
+            <label class="field-label">Platform</label>
+            <select class="select" id="ad-platform">
+              <option value="meta">Meta</option>
+              <option value="facebook">Facebook</option>
+              <option value="instagram">Instagram</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Campaign Name</label>
+            <input class="input" type="text" id="ad-campaign" placeholder="e.g. Card Pack Sales" />
+          </div>
+          <div class="field">
+            <label class="field-label">Ad Creative Name</label>
+            <input class="input" type="text" id="ad-creative" placeholder="e.g. Stat Graphic V1" />
+          </div>
+          <div class="field">
+            <label class="field-label">Angle / Hook</label>
+            <input class="input" type="text" id="ad-angle" placeholder="e.g. Protect aging parents" />
+          </div>
+          <div class="field">
+            <label class="field-label">Objective</label>
+            <select class="select" id="ad-objective">
+              <option value="traffic">Traffic</option>
+              <option value="sales">Sales</option>
+              <option value="engagement">Engagement</option>
+              <option value="awareness">Awareness</option>
+              <option value="conversions">Conversions</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Spend ($)</label>
+            <input class="input" type="number" id="ad-spend" placeholder="0.00" min="0" step="0.01" />
+          </div>
+          <div class="field">
+            <label class="field-label">Impressions</label>
+            <input class="input" type="number" id="ad-impressions" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Reach</label>
+            <input class="input" type="number" id="ad-reach" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Link Clicks</label>
+            <input class="input" type="number" id="ad-linkClicks" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Product Page Views</label>
+            <input class="input" type="number" id="ad-pageViews" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Add to Carts</label>
+            <input class="input" type="number" id="ad-addToCarts" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Checkouts Initiated</label>
+            <input class="input" type="number" id="ad-checkouts" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Purchases</label>
+            <input class="input" type="number" id="ad-purchases" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Revenue ($)</label>
+            <input class="input" type="number" id="ad-revenue" placeholder="0.00" min="0" step="0.01" />
+          </div>
+          <div class="field">
+            <label class="field-label">Email/Checklist Signups</label>
+            <input class="input" type="number" id="ad-signups" placeholder="0" min="0" />
+          </div>
+          <div class="field">
+            <label class="field-label">Comments / DMs / Questions</label>
+            <input class="input" type="number" id="ad-comments" placeholder="0" min="0" />
+          </div>
+        </div>
+        <div class="field" style="margin-top: 14px;">
+          <label class="field-label">Notes</label>
+          <textarea class="textarea" id="ad-notes" placeholder="Audience adjustments? Creative variants? Hooks tested?"></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" data-action="ad-clear">Clear</button>
+          <button class="btn btn-primary" data-action="ad-save">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Save Ad Day
+          </button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">All <em>ad days</em></h2>
+          <span class="section-meta">$${state.ads.reduce((s,x) => s + (parseFloat(x.spend)||0), 0).toFixed(2)} total spend</span>
+        </div>
+        ${state.ads.length === 0 ? emptyState("No ad data logged yet", "Pull yesterday's numbers from Meta Ads Manager and add your first row.") : `
+          <div class="data-table">
+            <div class="data-table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Platform</th>
+                    <th>Campaign</th>
+                    <th>Creative</th>
+                    <th>Angle</th>
+                    <th>Spend</th>
+                    <th>Impr.</th>
+                    <th>Reach</th>
+                    <th>Link Clicks</th>
+                    <th>CTR</th>
+                    <th>CPC</th>
+                    <th>Page Views</th>
+                    <th>ATC</th>
+                    <th>Checkouts</th>
+                    <th>Purchases</th>
+                    <th>Signups</th>
+                    <th>DMs</th>
+                    <th>Revenue</th>
+                    <th>ROAS</th>
+                    <th>Diagnosis</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${[...state.ads].sort((a,b) => b.date.localeCompare(a.date)).map(a => {
+                    const linkClicks = parseInt(a.linkClicks ?? a.clicks ?? 0);
+                    const ctr = a.impressions > 0 ? (linkClicks / a.impressions * 100).toFixed(2) : '0.00';
+                    const cpc = linkClicks > 0 ? (a.spend / linkClicks).toFixed(2) : '0.00';
+                    const roas = a.spend > 0 ? (a.revenue / a.spend).toFixed(2) : '0.00';
+                    const diagnosis = adDiagnosis(a);
+                    return `
+                      <tr>
+                        <td class="date">${a.date}</td>
+                        <td>${escapeHtml(a.platform || '—')}</td>
+                        <td>${escapeHtml(a.campaign || '—')}</td>
+                        <td>${escapeHtml(a.creative || '—')}</td>
+                        <td>${escapeHtml(a.angle || '—')}</td>
+                        <td class="num currency">$${parseFloat(a.spend||0).toFixed(2)}</td>
+                        <td class="num">${a.impressions || 0}</td>
+                        <td class="num">${a.reach || 0}</td>
+                        <td class="num">${linkClicks}</td>
+                        <td class="num">${ctr}%</td>
+                        <td class="num">$${cpc}</td>
+                        <td class="num">${a.pageViews || 0}</td>
+                        <td class="num">${a.addToCarts || 0}</td>
+                        <td class="num">${a.checkouts || 0}</td>
+                        <td class="num">${a.purchases || a.conversions || 0}</td>
+                        <td class="num">${a.signups || 0}</td>
+                        <td class="num">${a.comments || 0}</td>
+                        <td class="num currency">$${parseFloat(a.revenue||0).toFixed(2)}</td>
+                        <td class="num">${roas}x</td>
+                        <td>${escapeHtml(diagnosis)}</td>
+                        <td><button class="row-action" data-delete="ad" data-id="${a.id}">×</button></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function adDiagnosis(a) {
+  const spend = parseFloat(a.spend || 0);
+  const impressions = parseInt(a.impressions || 0);
+  const linkClicks = parseInt(a.linkClicks ?? a.clicks ?? 0);
+  const ctr = impressions > 0 ? (linkClicks / impressions) * 100 : 0;
+  const cpc = linkClicks > 0 ? spend / linkClicks : 0;
+  const atc = parseInt(a.addToCarts || 0);
+  const checkouts = parseInt(a.checkouts || 0);
+  const purchases = parseInt(a.purchases ?? a.conversions ?? 0);
+  const signups = parseInt(a.signups || 0);
+
+  if (spend >= 50 && purchases === 0 && atc === 0 && signups === 0 && (ctr < 0.7 || cpc > 2.5)) {
+    return "Kill/replace creative";
+  }
+  if (linkClicks === 0 && spend > 0) return "Hook/creative issue";
+  if (linkClicks > 0 && atc === 0) return "Landing page/offer issue";
+  if (atc > 0 && purchases === 0 && checkouts === 0) return "Cart/checkout friction";
+  if (signups > 0 && purchases === 0) return "Nurture + retarget";
+  if (purchases > 0) return "Working signal";
+  return "Collect more data";
+}
+
+/* =====================================================================
+ *  REVIEWS
+ * ===================================================================== */
+function renderReviews() {
+  return `
+    <div class="view">
+      <div class="page-head">
+        <div class="page-eyebrow">Reviews</div>
+        <h1 class="page-title">What customers <em>actually say.</em></h1>
+        <p class="page-sub">Every review is signal. Five-star reviews tell you what to lean into. Three-star reviews tell you what to fix. Log them all so you have a paper trail and a feedback loop.</p>
+      </div>
+
+      <div class="form-card">
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label">Date</label>
+            <input class="input" type="date" id="rev-date" value="${todayISO()}" />
+          </div>
+          <div class="field">
+            <label class="field-label">Platform</label>
+            <select class="select" id="rev-platform">
+              <option value="amazon">Amazon</option>
+              <option value="etsy">Etsy</option>
+              <option value="shopify">Shopify</option>
+              <option value="gumroad">Gumroad</option>
+              <option value="goodreads">Goodreads</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Product</label>
+            <input class="input" type="text" id="rev-product" placeholder="e.g. Card Pack Bundle" />
+          </div>
+          <div class="field">
+            <label class="field-label">Rating</label>
+            <select class="select" id="rev-rating">
+              <option value="5">★★★★★ (5)</option>
+              <option value="4">★★★★☆ (4)</option>
+              <option value="3">★★★☆☆ (3)</option>
+              <option value="2">★★☆☆☆ (2)</option>
+              <option value="1">★☆☆☆☆ (1)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Reviewer Name</label>
+            <input class="input" type="text" id="rev-name" placeholder="Optional" />
+          </div>
+          <div class="field">
+            <label class="field-label">Verified Purchase?</label>
+            <select class="select" id="rev-verified">
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-top: 14px;">
+          <label class="field-label">Review Snippet</label>
+          <textarea class="textarea" id="rev-snippet" placeholder="Paste the review or a key quote here…"></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" data-action="rev-clear">Clear</button>
+          <button class="btn btn-primary" data-action="rev-save">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Save Review
+          </button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">All <em>reviews</em></h2>
+          <span class="section-meta">${state.reviews.length} total · avg ${state.reviews.length ? (state.reviews.reduce((s,x) => s + parseInt(x.rating||0), 0) / state.reviews.length).toFixed(1) : '—'} ★</span>
+        </div>
+        ${state.reviews.length === 0 ? emptyState("No reviews logged yet", "When the first one comes in, paste it here. Every star matters.") : `
+          <div class="data-table">
+            <div class="data-table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Platform</th>
+                    <th>Product</th>
+                    <th>Rating</th>
+                    <th>Snippet</th>
+                    <th>Reviewer</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${[...state.reviews].sort((a,b) => b.date.localeCompare(a.date)).map(r => `
+                    <tr>
+                      <td class="date">${r.date}</td>
+                      <td><span class="platform-tag ${r.platform}">${r.platform}</span></td>
+                      <td>${escapeHtml(r.product || '—')}</td>
+                      <td class="num">${'★'.repeat(parseInt(r.rating||0))}${'☆'.repeat(5 - parseInt(r.rating||0))}</td>
+                      <td>${escapeHtml((r.snippet || '').slice(0, 80))}${(r.snippet || '').length > 80 ? '…' : ''}</td>
+                      <td>${escapeHtml(r.name || '—')}</td>
+                      <td><button class="row-action" data-delete="rev" data-id="${r.id}">×</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+/* =====================================================================
+ *  GUIDE — where to find each data point
+ * ===================================================================== */
+function renderGuide() {
+  return `
+    <div class="view">
+      <div class="page-head">
+        <div class="page-eyebrow">Where to Find Each Number</div>
+        <h1 class="page-title">Your data <em>cheat sheet.</em></h1>
+        <p class="page-sub">Open these tabs every morning. Pull the numbers. Plug them into the snapshot. Done in 5 minutes.</p>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">Daily <em>snapshot data</em></h2>
+        </div>
+        <div class="checklist-item">
+          <div class="num">01</div>
+          <div class="content">
+            <div class="label">Instagram followers</div>
+            <div class="where">Open @a.k.marlowe profile → number under "Followers" → enter exact count</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">02</div>
+          <div class="content">
+            <div class="label">Facebook page followers</div>
+            <div class="where">facebook.com/AKMarlowe → "Followers" count under page name</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">03</div>
+          <div class="content">
+            <div class="label">Amazon book sales (cumulative)</div>
+            <div class="where">kdp.amazon.com → Reports → Royalties Estimator → All time → "Units Sold"</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">04</div>
+          <div class="content">
+            <div class="label">KU pages read (cumulative)</div>
+            <div class="where">kdp.amazon.com → Reports → KENP Read → All time</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">05</div>
+          <div class="content">
+            <div class="label">Etsy cumulative sales</div>
+            <div class="where">etsy.com/your/shops → Stats → "All time" → Orders count</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">06</div>
+          <div class="content">
+            <div class="label">Shopify cumulative sales</div>
+            <div class="where">admin.shopify.com → Analytics → All time → Total orders</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">07</div>
+          <div class="content">
+            <div class="label">Gumroad cumulative sales</div>
+            <div class="where">app.gumroad.com → Sales → Total count at top</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">08</div>
+          <div class="content">
+            <div class="label">Amazon reviews count</div>
+            <div class="where">authorcentral.amazon.com → Reviews tab. Or visit your book page directly.</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">09</div>
+          <div class="content">
+            <div class="label">Etsy reviews count</div>
+            <div class="where">Your Etsy shop page → "Reviews" tab → number at top</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">10</div>
+          <div class="content">
+            <div class="label">Beacons clicks (cumulative)</div>
+            <div class="where">beacons.ai/dashboard → Analytics → All time clicks total</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">11</div>
+          <div class="content">
+            <div class="label">Facebook ad cumulative spend</div>
+            <div class="where">adsmanager.facebook.com → All time → "Amount spent" column</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">Per-post <em>data</em></h2>
+        </div>
+        <div class="checklist-item">
+          <div class="num">A</div>
+          <div class="content">
+            <div class="label">Instagram post insights</div>
+            <div class="where">Open the post → tap "View insights" below it → reach, likes, comments, saves, shares, profile visits all listed</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">B</div>
+          <div class="content">
+            <div class="label">Facebook post insights</div>
+            <div class="where">On the post → "Insights" button below it → reach, reactions, comments, shares</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">C</div>
+          <div class="content">
+            <div class="label">Pinterest pin analytics</div>
+            <div class="where">analytics.pinterest.com → choose pin → impressions, saves, link clicks</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">Sales <em>data</em></h2>
+        </div>
+        <div class="checklist-item">
+          <div class="num">★</div>
+          <div class="content">
+            <div class="label">Per-order details (Etsy)</div>
+            <div class="where">etsy.com/your/orders → click order → see gross, processing fee, transaction fee, payment processing fee, net</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">★</div>
+          <div class="content">
+            <div class="label">Per-order details (Shopify)</div>
+            <div class="where">admin.shopify.com → Orders → click order → Subtotal, fees, taxes, total</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">★</div>
+          <div class="content">
+            <div class="label">Amazon royalty per book</div>
+            <div class="where">kdp.amazon.com → Reports → Royalties → click date range to see royalty per unit</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">Ad <em>data</em></h2>
+        </div>
+        <div class="checklist-item">
+          <div class="num">$</div>
+          <div class="content">
+            <div class="label">Daily ad performance</div>
+            <div class="where">adsmanager.facebook.com → set date range to "Yesterday" → see Spend, Impressions, Clicks, CTR, CPC, Conversions, Revenue</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">$</div>
+          <div class="content">
+            <div class="label">Custom columns to add</div>
+            <div class="where">In Ads Manager → Columns → Customize → add: Reach, Frequency, Link Clicks, Cost per Result, Purchase ROAS, Website Purchases</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">Pivot <em>rules & diagnostics</em></h2>
+        </div>
+        <div class="checklist-item">
+          <div class="num">✓</div>
+          <div class="content">
+            <div class="label">Early good signals</div>
+            <div class="where">CTR 1%+, CPC under $1.50, any add-to-carts, any email/checklist signups, buyer comments/DMs.</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">!</div>
+          <div class="content">
+            <div class="label">Early bad signals</div>
+            <div class="where">CTR under 0.7%, CPC over $2.50, 0 add-to-carts after meaningful traffic, 0 signups, product views but no action.</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">50</div>
+          <div class="content">
+            <div class="label">$0–$50 spent (3–5 days), 0 sales</div>
+            <div class="where">Do not panic/pivot yet. Focus on click + intent signals.</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">70</div>
+          <div class="content">
+            <div class="label">$50–$70 spent (7 days), 0 sales</div>
+            <div class="where">Pause weak creative if also 0 add-to-carts, 0 signups, bad CTR/CPC.</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">150</div>
+          <div class="content">
+            <div class="label">$100–$150 spent (7 days), 0 sales</div>
+            <div class="where">Diagnose funnel: no clicks = creative/hook; clicks no carts = page/offer/trust; carts no buys = checkout/shipping friction; signups no buys = nurture/retarget needed.</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">300</div>
+          <div class="content">
+            <div class="label">$200–$300 spent, 0 sales</div>
+            <div class="where">Stop current setup. Pivot hooks + landing emphasis (aging parents, AI voice scams, code word card, gift angle, keep by the phone).</div>
+          </div>
+        </div>
+        <div class="checklist-item">
+          <div class="num">500</div>
+          <div class="content">
+            <div class="label">$400–$500 spent, 0 sales</div>
+            <div class="where">Serious warning: pivot offer/pricing/bundle/audience/channel (Shopify-first → Etsy/Amazon-first) before spending more.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* =====================================================================
+ *  EXPORT
+ * ===================================================================== */
+function renderExport() {
+  const promptText = generateAIPrompt();
+  return `
+    <div class="view">
+      <div class="page-head">
+        <div class="page-eyebrow">Export & AI Analysis</div>
+        <h1 class="page-title">Hand it to <em>any AI.</em></h1>
+        <p class="page-sub">Download the raw data as JSON or CSV. Or copy the AI-ready prompt below — paste it into Claude, ChatGPT, or any other model and it'll know exactly how to analyze your numbers.</p>
+      </div>
+
+      <div class="export-card">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
+          <h2 style="font-family: 'Instrument Serif', serif; font-size: 24px;">Download <em style="color: var(--gold-bright); font-style: italic;">raw files</em></h2>
+        </div>
+        <div style="color: var(--cream-3); font-size: 13px;">For backups, spreadsheets, or feeding into other tools.</div>
+        <div class="export-grid">
+          <button class="export-btn" data-action="export-json">
+            <div class="icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </div>
+            <div class="title">Download JSON</div>
+            <div class="desc">All data, all sections. The format AI tools handle best for analysis.</div>
+          </button>
+          <button class="export-btn" data-action="export-csv">
+            <div class="icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div class="title">Download CSV (zip)</div>
+            <div class="desc">5 separate CSVs — one per section. Open in Google Sheets or Excel.</div>
+          </button>
+          <button class="export-btn" data-action="import-json">
+            <div class="icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div class="title">Import from JSON</div>
+            <div class="desc">Restore from a previous backup or migrate between devices.</div>
+          </button>
+        </div>
+        <input type="file" id="importFile" accept=".json" style="display:none;" />
+      </div>
+
+      <div class="export-card">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; flex-wrap: wrap; gap: 12px;">
+          <h2 style="font-family: 'Instrument Serif', serif; font-size: 24px;">AI-ready <em style="color: var(--gold-bright); font-style: italic;">prompt</em></h2>
+          <button class="btn btn-primary" data-action="copy-prompt">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Prompt + Data
+          </button>
+        </div>
+        <div style="color: var(--cream-3); font-size: 13px; margin-bottom: 16px;">Copy the entire block below and paste into Claude or ChatGPT. It'll automatically analyze patterns, identify what's working, and recommend next moves.</div>
+        <div class="ai-prompt-block" id="aiPrompt">${escapeHtml(promptText)}</div>
+      </div>
+
+      <div class="export-card">
+        <h2 style="font-family: 'Instrument Serif', serif; font-size: 24px; margin-bottom: 12px;">Suggested <em style="color: var(--gold-bright); font-style: italic;">questions to ask the AI</em></h2>
+        <div style="color: var(--cream-3); font-size: 13px; margin-bottom: 16px;">After you paste the data, ask any of these:</div>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          ${[
+            "What's my best-performing platform by revenue per dollar of ad spend?",
+            "Which post types (image vs carousel vs reel) get the highest engagement and link clicks?",
+            "What's my conversion rate from Instagram followers to Etsy/Shopify buyers?",
+            "Which products have the highest profit margin after fees?",
+            "Should I scale my Facebook ad spend? What's the data tell you about my ROAS trend?",
+            "What patterns do you see in my reviews? What should I lean into and what should I fix?",
+            "Predict my revenue for the next 30 days based on current trends.",
+            "Compare week 1 vs week 2 performance and tell me what changed.",
+            "Where am I leaving money on the table? What's underutilized?"
+          ].map(q => `<div style="background: var(--bg); border: 1px solid var(--line); border-left: 2px solid var(--gold-deep); border-radius: 0 8px 8px 0; padding: 12px 16px; font-size: 13.5px; color: var(--cream-2); line-height: 1.5; cursor: pointer;" onclick="navigator.clipboard.writeText('${q.replace(/'/g, "\\'")}'); this.style.borderLeftColor='var(--green)';">${q}</div>`).join('')}
+        </div>
+      </div>
+
+      <div class="export-card" style="border-color: rgba(255,91,110,0.2);">
+        <h2 style="font-family: 'Instrument Serif', serif; font-size: 22px; margin-bottom: 8px; color: var(--cream);">Reset <em style="color: var(--red); font-style: italic;">all data</em></h2>
+        <div style="color: var(--cream-3); font-size: 13px; margin-bottom: 14px;">Clears every snapshot, post, sale, ad, and review. Cannot be undone. Export first.</div>
+        <button class="btn btn-danger" data-action="reset-all">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          Reset Everything
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function generateAIPrompt() {
+  const totalRev = state.sales.reduce((s, x) => s + (parseFloat(x.gross) || 0), 0).toFixed(2);
+  const totalNet = state.sales.reduce((s, x) => s + (parseFloat(x.net) || 0), 0).toFixed(2);
+  const totalAdSpend = state.ads.reduce((s, x) => s + (parseFloat(x.spend) || 0), 0).toFixed(2);
+  const totalAdRevenue = state.ads.reduce((s, x) => s + (parseFloat(x.revenue) || 0), 0).toFixed(2);
+  const latest = state.snapshots[state.snapshots.length - 1] || {};
+
+  return `You are an expert direct-response marketer and data analyst. Below is the complete performance data for AK Marlowe — a digital products business focused on senior scam protection.
+
+## BUSINESS CONTEXT
+- Brand: AK Marlowe (pen name)
+- Publisher: Cozy Digital
+- Products: "Too Smart to Scam" book (Amazon, B&N, Gumroad) + Senior Scam Protection Card Pack (Etsy, Shopify, Printify-fulfilled)
+- Stage: Early — building from 0 followers
+- Channels: Instagram (@a.k.marlowe), Facebook page, Pinterest, Amazon, Etsy, Shopify, Gumroad
+- Ad: Facebook Ads running
+
+## CURRENT NUMBERS (LIFETIME)
+- Total revenue: $${totalRev}
+- Net revenue (after fees): $${totalNet}
+- Total orders: ${state.sales.length}
+- Total ad spend: $${totalAdSpend}
+- Total ad revenue: $${totalAdRevenue}
+- ROAS: ${totalAdSpend > 0 ? (totalAdRevenue / totalAdSpend).toFixed(2) : '0.00'}x
+- Latest IG followers: ${latest.igFollowers || 0}
+- Latest FB followers: ${latest.fbFollowers || 0}
+- Total posts logged: ${state.posts.length}
+- Total reviews: ${state.reviews.length}
+
+## RAW DATA (JSON)
+\`\`\`json
+${JSON.stringify({
+  snapshots: state.snapshots,
+  posts: state.posts,
+  sales: state.sales,
+  ads: state.ads,
+  reviews: state.reviews,
+  exportedAt: new Date().toISOString()
+}, null, 2)}
+\`\`\`
+
+## ANALYSIS REQUEST
+Please:
+1. Identify the 3 strongest patterns in this data
+2. Flag the 3 biggest weaknesses or missed opportunities
+3. Recommend the next 5 specific actions I should take, prioritized by ROI
+4. Predict 30-day revenue if current trends continue
+5. Compare platform performance and tell me where to double down vs. cut
+
+Be direct, specific, and use the actual numbers. No generic advice.`;
+}
+
+function emptyState(title, text) {
+  return `
+    <div class="data-table">
+      <div class="empty-state">
+        <div class="empty-state-title">${title}</div>
+        <div class="empty-state-text">${text}</div>
+      </div>
+    </div>
+  `;
+}
+
+/* =====================================================================
+ *  HANDLERS
+ * ===================================================================== */
+function attachHandlers() {
+  document.querySelectorAll(".nav-item").forEach(el => {
+    el.addEventListener("click", () => {
+      state.route = el.dataset.route;
+      saveState();
+      render();
+    });
+  });
+
+  document.querySelectorAll("[data-action]").forEach(el => {
+    el.addEventListener("click", () => handleAction(el.dataset.action));
+  });
+
+  document.querySelectorAll("[data-delete]").forEach(el => {
+    el.addEventListener("click", () => {
+      const type = el.dataset.delete;
+      const id = el.dataset.id;
+      const map = { snap: "snapshots", post: "posts", sale: "sales", ad: "ads", rev: "reviews" };
+      const key = map[type];
+      if (!confirm("Delete this entry? Cannot be undone.")) return;
+      state[key] = state[key].filter(x => x.id !== id);
+      saveState();
+      render();
+      toast("Deleted");
+    });
+  });
+
+  // File import
+  const fileInput = document.getElementById("importFile");
+  if (fileInput) {
+    fileInput.addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.snapshots) state.snapshots = data.snapshots;
+          if (data.posts) state.posts = data.posts;
+          if (data.sales) state.sales = data.sales;
+          if (data.ads) state.ads = data.ads;
+          if (data.reviews) state.reviews = data.reviews;
+          saveState();
+          render();
+          toast("Data imported");
+        } catch (err) {
+          alert("Invalid JSON file");
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+}
+
+function handleAction(action) {
+  if (action === "snap-save") saveSnapshot();
+  else if (action === "snap-clear") clearForm("snap");
+  else if (action === "post-save") savePost();
+  else if (action === "post-clear") clearForm("post");
+  else if (action === "sale-save") saveSale();
+  else if (action === "sale-clear") clearForm("sale");
+  else if (action === "ad-save") saveAd();
+  else if (action === "ad-clear") clearForm("ad");
+  else if (action === "rev-save") saveReview();
+  else if (action === "rev-clear") clearForm("rev");
+  else if (action === "export-json") exportJSON();
+  else if (action === "export-csv") exportCSV();
+  else if (action === "import-json") document.getElementById("importFile").click();
+  else if (action === "copy-prompt") copyAIPrompt();
+  else if (action === "reset-all") resetAll();
+  else if (action === "sync-shopify") syncShopify();
+}
+
+function clearForm(prefix) {
+  document.querySelectorAll(`[id^="${prefix}-"]`).forEach(el => {
+    if (el.tagName === "SELECT") el.selectedIndex = 0;
+    else if (el.type === "date") el.value = todayISO();
+    else el.value = "";
+  });
+}
+
+function getVal(id) {
+  const el = document.getElementById(id);
+  if (!el) return "";
+  return el.value;
+}
+function getNum(id) {
+  return parseFloat(getVal(id)) || 0;
+}
+function getInt(id) {
+  return parseInt(getVal(id)) || 0;
+}
+
+function saveSnapshot() {
+  const date = getVal("snap-date");
+  if (!date) { alert("Date is required"); return; }
+  const entry = {
+    id: uid(),
+    date,
+    igFollowers: getInt("snap-igFollowers"),
+    fbFollowers: getInt("snap-fbFollowers"),
+    pinFollowers: getInt("snap-pinFollowers"),
+    emailSubs: getInt("snap-emailSubs"),
+    amazonSales: getInt("snap-amazonSales"),
+    kuPages: getInt("snap-kuPages"),
+    etsySales: getInt("snap-etsySales"),
+    shopifySales: getInt("snap-shopifySales"),
+    gumroadSales: getInt("snap-gumroadSales"),
+    amazonReviews: getInt("snap-amazonReviews"),
+    etsyReviews: getInt("snap-etsyReviews"),
+    beaconClicks: getInt("snap-beaconClicks"),
+    adSpend: getNum("snap-adSpend"),
+    notes: getVal("snap-notes")
+  };
+  // Replace any existing entry for this date
+  state.snapshots = state.snapshots.filter(s => s.date !== date);
+  state.snapshots.push(entry);
+  saveState();
+  render();
+  toast("Snapshot saved 💛");
+}
+
+function savePost() {
+  const date = getVal("post-date");
+  const title = getVal("post-title");
+  if (!date || !title) { alert("Date and title required"); return; }
+  state.posts.push({
+    id: uid(),
+    date,
+    platform: getVal("post-platform"),
+    type: getVal("post-type"),
+    title,
+    reach: getInt("post-reach"),
+    impressions: getInt("post-impressions"),
+    likes: getInt("post-likes"),
+    comments: getInt("post-comments"),
+    shares: getInt("post-shares"),
+    saves: getInt("post-saves"),
+    profileVisits: getInt("post-profileVisits"),
+    linkClicks: getInt("post-linkClicks"),
+    notes: getVal("post-notes")
+  });
+  saveState();
+  render();
+  toast("Post saved");
+}
+
+function saveSale() {
+  const date = getVal("sale-date");
+  if (!date) { alert("Date required"); return; }
+  state.sales.push({
+    id: uid(),
+    date,
+    platform: getVal("sale-platform"),
+    product: getVal("sale-product"),
+    qty: getInt("sale-qty") || 1,
+    gross: getNum("sale-gross"),
+    fees: getNum("sale-fees"),
+    net: getNum("sale-net"),
+    notes: getVal("sale-notes")
+  });
+  saveState();
+  render();
+  toast("Sale logged 💰");
+}
+
+function saveAd() {
+  const date = getVal("ad-date");
+  if (!date) { alert("Date required"); return; }
+  state.ads.push({
+    id: uid(),
+    date,
+    platform: getVal("ad-platform"),
+    campaign: getVal("ad-campaign"),
+    creative: getVal("ad-creative"),
+    angle: getVal("ad-angle"),
+    objective: getVal("ad-objective"),
+    spend: getNum("ad-spend"),
+    impressions: getInt("ad-impressions"),
+    reach: getInt("ad-reach"),
+    linkClicks: getInt("ad-linkClicks"),
+    pageViews: getInt("ad-pageViews"),
+    addToCarts: getInt("ad-addToCarts"),
+    checkouts: getInt("ad-checkouts"),
+    purchases: getInt("ad-purchases"),
+    conversions: getInt("ad-purchases"),
+    revenue: getNum("ad-revenue"),
+    signups: getInt("ad-signups"),
+    comments: getInt("ad-comments"),
+    notes: getVal("ad-notes")
+  });
+  saveState();
+  render();
+  toast("Ad day logged");
+}
+
+function saveReview() {
+  const date = getVal("rev-date");
+  if (!date) { alert("Date required"); return; }
+  state.reviews.push({
+    id: uid(),
+    date,
+    platform: getVal("rev-platform"),
+    product: getVal("rev-product"),
+    rating: getInt("rev-rating"),
+    name: getVal("rev-name"),
+    verified: getVal("rev-verified"),
+    snippet: getVal("rev-snippet")
+  });
+  saveState();
+  render();
+  toast("Review saved ⭐");
+}
+
+function exportJSON() {
+  const data = {
+    snapshots: state.snapshots,
+    posts: state.posts,
+    sales: state.sales,
+    ads: state.ads,
+    reviews: state.reviews,
+    exportedAt: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `akmarlowe-stats-${todayISO()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast("JSON downloaded");
+}
+
+function exportCSV() {
+  const sections = {
+    snapshots: state.snapshots,
+    posts: state.posts,
+    sales: state.sales,
+    ads: state.ads,
+    reviews: state.reviews
+  };
+  Object.entries(sections).forEach(([name, rows]) => {
+    if (rows.length === 0) return;
+    const keys = Object.keys(rows[0]);
+    const csv = [
+      keys.join(","),
+      ...rows.map(r => keys.map(k => {
+        const v = r[k] ?? "";
+        const s = String(v).replace(/"/g, '""');
+        return /[,\n"]/.test(s) ? `"${s}"` : s;
+      }).join(","))
+    ].join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `akmarlowe-${name}-${todayISO()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+  toast("CSV files downloaded");
+}
+
+function copyAIPrompt() {
+  const text = generateAIPrompt();
+  navigator.clipboard.writeText(text).then(() => toast("Prompt + data copied. Paste it into Claude or ChatGPT."));
+}
+
+function resetAll() {
+  if (!confirm("Delete ALL data? This cannot be undone. Have you exported a backup?")) return;
+  if (!confirm("Are you absolutely sure? Type cannot be undone — last chance.")) return;
+  state.snapshots = [];
+  state.posts = [];
+  state.sales = [];
+  state.ads = [];
+  state.reviews = [];
+  saveState();
+  render();
+  toast("All data reset");
+}
+
+async function syncShopify() {
+  const btn = document.getElementById("btn-sync-shopify");
+  const input = document.getElementById("snap-shopifySales");
+  if (btn) btn.textContent = "Syncing…";
+  try {
+    const res = await fetch("/api/shopify/stats");
+    const data = await res.json();
+    if (data.error) {
+      toast("Shopify error: " + data.error);
+    } else {
+      if (input) input.value = data.totalOrders;
+      toast(`Shopify synced ✓ — ${data.totalOrders} orders · $${data.totalRevenue} revenue`);
+    }
+  } catch (err) {
+    toast("Sync failed — check console");
+    console.error(err);
+  } finally {
+    if (btn) {
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Sync`;
+    }
+  }
+}
+
+function toast(msg) {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>${escapeHtml(msg)}`;
+  document.body.appendChild(el);
+  setTimeout(() => el.classList.add("fade-out"), 2200);
+  setTimeout(() => el.remove(), 2600);
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+loadState();
+render();
+</script>
+</body>
+</html>

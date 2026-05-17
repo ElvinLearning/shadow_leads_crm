@@ -34,9 +34,15 @@ type GradeResult = {
   topFixes: string[];
 };
 
+type GradeResponse = {
+  results: GradeResult[];
+  engine?: string;
+};
+
 export default function SocialGraderPage() {
   const [imageUrl, setImageUrl] = useState("");
   const [caption, setCaption] = useState("");
+  const [brandProfile, setBrandProfile] = useState("Cozy Digital");
   const [niche, setNiche] = useState("Barbershop");
   const [goal, setGoal] = useState("Bookings");
   const [context, setContext] = useState("");
@@ -44,6 +50,8 @@ export default function SocialGraderPage() {
   const [results, setResults] = useState<GradeResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [engine, setEngine] = useState<string>("seeded");
+  const [useClaude, setUseClaude] = useState(true);
 
   const previewLabel = useMemo(() => {
     if (previews.length > 1) return `${previews.length} images loaded`;
@@ -91,6 +99,7 @@ export default function SocialGraderPage() {
     try {
       const formData = new FormData();
       formData.set("caption", caption);
+      formData.set("brandProfile", brandProfile);
       formData.set("niche", niche);
       formData.set("goal", goal);
       formData.set("context", context);
@@ -99,13 +108,16 @@ export default function SocialGraderPage() {
         if (item.file) formData.append("images", item.file);
       });
 
+      formData.set("useClaude", useClaude ? "1" : "0");
+
       const res = await fetch("/api/social-grade", {
         method: "POST",
         body: formData,
       });
-      const data = await res.json();
+      const data = (await res.json()) as GradeResponse & { error?: string };
       if (!res.ok) throw new Error(data?.error || "Failed to grade posts");
       setResults(data.results || []);
+      setEngine(data.engine || "seeded");
     } catch (err) {
       setError(String(err));
     } finally {
@@ -117,7 +129,7 @@ export default function SocialGraderPage() {
     <DashboardShell>
       <div className="space-y-6">
         <section className="glass p-5">
-          <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">Cozy Digital · Social Grader</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">CD + AK · Brand Reviewer</p>
           <h1 className="mt-1 text-2xl font-semibold text-white">Grade one or multiple social posts before you publish them</h1>
           <p className="mt-2 max-w-3xl text-sm text-zinc-400">Upload multiple post images directly or paste an image URL, optionally add a caption and goal, then get a keep / revise / cut verdict with specific fixes.</p>
         </section>
@@ -134,7 +146,12 @@ export default function SocialGraderPage() {
 
               <input className="input" type="url" placeholder="Or paste single image URL" value={imageUrl} onChange={(e) => handleUrlChange(e.target.value)} />
               <textarea className="input" rows={5} placeholder="Paste the caption here (optional)" value={caption} onChange={(e) => setCaption(e.target.value)} />
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid gap-3 md:grid-cols-3">
+                <select className="input" value={brandProfile} onChange={(e) => setBrandProfile(e.target.value)}>
+                  <option>Cozy Digital</option>
+                  <option>AK Marlowe</option>
+                  <option>General</option>
+                </select>
                 <select className="input" value={niche} onChange={(e) => setNiche(e.target.value)}>
                   <option>Barbershop</option>
                   <option>Salon</option>
@@ -147,9 +164,15 @@ export default function SocialGraderPage() {
                   <option>Offer</option>
                   <option>Engagement</option>
                   <option>Branding</option>
+                  <option>Followers</option>
+                  <option>Reviews</option>
                 </select>
               </div>
-              <textarea className="input" rows={3} placeholder="Optional context: target audience, vibe, what you want the post to do" value={context} onChange={(e) => setContext(e.target.value)} />
+              <textarea className="input" rows={3} placeholder="Optional context: target audience, vibe, offer, posting channel" value={context} onChange={(e) => setContext(e.target.value)} />
+              <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-sm text-zinc-300">
+                <input type="checkbox" checked={useClaude} onChange={(e) => setUseClaude(e.target.checked)} />
+                Grade with Claude (if Anthropic key available)
+              </label>
               {error ? <p className="text-sm text-red-300">{error}</p> : null}
               <button className="btn btn-primary" type="button" onClick={gradePosts} disabled={loading}>{loading ? "Grading..." : "Grade Posts"}</button>
             </div>
@@ -174,7 +197,10 @@ export default function SocialGraderPage() {
 
         <section className="grid gap-4 lg:grid-cols-4">
           <div className="glass p-5 lg:col-span-3">
-            <h2 className="text-lg font-semibold text-white">Results</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold text-white">Results</h2>
+              <span className="rounded-full border border-white/10 bg-black/20 px-3 py-1 text-xs text-zinc-300">Engine: {engine}</span>
+            </div>
             {results.length ? (
               <div className="mt-4 space-y-4">
                 {results.map((result) => (

@@ -63,12 +63,24 @@ export default function WebsiteBuilderPage() {
           </form>
 
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/cozy-booking" className="btn">Book Consultation Directly</Link>
+            <a href="https://calendly.com/messagewasdeleted/30min" target="_blank" rel="noreferrer" className="btn">Book Consultation Directly</a>
             <Link href="/service" className="btn">View Services</Link>
             <Link href="/pricing" className="btn">See Pricing</Link>
           </div>
         </section>
+
+        <section className="rounded-2xl border border-indigo-300/20 bg-white/[0.03] p-6">
+          <h2 className="text-xl font-semibold">New Client Onboarding Call</h2>
+          <p className="mt-1 text-sm text-zinc-400">Pick a 30-minute slot with our onboarding calendar.</p>
+          <div
+            className="calendly-inline-widget mt-4"
+            data-url="https://calendly.com/elvinqmclaughlin/30min"
+            style={{ minWidth: "320px", height: "760px" }}
+          />
+        </section>
       </div>
+
+      <script src="https://assets.calendly.com/assets/external/widget.js" async />
     </main>
   );
 }

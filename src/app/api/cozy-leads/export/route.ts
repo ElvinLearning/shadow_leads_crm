@@ -15,13 +15,14 @@ export async function GET(request: Request) {
   });
 
   const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const header = ["business", "name", "stage", "contactEmail", "contactPhone", "website", "instagramHandle", "value", "source", "updatedAt", "notes"].join(",");
+  const header = ["business", "name", "stage", "priority", "contactEmail", "contactPhone", "website", "instagramHandle", "value", "source", "updatedAt", "notes"].join(",");
   const body = rows
     .map((r) =>
       [
         esc(r.business),
         esc(r.name),
         esc(r.stage),
+        esc(r.priority),
         esc(r.contactEmail),
         esc(r.contactPhone),
         esc(r.website),
