@@ -1,69 +1,69 @@
-import Image from "next/image";
-import { createCozyBooking } from "@/actions/booking";
-import CozyBookingFormExtras from "@/components/cozy-booking-form";
-import { COZY_BOOKING_CONFIG, COZY_SERVICES } from "@/lib/cozy-booking";
+const consultationSteps = [
+  "We look at the current website, social pages, and booking flow.",
+  "We point out the biggest opportunities to get more leads and booked calls.",
+  "We recommend the cleanest next step — no pressure, no confusing package pitch.",
+];
+
+const calendlyUrl = "https://calendly.com/messagewasdeleted/30min";
 
 export default function CozyBookingPage() {
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
-      <section className="border-b border-amber-300/20 bg-gradient-to-br from-amber-900/30 via-zinc-900 to-zinc-950">
-        <div className="mx-auto max-w-5xl px-6 py-12 text-center">
-          <div className="mx-auto mb-4 flex w-fit items-center gap-3 rounded-2xl border border-white/10 bg-black/20 px-4 py-3">
-            <Image src="/brand/cozy-digital-logo.jpg" alt="Cozy Digital logo" width={44} height={44} className="rounded-xl border border-white/10 bg-white/5" />
-            <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80">{COZY_BOOKING_CONFIG.yearsExperience} Years of Craft</p>
-          </div>
-          <h1 className="mt-3 text-4xl font-semibold">Book with {COZY_BOOKING_CONFIG.barberName}</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-zinc-300">{COZY_BOOKING_CONFIG.shopTagline}</p>
+      <section className="relative overflow-hidden border-b border-white/8">
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage:
+              "radial-gradient(ellipse 80% 50% at 50% -10%, rgba(245,158,11,0.22) 0%, transparent 60%), radial-gradient(ellipse 60% 40% at 80% 60%, rgba(168,85,247,0.14) 0%, transparent 55%)",
+          }}
+        />
+        <div className="relative mx-auto max-w-4xl px-6 py-20 text-center">
+          <p className="mx-auto mb-4 w-fit rounded-full border border-amber-400/30 bg-amber-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-amber-300">
+            Free Consultation
+          </p>
+          <h1 className="text-4xl font-bold leading-tight text-white md:text-6xl">
+            Book a Cozy Digital growth consultation.
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-zinc-300">
+            This page is for businesses that want help turning their website, social content, and lead flow into a system that books more customers.
+          </p>
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-5xl gap-6 px-6 py-10 md:grid-cols-2">
-        <div className="rounded-2xl border border-white/10 bg-black/20 p-6">
-          <h2 className="text-xl font-semibold">Services</h2>
-          <div className="mt-4 space-y-2">
-            {COZY_SERVICES.map((s) => (
-              <div key={s.name} className="flex items-center justify-between rounded-xl border border-white/10 bg-zinc-900/50 p-3">
-                <p>
-                  <span className="font-medium">{s.name}</span>
-                  <span className="ml-2 text-xs text-zinc-400">{s.duration}</span>
-                </p>
-                <p className="text-amber-300">${s.price}</p>
+      <section className="mx-auto grid max-w-5xl gap-6 px-6 py-14 md:grid-cols-[1.1fr_0.9fr]">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 md:p-8">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-amber-400">What happens on the call</p>
+          <h2 className="text-2xl font-bold text-white">A simple strategy call — not a barbershop booking page.</h2>
+          <div className="mt-6 space-y-4">
+            {consultationSteps.map((step, index) => (
+              <div key={step} className="flex gap-3 rounded-xl border border-white/8 bg-black/20 p-4">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-500 text-sm font-bold text-black">
+                  {index + 1}
+                </span>
+                <p className="text-sm leading-relaxed text-zinc-300">{step}</p>
               </div>
             ))}
           </div>
-          <p className="mt-6 text-sm text-zinc-400">{COZY_BOOKING_CONFIG.address} · {COZY_BOOKING_CONFIG.phone}</p>
         </div>
 
-        <form action={createCozyBooking} className="rounded-2xl border border-white/10 bg-black/20 p-6 space-y-3">
-          <h2 className="text-xl font-semibold">Reserve Appointment</h2>
-
-          <div>
-            <label className="mb-1 block text-xs uppercase tracking-widest text-zinc-400">Name</label>
-            <input required name="name" className="input" placeholder="Full name" />
+        <div className="rounded-2xl border border-amber-400/20 bg-amber-500/8 p-6 md:p-8">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-amber-400">Scheduling</p>
+          <h2 className="text-2xl font-bold text-white">Schedule your 30-minute consultation.</h2>
+          <p className="mt-3 text-sm leading-relaxed text-zinc-300">
+            Choose a time that works for you and we&apos;ll talk through the fastest way to tighten up your online presence and lead flow.
+          </p>
+          <div className="mt-6 rounded-xl border border-white/10 bg-black/25 p-4 text-sm text-zinc-400">
+            The calendar opens in Calendly so you can pick an available 30-minute slot.
           </div>
-          <div>
-            <label className="mb-1 block text-xs uppercase tracking-widest text-zinc-400">Phone</label>
-            <input required name="phone" className="input" placeholder="(555) 000-0000" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs uppercase tracking-widest text-zinc-400">Email (optional)</label>
-            <input type="email" name="email" className="input" placeholder="you@email.com" />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs uppercase tracking-widest text-zinc-400">Service</label>
-            <select required name="service" className="input">
-              {COZY_SERVICES.map((s) => (
-                <option key={s.name} value={s.name}>{s.name} — ${s.price} ({s.duration})</option>
-              ))}
-            </select>
-          </div>
-
-          <CozyBookingFormExtras />
-
-          <button type="submit" className="btn btn-primary w-full">Confirm Booking</button>
-          <p className="text-xs text-zinc-500">Your information is used only for appointment confirmations.</p>
-        </form>
+          <a
+            href={calendlyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-amber-500 px-6 py-3 text-sm font-semibold text-black transition-all hover:bg-amber-400"
+          >
+            Book on Calendly
+          </a>
+        </div>
       </section>
     </main>
   );

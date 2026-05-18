@@ -147,11 +147,11 @@ export default function HomePage() {
 
       {/* ── RESULTS BAR ──────────────────────────────────────── */}
       <section className="border-y border-white/8 bg-white/[0.025]">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 divide-y divide-white/8 px-6 py-8 md:grid-cols-3 md:divide-x md:divide-y-0">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 divide-y divide-white/8 px-6 py-8 text-center md:grid-cols-3 md:divide-x md:divide-y-0">
           {results.map((r) => (
-            <div key={r.metric} className="px-8 py-4 text-center first:pl-0 last:pr-0 md:py-0">
+            <div key={r.metric} className="mx-auto w-full max-w-sm px-4 py-4 text-center md:max-w-none md:px-8 md:py-0">
               <p className="text-3xl font-bold text-amber-300">{r.metric}</p>
-              <p className="mt-1 text-sm leading-snug text-zinc-400">{r.label}</p>
+              <p className="mx-auto mt-1 max-w-xs text-sm leading-snug text-zinc-400">{r.label}</p>
             </div>
           ))}
         </div>
@@ -186,7 +186,7 @@ export default function HomePage() {
       </section>
 
       {/* ── HOW IT WORKS ─────────────────────────────────────── */}
-      <section className="border-y border-white/8 bg-white/[0.015] py-20">
+      <section id="how-it-works" className="scroll-mt-20 border-y border-white/8 bg-white/[0.015] py-20">
         <div className="mx-auto max-w-6xl px-6">
           <div className="mb-12 text-center">
             <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-amber-400">Process</p>
@@ -205,7 +205,7 @@ export default function HomePage() {
       </section>
 
       {/* ── SERVICES ─────────────────────────────────────────── */}
-      <section className="mx-auto max-w-6xl px-6 py-20">
+      <section id="services" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
         <div className="mb-12 text-center">
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-amber-400">Packages</p>
           <h2 className="text-3xl font-bold md:text-4xl">Pick your growth level</h2>

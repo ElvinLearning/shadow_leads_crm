@@ -5,8 +5,10 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 
 const navLinks = [
-  { label: "Services", href: "/pricing" },
-  { label: "How It Works", href: "/#how-it-works" },
+  { label: "Home", href: "/" },
+  { label: "Services", href: "/#services" },
+  { label: "Process", href: "/#how-it-works" },
+  { label: "Pricing", href: "/pricing" },
   { label: "About", href: "/cozy" },
 ];
 
@@ -19,6 +21,7 @@ const publicPrefixes = [
   "/pricing",
   "/portal",
   "/cozy-booking",
+  "/barber-booking",
   "/client-flow-system",
 ];
 
@@ -32,7 +35,7 @@ export default function CozyPublicHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/8 bg-zinc-950/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+      <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 md:grid-cols-[1fr_auto_1fr]">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5 text-sm font-semibold tracking-wide text-zinc-100">
           <Image
@@ -46,7 +49,7 @@ export default function CozyPublicHeader() {
         </Link>
 
         {/* Nav */}
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center justify-center gap-1 md:flex">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -59,7 +62,7 @@ export default function CozyPublicHeader() {
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-end gap-2">
           <Link
             href="/portal"
             className="hidden rounded-lg px-3 py-1.5 text-sm text-zinc-500 transition-colors hover:text-zinc-300 md:inline-block"
@@ -70,7 +73,7 @@ export default function CozyPublicHeader() {
             href="/cozy-booking"
             className="rounded-full bg-amber-500 px-4 py-2 text-xs font-semibold text-black shadow-md shadow-amber-500/20 transition-all hover:bg-amber-400"
           >
-            Book a Free Audit
+            Book Consultation
           </Link>
         </div>
       </div>
