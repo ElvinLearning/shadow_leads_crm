@@ -71,9 +71,9 @@ export default function CozyPublicHeader() {
           </Link>
           <Link
             href="/cozy-booking"
-            className="rounded-full bg-amber-500 px-4 py-2 text-xs font-semibold text-black shadow-md shadow-amber-500/20 transition-all hover:bg-amber-400"
+            className="rounded-full bg-amber-500 px-4 py-2 text-xs font-bold text-black shadow-md shadow-amber-500/25 transition-all hover:bg-amber-400"
           >
-            Book Consultation
+            Book Free Consultation
           </Link>
         </div>
       </div>

@@ -26,7 +26,7 @@ const services = [
       "Ad creative grading + optimization",
       "Priority turnaround & support",
     ],
-    cta: "Book a Growth Audit",
+    cta: "Book a Free Consultation",
     highlight: true,
   },
   {
@@ -54,7 +54,7 @@ const results = [
 const steps = [
   {
     num: "01",
-    title: "Book a Free Audit",
+    title: "Book a Free Consultation",
     body: "We review your current social presence, ads, and website — then tell you exactly what's holding your growth back.",
   },
   {
@@ -95,6 +95,14 @@ export default function HomePage() {
         />
 
         <div className="relative mx-auto max-w-6xl px-6 pb-24 pt-20 text-center">
+          <Link
+            href="/cozy-booking"
+            className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-amber-400/50 bg-amber-500 px-5 py-2 text-xs font-black uppercase tracking-[0.18em] text-black shadow-xl shadow-amber-500/30 transition-all hover:bg-amber-400 hover:shadow-amber-400/40"
+          >
+            Book a Free Consultation
+            <span aria-hidden="true">→</span>
+          </Link>
+
           {/* Eyebrow */}
           <div className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-4 py-1.5 text-xs font-medium uppercase tracking-widest text-amber-300">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
@@ -119,16 +127,19 @@ export default function HomePage() {
           <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <Link
               href="/cozy-booking"
-              className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-amber-500 px-8 py-4 text-sm font-semibold text-black shadow-lg shadow-amber-500/30 transition-all hover:bg-amber-400 hover:shadow-amber-400/40"
+              className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-amber-500 px-10 py-5 text-base font-black text-black shadow-2xl shadow-amber-500/35 ring-4 ring-amber-300/20 transition-all hover:bg-amber-400 hover:shadow-amber-400/40"
             >
-              Book a Free Growth Audit
+              Book a Free Consultation
               <svg className="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
               </svg>
             </Link>
+            <p className="max-w-xs text-center text-xs font-medium uppercase tracking-widest text-amber-200/80 sm:ml-1 sm:text-left">
+              Free 30-minute strategy call
+            </p>
             <Link
               href="/portal"
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-4 text-sm font-medium text-zinc-300 transition-all hover:border-white/25 hover:bg-white/10 hover:text-white"
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-4 text-sm font-medium text-zinc-300 transition-all hover:border-white/25 hover:bg-white/10 hover:text-white sm:ml-2"
             >
               Client Login
             </Link>
@@ -272,14 +283,14 @@ export default function HomePage() {
             Let&apos;s turn your social into a lead machine.
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-zinc-400">
-            Book a free 30-minute growth audit. We&apos;ll review your current presence and show you exactly what needs to change — no pressure, no pitch.
+            Book a free 30-minute consultation. We&apos;ll review your current presence and show you exactly what needs to change — no pressure, no pitch.
           </p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <Link
               href="/cozy-booking"
               className="group inline-flex items-center gap-2 rounded-full bg-amber-500 px-8 py-4 text-sm font-semibold text-black shadow-lg shadow-amber-500/30 transition-all hover:bg-amber-400"
             >
-              Book a Free Growth Audit
+              Book a Free Consultation
               <svg className="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
               </svg>
