@@ -5,7 +5,7 @@ const consultationSteps = [
 ];
 
 const calendlyUrl = "https://calendly.com/messagewasdeleted/30min";
-const calendlyEmbedUrl = `${calendlyUrl}?hide_gdpr_banner=1&background_color=ffffff&text_color=18181b&primary_color=f59e0b`;
+const calendlyEmbedUrl = `${calendlyUrl}?hide_gdpr_banner=1&background_color=09090b&text_color=fafafa&primary_color=f59e0b`;
 
 export default function CozyBookingPage() {
   return (
@@ -47,13 +47,13 @@ export default function CozyBookingPage() {
           </div>
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-2xl border border-amber-400/20 bg-white shadow-2xl shadow-amber-500/10">
-          <div className="border-b border-zinc-200 bg-zinc-50 px-6 py-5 md:px-8">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-amber-400">Scheduling</p>
-            <h2 className="text-2xl font-bold text-zinc-950">Schedule your 30-minute consultation.</h2>
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-zinc-600">
-            Choose a time that works for you and we&apos;ll talk through simple ways to improve your website, content, and online sales path.
-          </p>
+        <div className="mt-6 overflow-hidden rounded-2xl border border-amber-400/20 bg-zinc-950 shadow-2xl shadow-amber-500/10">
+          <div className="border-b border-white/10 bg-white/[0.04] px-6 py-5 md:px-8">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-amber-400">Scheduling</p>
+            <h2 className="text-2xl font-bold text-white">Schedule your 30-minute consultation.</h2>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-zinc-300">
+              Choose a time that works for you and we&apos;ll talk through simple ways to improve your website, content, and online sales path.
+            </p>
           </div>
           <iframe
             src={calendlyEmbedUrl}
