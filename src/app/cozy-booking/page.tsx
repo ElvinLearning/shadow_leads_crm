@@ -1,6 +1,6 @@
 const consultationSteps = [
-  "We look at the current website, social pages, and booking flow.",
-  "We point out the biggest opportunities to get more leads and booked calls.",
+  "We look at your current website, social presence, and online offer.",
+  "We point out where people may be losing interest before they buy, book, or reach out.",
   "We recommend the cleanest next step — no pressure, no confusing package pitch.",
 ];
 
@@ -26,7 +26,7 @@ export default function CozyBookingPage() {
             Book a Cozy Digital growth consultation.
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-zinc-300">
-            This page is for businesses that want help turning their website, social content, and lead flow into a system that books more customers.
+            This page is for brands that want more traction online — clearer pages, stronger content, and a smoother path from attention to sales.
           </p>
         </div>
       </section>
@@ -34,7 +34,7 @@ export default function CozyBookingPage() {
       <section className="mx-auto max-w-6xl px-6 py-14">
         <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 md:p-8">
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-amber-400">What happens on the call</p>
-          <h2 className="text-2xl font-bold text-white">A simple strategy call — not a barbershop booking page.</h2>
+          <h2 className="text-2xl font-bold text-white">A simple strategy call for growing online.</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {consultationSteps.map((step, index) => (
               <div key={step} className="flex gap-3 rounded-xl border border-white/8 bg-black/20 p-4">
@@ -52,7 +52,7 @@ export default function CozyBookingPage() {
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-amber-400">Scheduling</p>
             <h2 className="text-2xl font-bold text-zinc-950">Schedule your 30-minute consultation.</h2>
             <p className="mt-3 max-w-3xl text-sm leading-relaxed text-zinc-600">
-            Choose a time that works for you and we&apos;ll talk through the fastest way to tighten up your online presence and lead flow.
+            Choose a time that works for you and we&apos;ll talk through simple ways to improve your website, content, and online sales path.
           </p>
           </div>
           <iframe
