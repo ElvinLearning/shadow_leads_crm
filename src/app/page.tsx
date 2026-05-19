@@ -112,7 +112,20 @@ const questionCards = [
 ];
 
 
-const platformLogos = ["Meta", "Instagram", "Facebook", "TikTok", "Shopify", "Etsy", "Google", "YouTube", "Stripe", "Canva", "Mailchimp", "Klaviyo"];
+const platformLogos = [
+  { name: "Meta", mark: "∞", tone: "from-blue-300 via-cyan-200 to-blue-500" },
+  { name: "Instagram", mark: "◎", tone: "from-fuchsia-300 via-pink-300 to-amber-200" },
+  { name: "Facebook", mark: "f", tone: "from-blue-200 via-blue-400 to-cyan-300" },
+  { name: "TikTok", mark: "♪", tone: "from-cyan-200 via-white to-fuchsia-300" },
+  { name: "Shopify", mark: "S", tone: "from-emerald-200 via-lime-200 to-cyan-200" },
+  { name: "Etsy", mark: "E", tone: "from-orange-200 via-amber-200 to-orange-400" },
+  { name: "Google", mark: "G", tone: "from-blue-300 via-emerald-200 to-amber-200" },
+  { name: "YouTube", mark: "▶", tone: "from-red-200 via-rose-300 to-white" },
+  { name: "Stripe", mark: "S", tone: "from-violet-200 via-indigo-300 to-cyan-200" },
+  { name: "Canva", mark: "C", tone: "from-cyan-200 via-blue-300 to-fuchsia-300" },
+  { name: "Mailchimp", mark: "M", tone: "from-yellow-100 via-amber-200 to-white" },
+  { name: "Klaviyo", mark: "K", tone: "from-emerald-100 via-white to-cyan-200" },
+];
 
 const processSteps = [
   { num: "01", title: "Audit", body: "We review your website, social presence, offers, and booking path like a customer would." },
@@ -189,10 +202,16 @@ export default function HomePage() {
             <div className="platform-track flex w-max items-center gap-8 px-8">
               {[...platformLogos, ...platformLogos].map((logo, index) => (
                 <span
-                  key={`${logo}-${index}`}
-                  className="shrink-0 bg-gradient-to-r from-zinc-100 via-white to-zinc-400 bg-clip-text text-lg font-black tracking-tight text-transparent opacity-75 grayscale transition-opacity hover:opacity-100 md:text-xl"
+                  key={`${logo.name}-${index}`}
+                  aria-label={logo.name}
+                  className="group/logo inline-flex h-12 shrink-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.035] px-5 shadow-lg shadow-black/20 ring-1 ring-white/[0.03] transition duration-300 hover:border-cyan-200/30 hover:bg-white/[0.07] hover:opacity-100"
                 >
-                  {logo}
+                  <span className={`flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br ${logo.tone} text-sm font-black text-zinc-950 shadow-lg shadow-cyan-950/20`}>
+                    {logo.mark}
+                  </span>
+                  <span className="bg-gradient-to-r from-zinc-50 via-white to-zinc-300 bg-clip-text text-lg font-black tracking-tight text-transparent opacity-85 transition-opacity group-hover/logo:opacity-100 md:text-xl">
+                    {logo.name}
+                  </span>
                 </span>
               ))}
             </div>
