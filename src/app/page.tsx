@@ -52,27 +52,54 @@ const features = [
   },
 ];
 
-const testimonials = [
+const questionCards = [
   {
-    quote: "We stopped guessing what to post. Our booking flow went from 'meh' to actually converting in the first month.",
-    author: "Sarah J.",
-    role: "Service Brand Owner",
-    image: "/images/testimonials/sarah-j-clean-wide.jpg",
-    alt: "Sarah J. smiling in a bright office with her Cozy Digital testimonial",
+    q: "Why are people viewing my page but not booking?",
+    a: "Usually it's friction. The CTA is buried, the offer isn't clear in 5 seconds, or there's no obvious next step. We map the path a real customer takes and fix where they drop.",
+    image: "/images/questions/headshot-1.jpg",
+    alt: "Smiling business owner headshot",
   },
   {
-    quote: "Straightforward, practical, no fluff. They fixed the exact parts of our site that were leaking customers.",
-    author: "Marcus C.",
-    role: "Digital Agency Founder",
-    image: "/images/testimonials/marcus-c-clean.jpg",
-    alt: "Marcus C. in an office with his Cozy Digital testimonial",
+    q: "I'm posting consistently. Why isn't anything converting?",
+    a: "Posting and selling are two different jobs. Content has to lead somewhere. We connect your posts to a clear booking or inquiry path so attention turns into action.",
+    image: "/images/questions/headshot-4.jpg",
+    alt: "Smiling founder headshot",
   },
   {
-    quote: "The audit caught things we'd been ignoring for months. Immediate ROI on the cleanup.",
-    author: "Elena R.",
-    role: "Studio & Wellness Manager",
-    image: "/images/testimonials/elena-r-clean.jpg",
-    alt: "Elena R. in a studio setting with her Cozy Digital testimonial",
+    q: "Do I need a whole new website?",
+    a: "Almost never. The homepage, offer, and CTA do 80% of the work. We tighten those first before touching anything else.",
+    image: "/images/questions/headshot-2.jpg",
+    alt: "Smiling operator headshot",
+  },
+  {
+    q: "My competitor's Instagram looks way more polished. How?",
+    a: "Templates and consistency. They're not better at design, they just use the same look every post. We give you the same setup so your feed looks intentional in a week.",
+    image: "/images/questions/headshot-6.jpg",
+    alt: "Smiling creator headshot",
+  },
+  {
+    q: "I don't have time to post every day.",
+    a: "You shouldn't have to. We build a posting rhythm that works in batches so one hour of work covers a week of content.",
+    image: "/images/questions/headshot-3.jpg",
+    alt: "Smiling service owner headshot",
+  },
+  {
+    q: "Is this worth it for a small shop?",
+    a: "Start with templates ($20-$40 on Etsy). Test the look. If it works, scale up to a package. No reason to spend more before you see results.",
+    image: "/images/questions/headshot-5.jpg",
+    alt: "Smiling local business owner headshot",
+  },
+  {
+    q: "How fast will I see results?",
+    a: "Booking and inquiry flow can shift in 2-4 weeks. Real growth in followers and content traction is 60-90 days minimum. Anyone promising faster is lying.",
+    image: "/images/questions/headshot-1.jpg",
+    alt: "Smiling business owner headshot",
+  },
+  {
+    q: "What happens on the free audit?",
+    a: "30 minutes. We screen-share your site and socials, point out the top 3 friction points, and show what we'd fix first. You leave with notes whether you hire us or not.",
+    image: "/images/questions/headshot-4.jpg",
+    alt: "Smiling founder headshot",
   },
 ];
 
@@ -80,41 +107,6 @@ const processSteps = [
   { num: "01", title: "Audit", body: "We review your website, social presence, and booking path like a customer would." },
   { num: "02", title: "Build", body: "We map the pages, content rhythms, and CTAs that make the next step obvious." },
   { num: "03", title: "Launch", body: "We execute improvements and keep tightening based on real responses, not guesses." },
-];
-
-const faqs = [
-  {
-    q: "Why are people viewing my page but not booking?",
-    a: "Usually it's friction. The CTA is buried, the offer isn't clear in 5 seconds, or there's no obvious next step. We map the path a real customer takes and fix where they drop.",
-  },
-  {
-    q: "I'm posting consistently. Why isn't anything converting?",
-    a: "Posting and selling are two different jobs. Content has to lead somewhere. We connect your posts to a clear booking or inquiry path so attention turns into action.",
-  },
-  {
-    q: "Do I need a whole new website?",
-    a: "Almost never. The homepage, offer, and CTA do 80% of the work. We tighten those first before touching anything else.",
-  },
-  {
-    q: "My competitor's Instagram looks way more polished. How?",
-    a: "Templates and consistency. They're not better at design, they just use the same look every post. We give you the same setup so your feed looks intentional in a week.",
-  },
-  {
-    q: "I don't have time to post every day.",
-    a: "You shouldn't have to. We build a posting rhythm that works in batches so one hour of work covers a week of content.",
-  },
-  {
-    q: "Is this worth it for a small shop?",
-    a: "Start with templates ($20-$40 on Etsy). Test the look. If it works, scale up to a package. No reason to spend more before you see results.",
-  },
-  {
-    q: "How fast will I see results?",
-    a: "Booking and inquiry flow can shift in 2-4 weeks. Real growth in followers and content traction is 60-90 days minimum. Anyone promising faster is lying.",
-  },
-  {
-    q: "What happens on the free audit?",
-    a: "30 minutes. We screen-share your site and socials, point out the top 3 friction points, and show what we'd fix first. You leave with notes whether you hire us or not.",
-  },
 ];
 
 function ArrowIcon() {
@@ -156,37 +148,66 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ─── PROOF ────────────────────────────────────────── */}
-      <section className="border-y border-white/[0.06] bg-white/[0.02] py-20 px-6">
-        <div className="mx-auto mb-10 max-w-3xl text-center">
-          <p className="mb-3 text-xs font-bold uppercase tracking-widest text-cyan-400">Client proof</p>
-          <h2 className="text-3xl font-black text-white md:text-5xl">Cleaner paths. Better next steps.</h2>
+      {/* ─── QUESTIONS ────────────────────────────────────── */}
+      <section className="relative overflow-hidden border-y border-white/[0.06] bg-white/[0.02] py-20">
+        <style>{`
+          @keyframes questions-marquee {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+          }
+          .questions-track {
+            animation: questions-marquee 70s linear infinite;
+          }
+          .questions-marquee:hover .questions-track {
+            animation-play-state: paused;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .questions-track {
+              animation: none;
+              flex-wrap: wrap;
+              justify-content: center;
+            }
+          }
+        `}</style>
+
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_30%,rgba(34,211,238,0.13),transparent_30%),radial-gradient(circle_at_85%_70%,rgba(217,70,239,0.12),transparent_34%)]" />
+        <div className="relative mx-auto mb-12 max-w-4xl px-6 text-center">
+          <p className="mb-3 text-xs font-bold uppercase tracking-widest text-cyan-400">Questions we hear every week</p>
+          <h2 className="text-3xl font-black text-white md:text-5xl">The same leaks show up before the sale does.</h2>
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400">
+            Owners usually know something is off. We match the question to the path, then clean up the step that keeps people from booking.
+          </p>
         </div>
 
-        <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
-          {testimonials.map((t) => (
-            <figure
-              key={t.author}
-              className="rounded-3xl border border-white/10 bg-zinc-950/90 p-6 shadow-2xl shadow-black/20 transition-transform duration-300 hover:-translate-y-1"
-            >
-              <figcaption className="mb-6 flex items-center gap-4">
-                <div
-                  aria-label={t.alt}
-                  role="img"
-                  className="h-20 w-20 shrink-0 rounded-full border-2 border-cyan-300/50 bg-zinc-900 bg-cover bg-center shadow-lg shadow-cyan-950/20"
-                  style={{ backgroundImage: `url(${t.image})` }}
-                />
-                <div>
-                  <p className="font-black text-white">{t.author}</p>
-                  <p className="mt-1 text-xs text-zinc-500">{t.role}</p>
+        <div className="questions-marquee relative flex overflow-hidden">
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-zinc-950 to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-zinc-950 to-transparent" />
+          <div className="questions-track flex w-max gap-5 px-5">
+            {[...questionCards, ...questionCards].map((item, index) => (
+              <article
+                key={`${item.q}-${index}`}
+                className="w-[min(84vw,430px)] shrink-0 rounded-3xl border border-white/10 bg-zinc-950/90 p-6 shadow-2xl shadow-black/25 backdrop-blur"
+              >
+                <div className="mb-5 flex items-center gap-4">
+                  <div
+                    aria-label={item.alt}
+                    role="img"
+                    className="h-16 w-16 shrink-0 rounded-full border-2 border-cyan-300/60 bg-zinc-900 bg-cover bg-center shadow-lg shadow-cyan-950/30"
+                    style={{ backgroundImage: `url(${item.image})` }}
+                  />
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-cyan-300">Owner question</p>
+                    <p className="mt-1 text-xs text-zinc-500">Website • social • booking path</p>
+                  </div>
                 </div>
-              </figcaption>
-              <span className="mb-4 block text-3xl font-black leading-none text-cyan-300">“</span>
-              <blockquote className="text-lg font-black leading-tight text-white">
-                {t.quote}
-              </blockquote>
-            </figure>
-          ))}
+                <blockquote>
+                  <p className="text-xl font-black leading-tight text-white">“{item.q}”</p>
+                  <p className="mt-4 text-sm leading-relaxed text-zinc-400">{item.a}</p>
+                </blockquote>
+                <div className="mt-6 h-px bg-gradient-to-r from-cyan-300/60 via-blue-500/30 to-fuchsia-500/40" />
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -268,24 +289,6 @@ export default function HomePage() {
                 <span className="mb-3 block text-3xl font-black text-zinc-700">{step.num}</span>
                 <h3 className="text-base font-bold text-white">{step.title}</h3>
                 <p className="mt-1 text-xs leading-relaxed text-zinc-400">{step.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── FAQ ──────────────────────────────────────────── */}
-      <section className="border-t border-white/[0.06] bg-white/[0.02] py-20 px-6">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-12 text-center">
-            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-cyan-400">Real questions</p>
-            <h2 className="text-3xl font-black text-white md:text-5xl">Before you spend more, fix the friction.</h2>
-          </div>
-          <div className="grid gap-5 md:grid-cols-2">
-            {faqs.map((faq) => (
-              <div key={faq.q} className="rounded-2xl border border-white/10 bg-zinc-950/70 p-6">
-                <h3 className="text-lg font-bold text-white mb-3">{faq.q}</h3>
-                <p className="text-sm leading-relaxed text-zinc-400">{faq.a}</p>
               </div>
             ))}
           </div>
