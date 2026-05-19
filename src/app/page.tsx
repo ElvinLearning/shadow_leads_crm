@@ -57,16 +57,22 @@ const testimonials = [
     quote: "We stopped guessing what to post. Our booking flow went from 'meh' to actually converting in the first month.",
     author: "Sarah J.",
     role: "Service Brand Owner",
+    image: "/images/testimonials/sarah-j-clean-wide.jpg",
+    alt: "Sarah J. smiling in a bright office with her Cozy Digital testimonial",
   },
   {
     quote: "Straightforward, practical, no fluff. They fixed the exact parts of our site that were leaking customers.",
     author: "Marcus C.",
     role: "Digital Agency Founder",
+    image: "/images/testimonials/marcus-c-clean.jpg",
+    alt: "Marcus C. in an office with his Cozy Digital testimonial",
   },
   {
     quote: "The audit caught things we'd been ignoring for months. Immediate ROI on the cleanup.",
     author: "Elena R.",
     role: "Studio & Wellness Manager",
+    image: "/images/testimonials/elena-r-clean.jpg",
+    alt: "Elena R. in a studio setting with her Cozy Digital testimonial",
   },
 ];
 
@@ -131,15 +137,38 @@ export default function HomePage() {
       </section>
 
       {/* ─── PROOF ────────────────────────────────────────── */}
-      <section className="border-y border-white/[0.06] bg-white/[0.02] py-20">
-        <div className="mx-auto grid max-w-5xl gap-6 px-6 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="border-y border-white/[0.06] bg-white/[0.02] py-20 px-6">
+        <div className="mx-auto mb-10 max-w-3xl text-center">
+          <p className="mb-3 text-xs font-bold uppercase tracking-widest text-cyan-400">Client proof</p>
+          <h2 className="text-3xl font-black text-white md:text-5xl">Cleaner paths. Better next steps.</h2>
+        </div>
+
+        <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
           {testimonials.map((t) => (
-            <figure key={t.author} className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-              <blockquote className="text-base leading-relaxed text-zinc-300">{t.quote}</blockquote>
-              <figcaption className="mt-5 flex flex-col gap-0.5">
-                <span className="font-bold text-white">{t.author}</span>
-                <span className="text-xs text-zinc-500">{t.role}</span>
-              </figcaption>
+            <figure
+              key={t.author}
+              className="group flex overflow-hidden rounded-3xl border border-white/10 bg-zinc-950 shadow-2xl shadow-black/20 transition-transform duration-300 hover:-translate-y-1"
+            >
+              <div className="flex w-full flex-col">
+                <div
+                  aria-label={t.alt}
+                  role="img"
+                  className="aspect-[4/5] overflow-hidden bg-zinc-900 bg-cover bg-center transition-transform duration-700 group-hover:scale-[1.02]"
+                  style={{ backgroundImage: `url(${t.image})` }}
+                />
+                <figcaption className="flex flex-1 flex-col justify-between p-6">
+                  <div>
+                    <span className="mb-4 block text-3xl font-black leading-none text-cyan-300">“</span>
+                    <blockquote className="text-xl font-black leading-tight text-white md:text-lg lg:text-xl">
+                      {t.quote}
+                    </blockquote>
+                  </div>
+                  <div className="mt-6 border-t border-cyan-300/50 pt-4">
+                    <p className="font-black text-white">{t.author}</p>
+                    <p className="text-xs text-zinc-500">{t.role}</p>
+                  </div>
+                </figcaption>
+              </div>
             </figure>
           ))}
         </div>
@@ -251,7 +280,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-3xl">
           <h2 className="text-4xl font-black text-white md:text-6xl">Ready to clean up the noise?</h2>
           <p className="mt-6 text-zinc-400 text-lg">
-            See what's blocking trust and bookings before you spend another dollar.
+            See what&apos;s blocking trust and bookings before you spend another dollar.
           </p>
           <div className="mt-10 flex justify-center">
             <Link href="/cozy-booking" className="group rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 px-10 py-4 text-base font-bold text-white shadow-xl shadow-cyan-900/25 hover:from-cyan-400 hover:via-blue-500 hover:to-fuchsia-500">
