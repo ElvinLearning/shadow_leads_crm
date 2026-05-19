@@ -84,16 +84,36 @@ const processSteps = [
 
 const faqs = [
   {
-    q: "Do I need a full rebuild?",
-    a: "Not always. Most businesses see the biggest lift from tightening the homepage, clarifying the offer, and fixing the booking path before doing anything else.",
+    q: "Why are people viewing my page but not booking?",
+    a: "Usually it's friction. The CTA is buried, the offer isn't clear in 5 seconds, or there's no obvious next step. We map the path a real customer takes and fix where they drop.",
   },
   {
-    q: "Does this work for my industry?",
-    a: "If you sell a service, product, or experience online, yes. We adapt the strategy to your model — whether you're a local brand, creator, or digital business.",
+    q: "I'm posting consistently. Why isn't anything converting?",
+    a: "Posting and selling are two different jobs. Content has to lead somewhere. We connect your posts to a clear booking or inquiry path so attention turns into action.",
   },
   {
-    q: "What actually happens on the free consultation?",
-    a: "We look at your current setup, point out the biggest friction points, and show you the first few fixes. No pitch, no pressure.",
+    q: "Do I need a whole new website?",
+    a: "Almost never. The homepage, offer, and CTA do 80% of the work. We tighten those first before touching anything else.",
+  },
+  {
+    q: "My competitor's Instagram looks way more polished. How?",
+    a: "Templates and consistency. They're not better at design, they just use the same look every post. We give you the same setup so your feed looks intentional in a week.",
+  },
+  {
+    q: "I don't have time to post every day.",
+    a: "You shouldn't have to. We build a posting rhythm that works in batches so one hour of work covers a week of content.",
+  },
+  {
+    q: "Is this worth it for a small shop?",
+    a: "Start with templates ($20-$40 on Etsy). Test the look. If it works, scale up to a package. No reason to spend more before you see results.",
+  },
+  {
+    q: "How fast will I see results?",
+    a: "Booking and inquiry flow can shift in 2-4 weeks. Real growth in followers and content traction is 60-90 days minimum. Anyone promising faster is lying.",
+  },
+  {
+    q: "What happens on the free audit?",
+    a: "30 minutes. We screen-share your site and socials, point out the top 3 friction points, and show what we'd fix first. You leave with notes whether you hire us or not.",
   },
 ];
 
@@ -256,14 +276,15 @@ export default function HomePage() {
 
       {/* ─── FAQ ──────────────────────────────────────────── */}
       <section className="border-t border-white/[0.06] bg-white/[0.02] py-20 px-6">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-6xl">
           <div className="mb-12 text-center">
-            <h2 className="text-3xl font-black text-white">Common questions</h2>
+            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-cyan-400">Real questions</p>
+            <h2 className="text-3xl font-black text-white md:text-5xl">Before you spend more, fix the friction.</h2>
           </div>
-          <div className="space-y-8">
+          <div className="grid gap-5 md:grid-cols-2">
             {faqs.map((faq) => (
-              <div key={faq.q}>
-                <h3 className="text-lg font-bold text-white mb-2">{faq.q}</h3>
+              <div key={faq.q} className="rounded-2xl border border-white/10 bg-zinc-950/70 p-6">
+                <h3 className="text-lg font-bold text-white mb-3">{faq.q}</h3>
                 <p className="text-sm leading-relaxed text-zinc-400">{faq.a}</p>
               </div>
             ))}
