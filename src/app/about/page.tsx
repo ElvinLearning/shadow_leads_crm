@@ -20,7 +20,7 @@ export default function AboutPage() {
           <div className="mb-6 flex items-center gap-4">
             <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-cyan-300/30 bg-gradient-to-br from-cyan-500/15 via-blue-500/10 to-fuchsia-500/15 text-3xl font-black text-cyan-100">K</div>
             <div>
-              <p className="text-xl font-black text-white">Founder-led by Kace</p>
+              <p className="text-xl font-black text-white">Founded by Kayson and Quincy</p>
               <p className="mt-1 text-sm text-zinc-400">Hands-on website, content, and booking-flow cleanup for local service brands and digital offers.</p>
             </div>
           </div>
