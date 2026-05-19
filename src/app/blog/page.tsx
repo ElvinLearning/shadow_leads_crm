@@ -98,14 +98,12 @@ export default function CozyBlogPage() {
           <p className="mx-auto mt-5 max-w-2xl text-zinc-300">
             If your barbershop has the skill but not the system, schedule a call and we’ll map the next cleanup move.
           </p>
-          <a
-            href="https://calendly.com/messagewasdeleted/30min"
-            target="_blank"
-            rel="noreferrer"
+          <Link
+            href="/cozy-booking"
             className="mt-8 inline-flex rounded-xl bg-purple-600 px-8 py-4 text-sm font-black text-white shadow-xl shadow-purple-700/35 transition-all hover:bg-purple-500"
           >
             Schedule a Call
-          </a>
+          </Link>
         </div>
       </section>
     </main>

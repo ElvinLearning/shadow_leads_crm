@@ -4,13 +4,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 
-const calendlyUrl = "https://calendly.com/messagewasdeleted/30min";
-
 const navLinks = [
-  { label: "Our Process", href: "/#how-it-works" },
+  { label: "Services", href: "/services" },
+  { label: "Process", href: "/process" },
   { label: "Blog", href: "/blog" },
-  { label: "Resources", href: "/#resources" },
-  { label: "About", href: "/cozy" },
+  { label: "About", href: "/about" },
 ];
 
 // Public website routes that show this header (NOT dashboard pages using DashboardShell).
@@ -20,6 +18,10 @@ const publicPrefixes = [
   "/service",
   "/website-builder",
   "/pricing",
+  "/services",
+  "/process",
+  "/about",
+  "/free-audit",
   "/portal",
   "/cozy-booking",
   "/barber-booking",
@@ -62,14 +64,12 @@ export default function CozyPublicHeader() {
         </nav>
 
         <div className="flex items-center justify-end">
-          <a
-            href={calendlyUrl}
-            target="_blank"
-            rel="noreferrer"
+          <Link
+            href="/cozy-booking"
             className="rounded-md bg-purple-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-purple-800/30 transition-all hover:bg-purple-500 md:px-6"
           >
             Schedule a Call
-          </a>
+          </Link>
         </div>
       </div>
     </header>

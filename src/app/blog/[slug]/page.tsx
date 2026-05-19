@@ -2,8 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cozyBlogPosts, getCozyBlogPost, type CozyBlogBlock } from "@/lib/cozy-blog-posts";
 
-const calendlyUrl = "https://calendly.com/messagewasdeleted/30min";
-
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
@@ -96,14 +94,12 @@ export default async function CozyBlogPostPage({ params }: PageProps) {
               <p className="mt-3 text-sm leading-relaxed text-zinc-300">
                 Schedule a 30-minute call and we’ll look at your website, content, and booking path.
               </p>
-              <a
-                href={calendlyUrl}
-                target="_blank"
-                rel="noreferrer"
+              <Link
+                href="/cozy-booking"
                 className="mt-5 inline-flex w-full justify-center rounded-xl bg-purple-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-purple-700/30 transition-all hover:bg-purple-500"
               >
                 Schedule a Call
-              </a>
+              </Link>
             </div>
             <div className="rounded-3xl border border-white/10 bg-white/[0.035] p-6">
               <p className="mb-4 text-xs font-black uppercase tracking-[0.18em] text-amber-300">Read next</p>

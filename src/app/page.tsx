@@ -1,4 +1,10 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Cozy Digital | Websites, Content & Lead Systems",
+  description: "Cozy Digital helps service brands turn first-time visitors into warmer leads with sharper websites, cleaner content, stronger trust signals, and simple booking paths.",
+};
 
 const services = [
   {
@@ -191,7 +197,7 @@ export default function HomePage() {
 
         <div className="relative mx-auto max-w-6xl px-6 pb-20 pt-20 text-center md:pb-28">
           <Link
-            href="/cozy-booking"
+            href="/free-audit"
             className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-amber-400/50 bg-amber-500 px-5 py-2 text-xs font-black uppercase tracking-[0.18em] text-black shadow-xl shadow-amber-500/30 transition-all hover:bg-amber-400 hover:shadow-amber-400/40"
           >
             Free first-impression audit
@@ -230,6 +236,15 @@ export default function HomePage() {
           <p className="mt-4 text-xs font-medium uppercase tracking-[0.22em] text-amber-200/75">
             Website • social presence • content • booking flow • lead follow-up
           </p>
+
+          <div className="mx-auto mt-6 flex max-w-xl items-center justify-center gap-4 rounded-2xl border border-purple-300/20 bg-purple-500/[0.08] px-5 py-4 text-left">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-purple-300/30 bg-purple-500/15 text-lg font-black text-purple-100">
+              K
+            </div>
+            <p className="text-sm leading-relaxed text-zinc-300">
+              <span className="font-black text-white">Founder-led by Kace.</span> Hands-on website, content, and booking-flow cleanup for local service brands and digital offers.
+            </p>
+          </div>
 
           {/* Trust badge strip */}
           <div className="mx-auto mt-12 max-w-5xl rounded-2xl border border-amber-200/15 bg-black/35 px-4 py-4 shadow-2xl shadow-amber-950/30 backdrop-blur">

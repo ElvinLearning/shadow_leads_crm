@@ -25,6 +25,10 @@ const PUBLIC_PATHS = new Set([
   "/marketing/ad-grader",
   "/website-builder",
   "/pricing",
+  "/services",
+  "/process",
+  "/about",
+  "/free-audit",
   "/blog",
 ]);
 
@@ -33,7 +37,7 @@ function isStaticAsset(pathname: string) {
     pathname.startsWith("/_next") ||
     pathname.startsWith("/favicon") ||
     pathname.startsWith("/public") ||
-    /\.(png|jpg|jpeg|gif|webp|svg|ico|css|js|map|txt|xml)$/i.test(pathname)
+    /\.(png|jpg|jpeg|gif|webp|svg|ico|css|js|map|txt|xml|pdf)$/i.test(pathname)
   );
 }
 
@@ -46,6 +50,7 @@ export function middleware(req: NextRequest) {
   if (pathname.startsWith("/blog/")) return NextResponse.next();
   if (pathname.startsWith("/cozy-leads/")) return NextResponse.next();
   if (pathname.startsWith("/cozy-booking/confirmed")) return NextResponse.next();
+  if (pathname === "/api/free-audit") return NextResponse.next();
   if (pathname === "/api/barber-leads/export") return NextResponse.next();
   if (pathname === "/api/cozy-leads/scout-intake") return NextResponse.next();
 

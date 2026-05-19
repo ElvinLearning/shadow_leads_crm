@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 const consultationSteps = [
   "We look at your current website, social presence, and online offer.",
   "We point out where people may be losing interest before they buy, book, or reach out.",
@@ -6,6 +8,11 @@ const consultationSteps = [
 
 const calendlyUrl = "https://calendly.com/messagewasdeleted/30min";
 const calendlyEmbedUrl = `${calendlyUrl}?hide_gdpr_banner=1&background_color=09090b&text_color=fafafa&primary_color=f59e0b`;
+
+export const metadata: Metadata = {
+  title: "Schedule a Call | Cozy Digital",
+  description: "Schedule a 30-minute Cozy Digital consultation through the embedded Calendly calendar.",
+};
 
 export default function CozyBookingPage() {
   return (
@@ -54,11 +61,20 @@ export default function CozyBookingPage() {
             <p className="mt-3 max-w-3xl text-sm leading-relaxed text-zinc-300">
               Choose a time that works for you and we&apos;ll talk through simple ways to improve your website, content, and online sales path.
             </p>
+            <a
+              href={calendlyUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 inline-flex rounded-lg border border-amber-300/30 bg-black/25 px-4 py-2 text-sm font-bold text-amber-100 transition-colors hover:bg-black/40"
+            >
+              Open calendar in Calendly if the embed does not load
+            </a>
           </div>
           <iframe
             src={calendlyEmbedUrl}
             title="Schedule a Cozy Digital consultation"
-            className="h-[760px] w-full border-0"
+            loading="eager"
+            className="h-[820px] w-full border-0 bg-zinc-950"
           />
         </div>
       </section>
