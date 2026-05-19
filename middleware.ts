@@ -25,6 +25,7 @@ const PUBLIC_PATHS = new Set([
   "/marketing/ad-grader",
   "/website-builder",
   "/pricing",
+  "/blog",
 ]);
 
 function isStaticAsset(pathname: string) {
@@ -42,6 +43,7 @@ export function middleware(req: NextRequest) {
 
   if (isStaticAsset(pathname)) return NextResponse.next();
   if (PUBLIC_PATHS.has(pathname) || PUBLIC_PATHS.has(normalizedPath)) return NextResponse.next();
+  if (pathname.startsWith("/blog/")) return NextResponse.next();
   if (pathname.startsWith("/cozy-leads/")) return NextResponse.next();
   if (pathname.startsWith("/cozy-booking/confirmed")) return NextResponse.next();
   if (pathname === "/api/barber-leads/export") return NextResponse.next();

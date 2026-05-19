@@ -441,7 +441,7 @@ export default function HomePage() {
       </section>
 
       {/* ── DELIVERABLES ──────────────────────────────────────── */}
-      <section className="mx-auto max-w-6xl px-6 py-24">
+      <section id="resources" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-24">
         <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-amber-400">What can be included</p>
