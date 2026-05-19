@@ -111,10 +111,38 @@ const questionCards = [
   },
 ];
 
+
+const platformLogos = ["Meta", "Instagram", "Facebook", "TikTok", "Shopify", "Etsy", "Google", "YouTube", "Stripe", "Canva", "Mailchimp", "Klaviyo"];
+
 const processSteps = [
-  { num: "01", title: "Audit", body: "We review your website, social presence, and booking path like a customer would." },
-  { num: "02", title: "Build", body: "We map the pages, content rhythms, and CTAs that make the next step obvious." },
-  { num: "03", title: "Launch", body: "We execute improvements and keep tightening based on real responses, not guesses." },
+  { num: "01", title: "Audit", body: "We review your website, social presence, offers, and booking path like a customer would." },
+  { num: "02", title: "Map", body: "We turn the messy customer journey into a simple path: see it, trust it, click it, book it." },
+  { num: "03", title: "Build", body: "We tighten pages, content, templates, CTAs, forms, and follow-up so every touchpoint pushes the same next step." },
+  { num: "04", title: "Launch", body: "We publish, watch the first responses, and keep improving based on what people actually do." },
+];
+
+const funnelLayers = [
+  { title: "Get attention", body: "Hooks, short-form ideas, platform-ready posts, and creative angles that make people stop scrolling." },
+  { title: "Build trust", body: "A homepage, offer, and content rhythm that make your brand feel clear, current, and worth checking out." },
+  { title: "Capture interest", body: "Free audits, lead magnets, inquiry buttons, and landing pages that turn quiet visitors into conversations." },
+  { title: "Book the next step", body: "Cleaner forms, booking paths, follow-up copy, and CTAs that reduce hesitation when someone is ready." },
+];
+
+const cleanupItems = [
+  "Homepage headline + offer clarity",
+  "Above-the-fold CTA and booking route",
+  "Instagram/TikTok content direction",
+  "Landing page sections and proof blocks",
+  "Free audit or guide capture path",
+  "Email/SMS follow-up wording",
+  "Content templates and posting rhythm",
+  "Simple analytics and weekly next steps",
+];
+
+const outcomes = [
+  { stat: "01", label: "A sharper first impression", body: "People understand what you do and why it matters without digging through the page." },
+  { stat: "02", label: "A cleaner lead path", body: "Every button, post, and page points toward one obvious next move instead of scattered links." },
+  { stat: "03", label: "A repeatable content engine", body: "You get reusable angles, templates, and prompts so showing up does not depend on daily inspiration." },
 ];
 
 function ArrowIcon() {
@@ -148,10 +176,26 @@ export default function HomePage() {
           </p>
 
           <div className="mt-10 flex justify-center">
-            <Link href="/cozy-booking" className="group rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 px-9 py-4 text-sm font-bold text-white shadow-xl shadow-cyan-900/25 hover:from-cyan-400 hover:via-blue-500 hover:to-fuchsia-500">
-              Book a Free Consultation
+            <Link href="/cozy-booking" className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 px-9 py-4 text-sm font-bold text-white shadow-xl shadow-cyan-900/25 hover:from-cyan-400 hover:via-blue-500 hover:to-fuchsia-500">
+              <span>Book a Free Consultation</span>
               <ArrowIcon />
             </Link>
+          </div>
+
+          <div className="platform-marquee relative mx-auto mt-12 max-w-5xl overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] py-5 shadow-2xl shadow-black/20">
+            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-zinc-950 via-zinc-950/80 to-transparent" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-zinc-950 via-zinc-950/80 to-transparent" />
+            <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.3em] text-zinc-500">Built around channels customers already trust</p>
+            <div className="platform-track flex w-max items-center gap-8 px-8">
+              {[...platformLogos, ...platformLogos].map((logo, index) => (
+                <span
+                  key={`${logo}-${index}`}
+                  className="shrink-0 bg-gradient-to-r from-zinc-100 via-white to-zinc-400 bg-clip-text text-lg font-black tracking-tight text-transparent opacity-75 grayscale transition-opacity hover:opacity-100 md:text-xl"
+                >
+                  {logo}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -169,9 +213,26 @@ export default function HomePage() {
           .questions-marquee:hover .questions-track {
             animation-play-state: paused;
           }
+          @keyframes platform-marquee {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+          }
+          .platform-track {
+            animation: platform-marquee 38s linear infinite;
+          }
+          .platform-marquee:hover .platform-track {
+            animation-play-state: paused;
+          }
           @media (prefers-reduced-motion: reduce) {
-            .questions-track {
+            .questions-track,
+            .platform-track {
               animation: none;
+            }
+            .questions-track {
+              flex-wrap: wrap;
+              justify-content: center;
+            }
+            .platform-track {
               flex-wrap: wrap;
               justify-content: center;
             }
@@ -237,6 +298,72 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ─── FUNNEL MAP ────────────────────────────────────── */}
+      <section className="border-y border-white/[0.06] bg-white/[0.02] py-20 px-6">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-12 max-w-3xl">
+            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-cyan-400">Marketing funnel</p>
+            <h2 className="text-4xl font-black text-white md:text-5xl">More than a pretty page. A path from attention to booked.</h2>
+            <p className="mt-4 text-sm leading-relaxed text-zinc-400">
+              The homepage, socials, offers, and booking route should all feel like one system. We build the pieces so the customer never has to guess what to do next.
+            </p>
+          </div>
+          <div className="grid gap-5 md:grid-cols-4">
+            {funnelLayers.map((layer, index) => (
+              <div key={layer.title} className="relative overflow-hidden rounded-3xl border border-white/10 bg-zinc-950/80 p-6">
+                <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-cyan-400/10 blur-2xl" />
+                <span className="text-xs font-black uppercase tracking-[0.25em] text-cyan-300">0{index + 1}</span>
+                <h3 className="mt-4 text-xl font-black text-white">{layer.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-zinc-400">{layer.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── CLEANUP CHECKLIST ─────────────────────────────── */}
+      <section className="py-20 px-6">
+        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+          <div>
+            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-cyan-400">What gets fixed</p>
+            <h2 className="text-4xl font-black text-white md:text-5xl">We clean up the parts people actually touch.</h2>
+            <p className="mt-4 text-sm leading-relaxed text-zinc-400">
+              No bloated strategy deck. The work is practical: better pages, stronger CTAs, tighter content, and clearer follow-up.
+            </p>
+            <Link href="/free-audit" className="mt-8 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-cyan-300/30 bg-cyan-500/10 px-5 py-3 text-sm font-bold text-cyan-100 hover:bg-cyan-500/20">
+              Get the free audit
+              <ArrowIcon />
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {cleanupItems.map((item) => (
+              <div key={item} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm font-bold text-zinc-200">
+                <span className="mr-2 text-cyan-300">✓</span>{item}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── OUTCOMES ──────────────────────────────────────── */}
+      <section className="border-y border-white/[0.06] bg-white/[0.02] py-20 px-6">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-12 text-center">
+            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-cyan-400">What changes</p>
+            <h2 className="text-4xl font-black text-white md:text-5xl">The site starts doing a job.</h2>
+          </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            {outcomes.map((item) => (
+              <div key={item.label} className="rounded-3xl border border-white/10 bg-zinc-950/80 p-7">
+                <p className="text-5xl font-black text-zinc-800">{item.stat}</p>
+                <h3 className="mt-4 text-xl font-black text-white">{item.label}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-zinc-400">{item.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ─── PACKAGES ─────────────────────────────────────── */}
       <section id="packages" className="scroll-mt-20 border-y border-white/[0.06] bg-white/[0.02] py-20 px-6">
         <div className="mx-auto max-w-6xl">
@@ -289,9 +416,10 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-5xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
           <div>
             <p className="mb-3 text-xs font-bold uppercase tracking-widest text-cyan-400">How it works</p>
-            <h2 className="text-4xl font-black text-white md:text-5xl">Three steps to momentum.</h2>
+            <h2 className="text-4xl font-black text-white md:text-5xl">Four sections. One cleaner path.</h2>
+            <p className="mt-4 text-sm leading-relaxed text-zinc-400">We move through the funnel in order so the page does not just look busy — it sells the next step.</p>
           </div>
-          <div className="grid gap-6 sm:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {processSteps.map((step) => (
               <div key={step.num} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
                 <span className="mb-3 block text-3xl font-black text-zinc-700">{step.num}</span>
@@ -311,8 +439,8 @@ export default function HomePage() {
             See what&apos;s blocking trust and bookings before you spend another dollar.
           </p>
           <div className="mt-10 flex justify-center">
-            <Link href="/cozy-booking" className="group rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 px-10 py-4 text-base font-bold text-white shadow-xl shadow-cyan-900/25 hover:from-cyan-400 hover:via-blue-500 hover:to-fuchsia-500">
-              Book a Free Consultation
+            <Link href="/cozy-booking" className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 px-10 py-4 text-base font-bold text-white shadow-xl shadow-cyan-900/25 hover:from-cyan-400 hover:via-blue-500 hover:to-fuchsia-500">
+              <span>Book a Free Consultation</span>
               <ArrowIcon />
             </Link>
           </div>
