@@ -50,7 +50,7 @@ export default function FreeGuidePage() {
             Free Guide — Instant Download
           </div>
           <h1 className="mt-2 text-4xl font-black leading-tight text-white md:text-5xl">
-            The <span className="text-amber-400">10 Reasons</span> Your Business<br className="hidden md:block" /> Isn't Growing Online
+            The <span className="text-amber-400">10 Reasons</span> Your Business<br className="hidden md:block" /> Isn&apos;t Growing Online
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-base text-zinc-300">
             Most small businesses are leaving money on the table without knowing it. This free guide shows you exactly where growth is leaking — and how to fix it.
@@ -65,7 +65,7 @@ export default function FreeGuidePage() {
           {!submitted ? (
             <>
               <h2 className="text-center text-xl font-bold text-white">Get Your Free Guide</h2>
-              <p className="mt-1 text-center text-sm text-zinc-400">Enter your info and we'll send it straight to your inbox.</p>
+              <p className="mt-1 text-center text-sm text-zinc-400">Enter your info and we&apos;ll send it straight to your inbox.</p>
               <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-zinc-300">First Name</label>
@@ -88,8 +88,8 @@ export default function FreeGuidePage() {
           ) : (
             <div className="py-4 text-center">
               <div className="mb-3 text-5xl">✅</div>
-              <h3 className="text-xl font-bold text-white">You're in! Your guide is ready.</h3>
-              <p className="mt-2 text-sm text-zinc-400">We'll also reach out personally to see how we can help grow your business.</p>
+              <h3 className="text-xl font-bold text-white">You&apos;re in! Your guide is ready.</h3>
+              <p className="mt-2 text-sm text-zinc-400">We&apos;ll also reach out personally to see how we can help grow your business.</p>
               <a
                 href="/guide-printable"
                 target="_blank"
@@ -104,11 +104,11 @@ export default function FreeGuidePage() {
 
       {/* ── What's inside ── */}
       <section className="mx-auto max-w-3xl px-6 pb-16">
-        <p className="text-xs font-bold uppercase tracking-widest text-amber-400">What's inside</p>
-        <h2 className="mt-2 text-2xl font-bold text-white">Here's what the guide covers:</h2>
+        <p className="text-xs font-bold uppercase tracking-widest text-amber-400">What&apos;s inside</p>
+        <h2 className="mt-2 text-2xl font-bold text-white">Here&apos;s what the guide covers:</h2>
 
         <div className="mt-6 rounded-2xl border border-white/10 bg-zinc-900 p-6">
-          <p className="mb-4 text-sm font-bold text-amber-300">Top 10 Reasons Your Business Isn't Growing Online</p>
+          <p className="mb-4 text-sm font-bold text-amber-300">Top 10 Reasons Your Business Isn&apos;t Growing Online</p>
           <div className="space-y-3">
             {tips.map((tip) => (
               <div key={tip.n} className="flex items-start gap-3 border-b border-white/5 pb-3 last:border-0 last:pb-0">
@@ -148,7 +148,7 @@ export default function FreeGuidePage() {
             ].map((t) => (
               <div key={t.author} className="rounded-2xl border border-white/10 bg-zinc-900 p-5">
                 <div className="mb-2 text-amber-400">★★★★★</div>
-                <p className="text-sm italic text-zinc-300">"{t.quote}"</p>
+                <p className="text-sm italic text-zinc-300">&ldquo;{t.quote}&rdquo;</p>
                 <p className="mt-3 text-xs font-bold text-zinc-500">— {t.author}</p>
               </div>
             ))}
@@ -161,8 +161,8 @@ export default function FreeGuidePage() {
         <div className="flex flex-col gap-8 md:flex-row md:items-center">
           <div className="flex-1">
             <p className="text-xs font-bold uppercase tracking-widest text-amber-400">Who we are</p>
-            <h2 className="mt-2 text-2xl font-bold text-white">We're Cozy Digital</h2>
-            <p className="mt-3 text-sm text-zinc-400">We're Quincy and Kayson — a digital agency built for online businesses that are serious about growing. We keep it real, we keep it cozy, and we get results.</p>
+            <h2 className="mt-2 text-2xl font-bold text-white">We&apos;re Cozy Digital</h2>
+            <p className="mt-3 text-sm text-zinc-400">We&apos;re Quincy and Kayson — a digital agency built for online businesses that are serious about growing. We keep it real, we keep it cozy, and we get results.</p>
             <ul className="mt-4 space-y-2">
               {["Website design & development", "Meta & Google paid ad campaigns", "Google Business & local SEO", "Lead prospecting & outreach", "Online presence management"].map((s) => (
                 <li key={s} className="flex items-center gap-2 text-sm text-zinc-300">
@@ -184,7 +184,7 @@ export default function FreeGuidePage() {
       <section className="border-t border-amber-300/20 bg-amber-500/10 py-14 text-center">
         <div className="mx-auto max-w-xl px-6">
           <h2 className="text-2xl font-black text-white">Still on the fence?</h2>
-          <p className="mt-2 text-sm text-zinc-400">It's free. It takes 30 seconds. And it could change how you think about your business.</p>
+          <p className="mt-2 text-sm text-zinc-400">It&apos;s free. It takes 30 seconds. And it could change how you think about your business.</p>
           <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="btn btn-primary mt-6 inline-block px-8 py-3 font-bold">
             Get the Free Guide →
           </a>

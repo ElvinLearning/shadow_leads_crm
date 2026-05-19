@@ -98,7 +98,7 @@ export default function GuidePrintablePage() {
             </div>
             <div style={{ display: "inline-block", background: "#f5c518", color: "#1a1810", fontSize: ".7rem", fontWeight: 800, letterSpacing: ".1em", textTransform: "uppercase", padding: ".25rem .75rem", borderRadius: 20, marginBottom: "1rem" }}>Free Guide · 2026</div>
             <h1 style={{ fontSize: "2.6rem", fontWeight: 900, lineHeight: 1.1, marginBottom: "1rem" }}>
-              Top 10 Reasons Your<br /><span style={{ color: "#f5c518" }}>Business Isn't Growing Online</span>
+              Top 10 Reasons Your<br /><span style={{ color: "#f5c518" }}>Business Isn&apos;t Growing Online</span>
             </h1>
             <p style={{ fontSize: ".95rem", color: "rgba(255,255,255,.65)", maxWidth: 500, lineHeight: 1.6 }}>
               Most small businesses are losing customers every day without realizing it. This guide breaks down the 10 silent killers — and what to do about each one.
