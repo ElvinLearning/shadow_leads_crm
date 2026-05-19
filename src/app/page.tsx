@@ -58,48 +58,56 @@ const questionCards = [
     a: "Usually it's friction. The CTA is buried, the offer isn't clear in 5 seconds, or there's no obvious next step. We map the path a real customer takes and fix where they drop.",
     image: "/images/questions/headshot-1.jpg",
     alt: "Smiling business owner headshot",
+    name: "Maya",
   },
   {
     q: "I'm posting consistently. Why isn't anything converting?",
     a: "Posting and selling are two different jobs. Content has to lead somewhere. We connect your posts to a clear booking or inquiry path so attention turns into action.",
     image: "/images/questions/headshot-4.jpg",
     alt: "Smiling founder headshot",
+    name: "Jordan",
   },
   {
     q: "Do I need a whole new website?",
     a: "Almost never. The homepage, offer, and CTA do 80% of the work. We tighten those first before touching anything else.",
     image: "/images/questions/headshot-2.jpg",
     alt: "Smiling operator headshot",
+    name: "Ari",
   },
   {
     q: "My competitor's Instagram looks way more polished. How?",
     a: "Templates and consistency. They're not better at design, they just use the same look every post. We give you the same setup so your feed looks intentional in a week.",
     image: "/images/questions/headshot-6.jpg",
     alt: "Smiling creator headshot",
+    name: "Nina",
   },
   {
     q: "I don't have time to post every day.",
     a: "You shouldn't have to. We build a posting rhythm that works in batches so one hour of work covers a week of content.",
     image: "/images/questions/headshot-3.jpg",
     alt: "Smiling service owner headshot",
+    name: "Chris",
   },
   {
     q: "Is this worth it for a small shop?",
     a: "Start with templates ($20-$40 on Etsy). Test the look. If it works, scale up to a package. No reason to spend more before you see results.",
     image: "/images/questions/headshot-5.jpg",
     alt: "Smiling local business owner headshot",
+    name: "Elena",
   },
   {
     q: "How fast will I see results?",
     a: "Booking and inquiry flow can shift in 2-4 weeks. Real growth in followers and content traction is 60-90 days minimum. Anyone promising faster is lying.",
     image: "/images/questions/headshot-1.jpg",
     alt: "Smiling business owner headshot",
+    name: "Sam",
   },
   {
     q: "What happens on the free audit?",
     a: "30 minutes. We screen-share your site and socials, point out the top 3 friction points, and show what we'd fix first. You leave with notes whether you hire us or not.",
     image: "/images/questions/headshot-4.jpg",
     alt: "Smiling founder headshot",
+    name: "Taylor",
   },
 ];
 
@@ -196,8 +204,8 @@ export default function HomePage() {
                     style={{ backgroundImage: `url(${item.image})` }}
                   />
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-cyan-300">Owner question</p>
-                    <p className="mt-1 text-xs text-zinc-500">Website • social • booking path</p>
+                    <p className="text-sm font-black text-cyan-200">{item.name}</p>
+                    <p className="mt-1 text-xs text-zinc-500">asked about website • social • booking</p>
                   </div>
                 </div>
                 <blockquote>
