@@ -147,28 +147,24 @@ export default function HomePage() {
           {testimonials.map((t) => (
             <figure
               key={t.author}
-              className="group flex overflow-hidden rounded-3xl border border-white/10 bg-zinc-950 shadow-2xl shadow-black/20 transition-transform duration-300 hover:-translate-y-1"
+              className="rounded-3xl border border-white/10 bg-zinc-950/90 p-6 shadow-2xl shadow-black/20 transition-transform duration-300 hover:-translate-y-1"
             >
-              <div className="flex w-full flex-col">
+              <figcaption className="mb-6 flex items-center gap-4">
                 <div
                   aria-label={t.alt}
                   role="img"
-                  className="aspect-[4/5] overflow-hidden bg-zinc-900 bg-cover bg-center transition-transform duration-700 group-hover:scale-[1.02]"
+                  className="h-20 w-20 shrink-0 rounded-full border-2 border-cyan-300/50 bg-zinc-900 bg-cover bg-center shadow-lg shadow-cyan-950/20"
                   style={{ backgroundImage: `url(${t.image})` }}
                 />
-                <figcaption className="flex flex-1 flex-col justify-between p-6">
-                  <div>
-                    <span className="mb-4 block text-3xl font-black leading-none text-cyan-300">“</span>
-                    <blockquote className="text-xl font-black leading-tight text-white md:text-lg lg:text-xl">
-                      {t.quote}
-                    </blockquote>
-                  </div>
-                  <div className="mt-6 border-t border-cyan-300/50 pt-4">
-                    <p className="font-black text-white">{t.author}</p>
-                    <p className="text-xs text-zinc-500">{t.role}</p>
-                  </div>
-                </figcaption>
-              </div>
+                <div>
+                  <p className="font-black text-white">{t.author}</p>
+                  <p className="mt-1 text-xs text-zinc-500">{t.role}</p>
+                </div>
+              </figcaption>
+              <span className="mb-4 block text-3xl font-black leading-none text-cyan-300">“</span>
+              <blockquote className="text-lg font-black leading-tight text-white">
+                {t.quote}
+              </blockquote>
             </figure>
           ))}
         </div>
