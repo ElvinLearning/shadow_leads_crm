@@ -30,6 +30,8 @@ const PUBLIC_PATHS = new Set([
   "/about",
   "/free-audit",
   "/blog",
+  "/free-guide",
+  "/guide-printable",
 ]);
 
 function isStaticAsset(pathname: string) {
