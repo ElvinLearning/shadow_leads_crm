@@ -22,7 +22,7 @@ export default function CozyBookingPage() {
           className="absolute inset-0"
           style={{
             backgroundImage:
-              "radial-gradient(ellipse 80% 50% at 50% -10%, rgba(245,158,11,0.22) 0%, transparent 60%), radial-gradient(ellipse 60% 40% at 80% 60%, rgba(168,85,247,0.14) 0%, transparent 55%)",
+              "radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34,211,238,0.19) 0%, transparent 60%), radial-gradient(ellipse 60% 40% at 80% 60%, rgba(217,70,239,0.16) 0%, transparent 55%)",
           }}
         />
         <div className="relative mx-auto max-w-4xl px-6 py-20 text-center">

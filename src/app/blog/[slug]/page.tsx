@@ -64,11 +64,11 @@ export default async function CozyBlogPostPage({ params }: PageProps) {
             className="absolute inset-0"
             style={{
               backgroundImage:
-                "radial-gradient(ellipse 70% 45% at 50% -10%, rgba(168,85,247,0.22) 0%, transparent 60%), radial-gradient(ellipse 55% 35% at 80% 50%, rgba(245,158,11,0.14) 0%, transparent 55%)",
+                "radial-gradient(ellipse 70% 45% at 50% -10%, rgba(34,211,238,0.19) 0%, transparent 60%), radial-gradient(ellipse 55% 35% at 80% 50%, rgba(217,70,239,0.17) 0%, transparent 55%)",
             }}
           />
           <div className="relative mx-auto max-w-4xl">
-            <Link href="/blog" className="mb-8 inline-flex text-sm font-bold text-purple-200 transition-colors hover:text-purple-100">
+            <Link href="/blog" className="mb-8 inline-flex text-sm font-bold text-cyan-200 transition-colors hover:text-cyan-100">
               ← Back to Blog
             </Link>
             <div className="mb-5 flex flex-wrap items-center gap-3 text-xs font-black uppercase tracking-[0.18em] text-zinc-500">
@@ -88,15 +88,15 @@ export default async function CozyBlogPostPage({ params }: PageProps) {
           </div>
 
           <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
-            <div className="rounded-3xl border border-purple-300/20 bg-purple-500/[0.08] p-6">
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-purple-200">Want this system?</p>
+            <div className="rounded-3xl border border-cyan-300/20 bg-gradient-to-br from-cyan-500/[0.10] via-blue-500/[0.07] to-fuchsia-500/[0.10] p-6">
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-200">Want this system?</p>
               <h2 className="mt-3 text-2xl font-black leading-tight text-white">Turn content into booked conversations.</h2>
               <p className="mt-3 text-sm leading-relaxed text-zinc-300">
                 Schedule a 30-minute call and we’ll look at your website, content, and booking path.
               </p>
               <Link
                 href="/cozy-booking"
-                className="mt-5 inline-flex w-full justify-center rounded-xl bg-purple-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-purple-700/30 transition-all hover:bg-purple-500"
+                className="mt-5 inline-flex w-full justify-center rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-cyan-900/25 transition-all hover:from-cyan-400 hover:via-blue-500 hover:to-fuchsia-500"
               >
                 Schedule a Call
               </Link>
@@ -105,7 +105,7 @@ export default async function CozyBlogPostPage({ params }: PageProps) {
               <p className="mb-4 text-xs font-black uppercase tracking-[0.18em] text-amber-300">Read next</p>
               <div className="space-y-4">
                 {related.map((item) => (
-                  <Link key={item.slug} href={`/blog/${item.slug}`} className="block rounded-2xl border border-white/8 bg-black/20 p-4 transition-colors hover:border-purple-300/35 hover:bg-white/[0.045]">
+                  <Link key={item.slug} href={`/blog/${item.slug}`} className="block rounded-2xl border border-white/8 bg-black/20 p-4 transition-colors hover:border-cyan-300/35 hover:bg-white/[0.045]">
                     <p className="text-sm font-black leading-snug text-white">{item.title}</p>
                     <p className="mt-2 text-xs text-zinc-500">{item.readTime}</p>
                   </Link>

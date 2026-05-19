@@ -16,7 +16,7 @@ export default function FreeAuditPage() {
           className="absolute inset-0"
           style={{
             backgroundImage:
-              "radial-gradient(ellipse 75% 45% at 50% -10%, rgba(168,85,247,0.24) 0%, transparent 60%), radial-gradient(ellipse 55% 35% at 82% 55%, rgba(245,158,11,0.16) 0%, transparent 55%)",
+              "radial-gradient(ellipse 75% 45% at 50% -10%, rgba(34,211,238,0.20) 0%, transparent 60%), radial-gradient(ellipse 55% 35% at 82% 55%, rgba(217,70,239,0.18) 0%, transparent 55%)",
           }}
         />
         <div className="relative mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
@@ -38,7 +38,7 @@ export default function FreeAuditPage() {
                 </div>
               ))}
             </div>
-            <Link href="/cozy-booking" className="mt-8 inline-flex text-sm font-bold text-purple-200 transition-colors hover:text-purple-100">
+            <Link href="/cozy-booking" className="mt-8 inline-flex text-sm font-bold text-cyan-200 transition-colors hover:text-cyan-100">
               Ready now? Schedule the full call →
             </Link>
           </div>

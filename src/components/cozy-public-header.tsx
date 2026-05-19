@@ -40,13 +40,13 @@ export default function CozyPublicHeader() {
   return (
     <header className="sticky top-0 z-50 h-[54px] border-b border-white/10 bg-black/95 backdrop-blur">
       <div className="mx-auto grid h-full max-w-7xl grid-cols-[1fr_auto] items-center gap-4 px-5 md:grid-cols-[1fr_auto_1fr] md:px-7">
-        <Link href="/" className="flex min-w-0 items-center gap-3 text-lg font-black tracking-tight text-purple-300 md:text-xl">
+        <Link href="/" className="flex min-w-0 items-center gap-3 text-lg font-black tracking-tight bg-gradient-to-r from-cyan-300 via-blue-300 to-fuchsia-300 bg-clip-text text-transparent md:text-xl">
           <Image
             src="/brand/cozy-digital-logo.jpg"
             alt="Cozy Digital logo"
             width={34}
             height={34}
-            className="h-9 w-9 rounded-md border border-purple-400/25 object-cover"
+            className="h-9 w-9 rounded-md border border-cyan-300/25 shadow-[0_0_18px_rgba(34,211,238,0.18)] object-cover"
           />
           <span className="truncate">Cozy Digital</span>
         </Link>
@@ -56,7 +56,7 @@ export default function CozyPublicHeader() {
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm font-semibold text-zinc-100 transition-colors hover:text-purple-300"
+              className="text-sm font-semibold text-zinc-100 transition-colors hover:text-cyan-300"
             >
               {link.label}
             </Link>
@@ -66,7 +66,7 @@ export default function CozyPublicHeader() {
         <div className="flex items-center justify-end">
           <Link
             href="/cozy-booking"
-            className="rounded-md bg-purple-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-purple-800/30 transition-all hover:bg-purple-500 md:px-6"
+            className="rounded-md bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-cyan-900/25 transition-all hover:from-cyan-400 hover:via-blue-500 hover:to-fuchsia-500 md:px-6"
           >
             Schedule a Call
           </Link>

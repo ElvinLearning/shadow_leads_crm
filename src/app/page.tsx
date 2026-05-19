@@ -191,7 +191,7 @@ export default function HomePage() {
           className="absolute inset-0"
           style={{
             backgroundImage:
-              "radial-gradient(ellipse 80% 50% at 50% -10%, rgba(245,158,11,0.24) 0%, transparent 60%), radial-gradient(ellipse 55% 35% at 80% 60%, rgba(168,85,247,0.16) 0%, transparent 55%)",
+              "radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34,211,238,0.20) 0%, transparent 58%), radial-gradient(ellipse 58% 36% at 80% 58%, rgba(217,70,239,0.18) 0%, transparent 56%)",
           }}
         />
 
@@ -237,8 +237,8 @@ export default function HomePage() {
             Website • social presence • content • booking flow • lead follow-up
           </p>
 
-          <div className="mx-auto mt-6 flex max-w-xl items-center justify-center gap-4 rounded-2xl border border-purple-300/20 bg-purple-500/[0.08] px-5 py-4 text-left">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-purple-300/30 bg-purple-500/15 text-lg font-black text-purple-100">
+          <div className="mx-auto mt-6 flex max-w-xl items-center justify-center gap-4 rounded-2xl border border-cyan-300/20 bg-gradient-to-br from-cyan-500/[0.10] via-blue-500/[0.07] to-fuchsia-500/[0.10] px-5 py-4 text-left">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-cyan-300/30 bg-gradient-to-br from-cyan-500/15 via-blue-500/10 to-fuchsia-500/15 text-lg font-black text-cyan-100">
               K
             </div>
             <p className="text-sm leading-relaxed text-zinc-300">
@@ -308,7 +308,7 @@ export default function HomePage() {
 
         <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-zinc-950/70 p-4 shadow-2xl shadow-black/30">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(245,158,11,0.18),transparent_35%),radial-gradient(circle_at_70%_60%,rgba(168,85,247,0.16),transparent_35%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(34,211,238,0.18),transparent_35%),radial-gradient(circle_at_70%_60%,rgba(217,70,239,0.16),transparent_35%)]" />
             <div className="relative rounded-2xl border border-white/10 bg-black/70 p-6 md:p-8">
               <div className="mb-8 flex items-center justify-between border-b border-white/10 pb-4">
                 <div>
