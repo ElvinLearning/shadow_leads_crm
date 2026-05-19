@@ -1,3 +1,5 @@
+import Script from "next/script";
+
 export const metadata = {
   title: "Top 10 Reasons Your Business Isn't Growing Online | Cozy Digital",
 };
@@ -83,8 +85,11 @@ export default function GuidePrintablePage() {
       `}</style>
 
       <div className="page-actions">
-        <button onClick={() => window.print()}>Save as PDF</button>
+        <button type="button" data-print-button>Save as PDF</button>
       </div>
+      <Script id="guide-print-button" strategy="afterInteractive">
+        {`document.querySelector('[data-print-button]')?.addEventListener('click', () => window.print());`}
+      </Script>
 
       <div style={{ display: "flex", justifyContent: "center", padding: "2rem 1rem" }}>
         <div style={{ background: "#fff", width: "816px", minHeight: "1056px", boxShadow: "0 4px 30px rgba(0,0,0,.15)", display: "flex", flexDirection: "column" }}>
