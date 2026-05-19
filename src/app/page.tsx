@@ -78,6 +78,34 @@ const niches = [
   "Creators & Coaches",
 ];
 
+const trustBadges = [
+  {
+    mark: "G",
+    title: "Google-ready",
+    label: "Search + site setup",
+  },
+  {
+    mark: "∞",
+    title: "Meta-ready",
+    label: "FB + IG campaign flow",
+  },
+  {
+    mark: "★",
+    title: "A+ Audit",
+    label: "Conversion review",
+  },
+  {
+    mark: "↗",
+    title: "Lead System",
+    label: "Content to booking path",
+  },
+  {
+    mark: "CD",
+    title: "Cozy Digital",
+    label: "Launch partner",
+  },
+];
+
 export default function HomePage() {
   return (
     <main className="min-h-screen text-zinc-100">
@@ -145,8 +173,33 @@ export default function HomePage() {
             </Link>
           </div>
 
-          {/* Trust strip */}
-          <div className="mx-auto mt-12 flex max-w-xl flex-wrap justify-center gap-3">
+          {/* Trust badge strip */}
+          <div className="mx-auto mt-12 max-w-5xl rounded-2xl border border-amber-200/15 bg-black/35 px-4 py-4 shadow-2xl shadow-amber-950/30 backdrop-blur">
+            <p className="mb-3 text-center text-[10px] font-bold uppercase tracking-[0.22em] text-amber-200/70">
+              Built for digital presence that looks credible fast
+            </p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+              {trustBadges.map((badge) => (
+                <div
+                  key={badge.title}
+                  className="flex min-h-24 flex-col items-center justify-center rounded border border-amber-100/45 bg-gradient-to-b from-zinc-950/80 to-black/60 px-3 py-3 text-center shadow-inner shadow-white/5"
+                >
+                  <div className="mb-2 flex items-center justify-center text-white">
+                    <span className="text-3xl font-black leading-none tracking-tight drop-shadow-[0_0_12px_rgba(251,191,36,0.25)]">
+                      {badge.mark}
+                    </span>
+                  </div>
+                  <p className="text-sm font-black leading-none text-white">{badge.title}</p>
+                  <div className="my-2 h-px w-full bg-amber-100/35" />
+                  <p className="text-[10px] font-bold uppercase leading-tight tracking-wide text-amber-100/85">
+                    {badge.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mx-auto mt-6 flex max-w-xl flex-wrap justify-center gap-3">
             {niches.map((n) => (
               <span key={n} className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-zinc-400">
                 {n}
