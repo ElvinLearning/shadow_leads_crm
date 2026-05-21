@@ -170,51 +170,82 @@ export default function HomePage() {
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
       {/* ─── HERO ─────────────────────────────────────────── */}
-      <section className="relative overflow-hidden px-6 pt-32 pb-20 text-center md:pt-40 md:pb-32">
+      <section className="relative overflow-hidden px-6 pt-32 pb-20 md:pt-40 md:pb-28">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(34,211,238,0.15),transparent)]" />
+        <div className="absolute right-[-10%] top-28 h-80 w-80 rounded-full bg-fuchsia-600/10 blur-3xl" />
+        <div className="absolute left-[-12%] bottom-10 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl" />
 
-        <div className="relative mx-auto max-w-4xl">
-          <Link href="/free-audit" className="mb-8 inline-flex items-center gap-2 rounded-full border border-cyan-300/30 bg-cyan-500/10 px-4 py-2 text-xs font-bold uppercase tracking-widest text-cyan-200 hover:bg-cyan-500/20">
-            Free first-impression audit
-            <span aria-hidden="true">→</span>
-          </Link>
-
-          <h1 className="mx-auto max-w-3xl text-5xl font-black leading-[0.98] tracking-tight text-white md:text-7xl">
-            Turn first-time visitors into{" "}
-            <span className="bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-500 bg-clip-text text-transparent">booked clients.</span>
-          </h1>
-
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-zinc-400">
-            Practical growth systems for businesses, creators, and service brands ready to get the internet working.
-          </p>
-
-          <div className="mt-10 flex justify-center">
-            <Link href="/cozy-booking" className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 px-9 py-4 text-sm font-bold text-white shadow-xl shadow-cyan-900/25 hover:from-cyan-400 hover:via-blue-500 hover:to-fuchsia-500">
-              <span>Book a Free Consultation</span>
-              <ArrowIcon />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[0.95fr_1.05fr]">
+          <div className="text-left">
+            <Link href="/free-audit" className="mb-8 inline-flex items-center gap-2 rounded-full border border-cyan-300/30 bg-cyan-500/10 px-4 py-2 text-xs font-bold uppercase tracking-widest text-cyan-200 hover:bg-cyan-500/20">
+              Free first-impression audit
+              <span aria-hidden="true">→</span>
             </Link>
+
+            <h1 className="max-w-3xl text-5xl font-black leading-[0.98] tracking-tight text-white md:text-7xl">
+              Turn first-time visitors into{" "}
+              <span className="bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-500 bg-clip-text text-transparent">booked clients.</span>
+            </h1>
+
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-zinc-400">
+              Watch the quick breakdown, then book a free consultation so we can map the website, content, and lead path that fits your business.
+            </p>
+
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <Link href="/cozy-booking" className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 px-9 py-4 text-sm font-bold text-white shadow-xl shadow-cyan-900/25 hover:from-cyan-400 hover:via-blue-500 hover:to-fuchsia-500">
+                <span>Book a Free Consultation</span>
+                <ArrowIcon />
+              </Link>
+              <span className="text-sm font-semibold text-zinc-500">No pressure — leave with clear next steps.</span>
+            </div>
           </div>
 
-          <div className="platform-marquee relative mx-auto mt-12 max-w-5xl overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] py-5 shadow-2xl shadow-black/20">
-            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-zinc-950 via-zinc-950/80 to-transparent" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-zinc-950 via-zinc-950/80 to-transparent" />
-            <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.3em] text-zinc-500">Built around channels customers already trust</p>
-            <div className="platform-track flex w-max items-center gap-8 px-8">
-              {[...platformLogos, ...platformLogos].map((logo, index) => (
-                <span
-                  key={`${logo.name}-${index}`}
-                  aria-label={logo.name}
-                  className="group/logo inline-flex h-12 shrink-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.035] px-5 shadow-lg shadow-black/20 ring-1 ring-white/[0.03] transition duration-300 hover:border-cyan-200/30 hover:bg-white/[0.07] hover:opacity-100"
-                >
-                  <span className={`flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br ${logo.tone} text-sm font-black text-zinc-950 shadow-lg shadow-cyan-950/20`}>
-                    {logo.mark}
-                  </span>
-                  <span className="bg-gradient-to-r from-zinc-50 via-white to-zinc-300 bg-clip-text text-lg font-black tracking-tight text-transparent opacity-85 transition-opacity group-hover/logo:opacity-100 md:text-xl">
-                    {logo.name}
-                  </span>
-                </span>
-              ))}
+          <div className="relative mx-auto w-full max-w-2xl pt-14 lg:pt-20">
+            <div className="absolute left-2 top-0 z-10 flex items-end gap-3 text-fuchsia-200 md:left-0">
+              <p className="-rotate-3 text-lg font-black tracking-tight md:text-xl" style={{ fontFamily: "var(--font-caveat), cursive" }}>
+                Click here to play!
+              </p>
+              <svg aria-hidden="true" className="h-20 w-16 -rotate-12 text-fuchsia-300" viewBox="0 0 80 100" fill="none">
+                <path d="M48 2C45 24 44 43 48 58C52 75 61 83 74 88" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+                <path d="M61 87C67 88 72 89 78 88C75 82 72 77 67 72" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </div>
+
+            <div className="group relative overflow-hidden rounded-3xl border border-fuchsia-400/70 bg-zinc-950 shadow-2xl shadow-fuchsia-950/40 ring-1 ring-cyan-300/20">
+              <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-cyan-400/30 via-blue-500/20 to-fuchsia-500/30 opacity-70 blur-xl" />
+              <video
+                className="relative z-10 aspect-video w-full rounded-[1.35rem] bg-black object-cover"
+                controls
+                preload="metadata"
+                poster="/videos/vsl_final_heynow-poster.jpg"
+                playsInline
+              >
+                <source src="/videos/vsl_final_heynow.mp4" type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
+            </div>
+          </div>
+        </div>
+
+        <div className="platform-marquee relative mx-auto mt-14 max-w-6xl overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] py-5 text-center shadow-2xl shadow-black/20">
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-zinc-950 via-zinc-950/80 to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-zinc-950 via-zinc-950/80 to-transparent" />
+          <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.3em] text-zinc-500">Built around channels customers already trust</p>
+          <div className="platform-track flex w-max items-center gap-8 px-8">
+            {[...platformLogos, ...platformLogos].map((logo, index) => (
+              <span
+                key={`${logo.name}-${index}`}
+                aria-label={logo.name}
+                className="group/logo inline-flex h-12 shrink-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.035] px-5 shadow-lg shadow-black/20 ring-1 ring-white/[0.03] transition duration-300 hover:border-cyan-200/30 hover:bg-white/[0.07] hover:opacity-100"
+              >
+                <span className={`flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br ${logo.tone} text-sm font-black text-zinc-950 shadow-lg shadow-cyan-950/20`}>
+                  {logo.mark}
+                </span>
+                <span className="bg-gradient-to-r from-zinc-50 via-white to-zinc-300 bg-clip-text text-lg font-black tracking-tight text-transparent opacity-85 transition-opacity group-hover/logo:opacity-100 md:text-xl">
+                  {logo.name}
+                </span>
+              </span>
+            ))}
           </div>
         </div>
       </section>

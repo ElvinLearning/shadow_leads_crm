@@ -39,7 +39,7 @@ function isStaticAsset(pathname: string) {
     pathname.startsWith("/_next") ||
     pathname.startsWith("/favicon") ||
     pathname.startsWith("/public") ||
-    /\.(png|jpg|jpeg|gif|webp|svg|ico|css|js|map|txt|xml|pdf)$/i.test(pathname)
+    /\.(png|jpg|jpeg|gif|webp|svg|ico|css|js|map|txt|xml|pdf|mp4|webm|mov|m4v)$/i.test(pathname)
   );
 }
 
