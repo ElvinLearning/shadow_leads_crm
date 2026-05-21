@@ -18,7 +18,9 @@ function statusClass(done: boolean) {
 
 export default async function DrAliciaContentSchedulerPage() {
   const keys = drAliciaSchedulerPosts.map((post) => taskKey(post.id));
-  const progress = await prisma.marketingTaskProgress.findMany({ where: { taskId: { in: keys } } });
+  const progress = await prisma.marketingTaskProgress
+    .findMany({ where: { taskId: { in: keys } } })
+    .catch(() => []);
   const progressById = new Map(progress.map((item) => [item.taskId, item]));
   const completed = drAliciaSchedulerPosts.filter((post) => progressById.get(taskKey(post.id))?.status === "done").length;
   const pct = Math.round((completed / drAliciaSchedulerPosts.length) * 100);
