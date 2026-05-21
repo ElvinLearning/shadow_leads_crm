@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -113,18 +114,16 @@ const questionCards = [
 
 
 const platformLogos = [
-  { name: "Meta", mark: "∞", tone: "from-blue-300 via-cyan-200 to-blue-500" },
-  { name: "Instagram", mark: "◎", tone: "from-fuchsia-300 via-pink-300 to-amber-200" },
-  { name: "Facebook", mark: "f", tone: "from-blue-200 via-blue-400 to-cyan-300" },
-  { name: "TikTok", mark: "♪", tone: "from-cyan-200 via-white to-fuchsia-300" },
-  { name: "Shopify", mark: "S", tone: "from-emerald-200 via-lime-200 to-cyan-200" },
-  { name: "Etsy", mark: "E", tone: "from-orange-200 via-amber-200 to-orange-400" },
-  { name: "Google", mark: "G", tone: "from-blue-300 via-emerald-200 to-amber-200" },
-  { name: "YouTube", mark: "▶", tone: "from-red-200 via-rose-300 to-white" },
-  { name: "Stripe", mark: "S", tone: "from-violet-200 via-indigo-300 to-cyan-200" },
-  { name: "Canva", mark: "C", tone: "from-cyan-200 via-blue-300 to-fuchsia-300" },
-  { name: "Mailchimp", mark: "M", tone: "from-yellow-100 via-amber-200 to-white" },
-  { name: "Klaviyo", mark: "K", tone: "from-emerald-100 via-white to-cyan-200" },
+  { name: "Meta", logo: "/logos/platforms/meta.svg", glow: "shadow-blue-500/20" },
+  { name: "Instagram", logo: "/logos/platforms/instagram.svg", glow: "shadow-pink-500/20" },
+  { name: "Facebook", logo: "/logos/platforms/facebook.svg", glow: "shadow-blue-500/20" },
+  { name: "TikTok", logo: "/logos/platforms/tiktok.svg", glow: "shadow-cyan-500/20" },
+  { name: "Shopify", logo: "/logos/platforms/shopify.svg", glow: "shadow-emerald-500/20" },
+  { name: "Etsy", logo: "/logos/platforms/etsy.svg", glow: "shadow-orange-500/20" },
+  { name: "Google", logo: "/logos/platforms/google.svg", glow: "shadow-blue-500/20" },
+  { name: "YouTube", logo: "/logos/platforms/youtube.svg", glow: "shadow-red-500/20" },
+  { name: "Stripe", logo: "/logos/platforms/stripe.svg", glow: "shadow-violet-500/20" },
+  { name: "Mailchimp", logo: "/logos/platforms/mailchimp.svg", glow: "shadow-yellow-500/20" },
 ];
 
 const processSteps = [
@@ -228,10 +227,10 @@ export default function HomePage() {
                 aria-label={logo.name}
                 className="group/logo inline-flex h-12 shrink-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.035] px-5 shadow-lg shadow-black/20 ring-1 ring-white/[0.03] transition duration-300 hover:border-cyan-200/30 hover:bg-white/[0.07] hover:opacity-100"
               >
-                <span className={`flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br ${logo.tone} text-sm font-black text-zinc-950 shadow-lg shadow-cyan-950/20`}>
-                  {logo.mark}
+                <span className={`flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/[0.06] p-1.5 shadow-lg ${logo.glow}`}>
+                  <Image src={logo.logo} alt="" width={28} height={28} className="h-full w-full object-contain" aria-hidden="true" />
                 </span>
-                <span className="bg-gradient-to-r from-zinc-50 via-white to-zinc-300 bg-clip-text text-lg font-black tracking-tight text-transparent opacity-85 transition-opacity group-hover/logo:opacity-100 md:text-xl">
+                <span className="bg-gradient-to-r from-zinc-50 via-white to-zinc-300 bg-clip-text text-lg font-black tracking-tight text-transparent opacity-90 transition-opacity group-hover/logo:opacity-100 md:text-xl">
                   {logo.name}
                 </span>
               </span>
