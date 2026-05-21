@@ -30,6 +30,8 @@ const PUBLIC_PATHS = new Set([
   "/process",
   "/about",
   "/free-audit",
+  "/free-guide",
+  "/guide-printable",
   "/blog",
 ]);
 
