@@ -200,17 +200,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-2xl pt-14 lg:pt-20">
-            <div className="absolute left-2 top-0 z-10 flex items-end gap-3 text-fuchsia-200 md:left-0">
-              <p className="-rotate-3 text-lg font-black tracking-tight md:text-xl" style={{ fontFamily: "var(--font-caveat), cursive" }}>
-                Click here to play!
-              </p>
-              <svg aria-hidden="true" className="h-20 w-16 -rotate-12 text-fuchsia-300" viewBox="0 0 80 100" fill="none">
-                <path d="M48 2C45 24 44 43 48 58C52 75 61 83 74 88" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-                <path d="M61 87C67 88 72 89 78 88C75 82 72 77 67 72" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
-
+          <div className="relative mx-auto w-full max-w-2xl">
             <div className="group relative overflow-hidden rounded-3xl border border-fuchsia-400/70 bg-zinc-950 shadow-2xl shadow-fuchsia-950/40 ring-1 ring-cyan-300/20">
               <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-cyan-400/30 via-blue-500/20 to-fuchsia-500/30 opacity-70 blur-xl" />
               <video
