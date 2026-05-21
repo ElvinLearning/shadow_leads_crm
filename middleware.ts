@@ -15,6 +15,7 @@ const PUBLIC_PATHS = new Set([
   "/collab",
   "/cozy-boss",
   "/projects",
+  "/projects/dr-alicia/content-scheduler",
   "/command-center",
   "/cozy-booking",
   "/login",
@@ -30,8 +31,6 @@ const PUBLIC_PATHS = new Set([
   "/about",
   "/free-audit",
   "/blog",
-  "/free-guide",
-  "/guide-printable",
 ]);
 
 function isStaticAsset(pathname: string) {
@@ -50,6 +49,9 @@ export function middleware(req: NextRequest) {
   if (isStaticAsset(pathname)) return NextResponse.next();
   if (PUBLIC_PATHS.has(pathname) || PUBLIC_PATHS.has(normalizedPath)) return NextResponse.next();
   if (pathname.startsWith("/blog/")) return NextResponse.next();
+  if (pathname.startsWith("/command-center/")) return NextResponse.next();
+  if (pathname === "/jobs" || pathname.startsWith("/jobs/")) return NextResponse.next();
+  if (pathname === "/jobos") return NextResponse.next();
   if (pathname.startsWith("/cozy-leads/")) return NextResponse.next();
   if (pathname.startsWith("/cozy-booking/confirmed")) return NextResponse.next();
   if (pathname === "/api/free-audit") return NextResponse.next();

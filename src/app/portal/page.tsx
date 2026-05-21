@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 type Plan = { id: string; name: string; price: string; note: string; href: string };
 
 const plans: Plan[] = [
-  { id: "scheduler", name: "Content Scheduler", price: "$49/mo", note: "Weekly social plan + posting structure", href: "/marketing/content-scheduler" },
+  { id: "scheduler", name: "Dr. Alicia Content Scheduler", price: "$49/mo", note: "4-week IG + TikTok calendar, posting rhythm, and progress workflow", href: "/projects/dr-alicia/content-scheduler" },
   { id: "stats", name: "Stats Checker", price: "$59/mo", note: "Performance tracking + insights", href: "/marketing/stats-checker" },
   { id: "clips", name: "Clip Factory", price: "$79/mo", note: "Short-form clip ideation workflow", href: "/marketing/clip-factory" },
   { id: "ads", name: "Ad Grader", price: "$69/mo", note: "Creative analysis + scoring", href: "/marketing/ad-grader" },
