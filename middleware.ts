@@ -15,7 +15,6 @@ const PUBLIC_PATHS = new Set([
   "/collab",
   "/cozy-boss",
   "/projects",
-  "/projects/dr-alicia/website",
   "/projects/dr-alicia/content-scheduler",
   "/command-center",
   "/cozy-booking",

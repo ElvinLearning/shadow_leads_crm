@@ -97,7 +97,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams?: Pr
               <p className="mt-2 text-sm text-zinc-200">Live task board synced to <span className="text-white">projects/dr-alicia/TASKS.json</span>.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link href="/projects/dr-alicia/content-scheduler" className="btn btn-primary">Open Content Scheduler</Link>
-                <Link href="/projects/dr-alicia/website" className="btn">Open Website</Link>
+                <a href="https://dralicia.vercel.app/" target="_blank" rel="noreferrer" className="btn">Open Website</a>
                 <a href="https://drive.google.com/drive/folders/1vIYOGFpCoY3r8oCikDxViVqw9ihB4bmW" target="_blank" rel="noreferrer" className="btn">Open Drive Folder</a>
               </div>
             </article>
