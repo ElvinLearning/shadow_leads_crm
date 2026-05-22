@@ -50,7 +50,7 @@ export default function BatchEmailButton() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [router]);
 
   return (
     <div className="flex flex-col gap-2">

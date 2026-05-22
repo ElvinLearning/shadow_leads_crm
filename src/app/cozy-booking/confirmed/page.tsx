@@ -17,7 +17,7 @@ export default async function CozyBookingConfirmedPage({
     <main className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center px-4">
       <div className="w-full max-w-lg rounded-2xl border border-white/10 bg-black/30 p-8 text-center">
         <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-amber-300 text-amber-300">✓</div>
-        <h1 className="text-3xl font-semibold">You're Booked</h1>
+        <h1 className="text-3xl font-semibold">You&apos;re Booked</h1>
         <p className="mt-2 text-zinc-400">A confirmation will be sent to you shortly.</p>
 
         {booking ? (

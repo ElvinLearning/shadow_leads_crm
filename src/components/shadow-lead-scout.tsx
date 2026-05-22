@@ -68,7 +68,15 @@ const STORE_KEY = "shadow_leads";
 export default function ShadowLeadScout() {
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState<Record<string, string>>({});
-  const [leads, setLeads] = useState<Lead[]>([]);
+  const [leads, setLeads] = useState<Lead[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = window.localStorage.getItem(STORE_KEY);
+      return raw ? (JSON.parse(raw) as Lead[]) : [];
+    } catch {
+      return [];
+    }
+  });
   const [scoutInput, setScoutInput] = useState("");
   const [scoutNote, setScoutNote] = useState("Drop a URL/handle to prefill the lead form.");
   const [draggingLeadId, setDraggingLeadId] = useState("");
@@ -91,13 +99,6 @@ export default function ShadowLeadScout() {
       setScoutNote("Sync failed. Lead kept in Logged leads.");
     }
   }
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORE_KEY);
-      if (raw) setLeads(JSON.parse(raw));
-    } catch {}
-  }, []);
 
   useEffect(() => {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(leads)); } catch {}

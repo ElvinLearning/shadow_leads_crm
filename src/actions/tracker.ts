@@ -99,7 +99,8 @@ export async function createJob(formData: FormData) {
   } catch (error) {
     const msg = String(error);
     if (msg.includes("Unknown argument requirements")) {
-      const { requirements: _ignored, ...fallback } = createPayload;
+      const { requirements: ignoredRequirements, ...fallback } = createPayload;
+      void ignoredRequirements;
       await prisma.jobApplication.create({ data: fallback });
     } else {
       throw error;
@@ -159,7 +160,8 @@ export async function updateJobDetails(formData: FormData) {
   } catch (error) {
     const msg = String(error);
     if (msg.includes("Unknown argument requirements")) {
-      const { requirements: _ignored, ...fallback } = updatePayload;
+      const { requirements: ignoredRequirements, ...fallback } = updatePayload;
+      void ignoredRequirements;
       await prisma.jobApplication.update({ where: { id }, data: fallback });
     } else {
       throw error;
@@ -305,7 +307,8 @@ export async function updateClientDetails(formData: FormData) {
       saved = true;
     } catch {
       try {
-        const { instagramHandle: _ignored, ...fallback } = data;
+        const { instagramHandle: ignoredInstagramHandle, ...fallback } = data;
+        void ignoredInstagramHandle;
         await prisma.clientLead.update({ where: { id }, data: fallback });
         saved = true;
       } catch {

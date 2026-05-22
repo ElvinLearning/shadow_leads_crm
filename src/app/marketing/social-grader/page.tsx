@@ -184,6 +184,7 @@ export default function SocialGraderPage() {
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                 {previews.map((item) => (
                   <div key={item.url} className="overflow-hidden rounded-xl border border-white/10 bg-black/20">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- previews can be local blob/data URLs from uploads */}
                     <img src={item.url} alt={item.name} className="h-auto w-full object-cover" />
                     <div className="border-t border-white/10 px-3 py-2 text-xs text-zinc-400">{item.name}</div>
                   </div>

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
 import { updateClientDetails, updateClientStage } from "@/actions/tracker";
+import Link from "next/link";
 
 const stages = ["lead", "contacted", "proposal", "won", "lost"] as const;
 
@@ -26,7 +27,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
               <p className="text-zinc-300">Contact: {client.name}</p>
             </div>
             <div className="flex items-center gap-2">
-              <a href="/cozy-leads" className="btn">← Back to Cozy Leads</a>
+              <Link href="/cozy-leads" className="btn">← Back to Cozy Leads</Link>
               <span className="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs">{client.stage}</span>
             </div>
           </div>

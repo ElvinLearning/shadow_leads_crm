@@ -6,6 +6,7 @@ import { defaultResumeBase } from "@/lib/resume-profile";
 import { generateTailoredResume } from "@/actions/resume";
 import { generateCoverLetterDraft } from "@/actions/cover-letter";
 import { updateJobStage } from "@/actions/tracker";
+import AddJobForm from "@/components/jobs/add-job-form";
 
 const stages = ["discovered", "applied", "interview", "offer", "rejected"] as const;
 
@@ -48,8 +49,6 @@ export default async function CommandCenterJobsPage() {
   });
 
   const topPicks = jobsWithScore.filter((j) => j.stage !== "rejected").sort((a, b) => b.win.score - a.win.score).slice(0, 8);
-  const needsResume = jobsWithScore.filter((j) => ["discovered", "applied"].includes(j.stage) && !j.hasTailoredResume).slice(0, 8);
-  const interviewJobs = jobsWithScore.filter((j) => j.stage === "interview");
   const activeJobs = jobsWithScore.filter((j) => j.stage !== "rejected");
   const followUpJobs = [...activeJobs]
     .filter((j) => j.followUpAt)
@@ -78,12 +77,12 @@ export default async function CommandCenterJobsPage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Link href="/jobs" className="btn">Open jobs app</Link>
+              <Link href="#add-job" className="btn">Add job</Link>
               <Link href="/approvals" className="btn btn-primary">Review drafts</Link>
             </div>
           </div>
 
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
             {stages.map((stage) => (
               <div key={stage} className="rounded-xl border border-white/10 bg-black/20 p-3 text-center">
                 <p className="text-2xl font-bold text-zinc-100">{stageCounts[stage] || 0}</p>
@@ -97,8 +96,8 @@ export default async function CommandCenterJobsPage() {
           </div>
         </section>
 
-        <section className="grid gap-4 xl:grid-cols-3">
-          <div className="space-y-4 xl:col-span-2">
+        <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(380px,420px)] 2xl:grid-cols-[minmax(0,1fr)_minmax(430px,480px)]">
+          <div className="min-w-0 space-y-4">
             <div className="glass p-5">
               <h2 className="text-base font-semibold">Top Picks</h2>
               <p className="mt-1 text-xs text-zinc-400">Best shots ranked by score. These are the jobs to spend energy on first.</p>
@@ -108,10 +107,10 @@ export default async function CommandCenterJobsPage() {
                 ) : (
                   topPicks.map((job) => (
                     <div key={job.id} className="rounded-xl border border-white/10 bg-black/20 p-4">
-                      <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <p className="font-medium text-zinc-100">{job.role}</p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="min-w-0 font-medium text-zinc-100">{job.role}</p>
                             {pctBadge(job.win.score, job.win.band)}
                           </div>
                           <p className="text-sm text-zinc-400">{job.company}{job.location ? ` · ${job.location}` : ""}</p>
@@ -126,8 +125,8 @@ export default async function CommandCenterJobsPage() {
                             {job.followUpAt ? ` · follow-up ${new Date(job.followUpAt).toLocaleDateString()}` : ""}
                           </p>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <form action={updateJobStage} className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                          <form action={updateJobStage} className="flex flex-wrap items-center gap-2 lg:justify-end">
                             <input type="hidden" name="id" value={job.id} />
                             <select className="input" name="stage" defaultValue={job.stage}>
                               {stages.map((s) => (
@@ -197,8 +196,8 @@ export default async function CommandCenterJobsPage() {
                 ) : (
                   activeJobs.slice(0, 12).map((job) => (
                     <div key={job.id} className="rounded-xl border border-white/10 bg-black/20 p-3">
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div>
+                      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+                        <div className="min-w-0">
                           <p className="font-medium text-zinc-100">{job.company}</p>
                           <p className="text-sm text-zinc-300">{job.role}</p>
                           <p className="text-xs text-zinc-500">
@@ -207,7 +206,7 @@ export default async function CommandCenterJobsPage() {
                             {job.salary ? ` · ${job.salary}` : ""}
                           </p>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                           {job.hasTailoredResume ? <span className="text-xs text-emerald-300">resume ready</span> : <span className="text-xs text-amber-300">resume needed</span>}
                           {job.hasCoverLetter ? <span className="text-xs text-emerald-300">cover letter ready</span> : <span className="text-xs text-amber-300">cover letter needed</span>}
                           <Link href={`/jobs/${job.id}`} className="btn btn-sm">Open</Link>
@@ -240,6 +239,10 @@ export default async function CommandCenterJobsPage() {
           </div>
 
           <aside className="space-y-4">
+            <div id="add-job">
+              <AddJobForm />
+            </div>
+
             <div className="glass p-5">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Resume / Cover Letter Hub</h3>
               <div className="mt-3 space-y-3 text-sm text-zinc-300">
@@ -248,7 +251,7 @@ export default async function CommandCenterJobsPage() {
                 <p>Ready-to-send packages: <span className="text-zinc-100">{jobsWithScore.filter((j) => j.hasTailoredResume && j.hasCoverLetter).length}</span></p>
               </div>
               <div className="mt-4 space-y-2">
-                <Link href="/jobs" className="btn w-full">Job builder</Link>
+                <Link href="#add-job" className="btn w-full">Add another job</Link>
                 <Link href="/approvals" className="btn w-full">Approve drafts</Link>
               </div>
             </div>

@@ -14,7 +14,37 @@ const OVERPASS_ENDPOINTS = [
   "https://overpass.openstreetmap.ru/api/interpreter",
 ];
 
-function scoreJob(job: any) {
+type RemotiveJob = {
+  id: string | number;
+  title?: string | null;
+  company_name?: string | null;
+  candidate_required_location?: string | null;
+  url?: string | null;
+  salary?: string | null;
+  category?: string | null;
+  publication_date?: string | null;
+};
+
+type DraftJob = {
+  id: string;
+  role: string;
+  company: string;
+};
+
+type DraftLead = {
+  id?: string | null;
+  name?: string | null;
+  business?: string | null;
+  notes?: string | null;
+};
+
+type OverpassElement = {
+  id: string | number;
+  type: string;
+  tags?: Record<string, string | undefined>;
+};
+
+function scoreJob(job: RemotiveJob) {
   const text = `${job.title} ${job.company_name} ${job.candidate_required_location || ""}`.toLowerCase();
   let score = 50;
   if (text.includes("analyst")) score += 16;
@@ -39,7 +69,7 @@ function isValidPhone(phone?: string | null) {
   return digits.length >= 10 && digits.length <= 15;
 }
 
-function resumeDraft(job: any) {
+function resumeDraft(job: DraftJob) {
   return `Target Role: ${job.role} at ${job.company}\n\nResume Summary (sample):\nOperations-focused Economics graduate (UIUC) with hands-on shift leadership, reporting, and KPI execution experience. Strong in SQL, Python, Excel, and dashboarding with proven ability to improve process visibility and decision speed.\n\nTailored Bullet Suggestions:\n- Led daily operations in high-volume environments and coordinated workflow across teams.\n- Built performance reporting workflows (Excel/Power BI) to improve labor allocation and reduce manual reporting.\n- Supported data validation and SQL reporting for production/operations investigations.\n\nMini Cover Note:\nI'm excited about this ${job.role} opportunity because it aligns with my operations analytics background and process improvement focus.`;
 }
 
@@ -84,7 +114,7 @@ async function findEmailFromWebsite(website?: string | null) {
   }
 }
 
-function outreachDraft(lead: any) {
+function outreachDraft(lead: DraftLead) {
   const name = String(lead?.name || "there").replace(/^@/, "").trim() || "there";
   const biz = String(lead?.business || "your business").trim() || "your business";
   const notes = String(lead?.notes || "").toLowerCase();
@@ -182,8 +212,8 @@ async function tryOverpass(endpoint: string, query: string) {
     body: `data=${encodeURIComponent(query)}`,
   });
   if (!res.ok) throw new Error(`${endpoint} -> ${res.status}`);
-  const json = await res.json();
-  return Array.isArray(json?.elements) ? json.elements : [];
+  const json = await res.json() as { elements?: OverpassElement[] };
+  return Array.isArray(json.elements) ? json.elements : [];
 }
 
 async function fetchBarbersNear(lat: number, lon: number, radiusMeters: number, limit: number) {
@@ -237,7 +267,7 @@ async function refreshBarberLeads() {
     let fetched = 0;
 
     for (const city of searchCities) {
-      let elements: any[] = [];
+      let elements: OverpassElement[] = [];
       try {
         const { lat, lon } = await geocodeCity(city);
         const result = await fetchBarbersNear(lat, lon, 25000, 120);

@@ -43,7 +43,7 @@ export const navSections: NavSection[] = [
   {
     label: "Growth",
     items: [
-      { href: "/jobs", label: "Jobs", icon: "◈" },
+      { href: "/command-center/jobs", label: "Jobs", icon: "◈" },
       { href: "/missions", label: "Missions", icon: "◉" },
       { href: "/collab", label: "Collab", icon: "◆" },
     ],

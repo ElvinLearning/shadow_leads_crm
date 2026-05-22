@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { resolveMx } from "node:dns/promises";
 
 const prisma = new PrismaClient();
 
@@ -36,8 +37,25 @@ function isValidEmail(email) {
   if (local.startsWith(".") || local.endsWith(".")) return false;
   if (domain.startsWith("-") || domain.endsWith("-")) return false;
 
-  const blockedDomains = new Set(["example.com", "test.com", "email.com", "domain.com"]);
+  const blockedDomains = new Set([
+    "example.com",
+    "test.com",
+    "email.com",
+    "domain.com",
+    "mysite.com",
+    "sentry-next.wixpress.com",
+    "booksy.com",
+    "barbershopexperts.com",
+  ]);
   if (blockedDomains.has(domain)) return false;
+
+  const blockedExact = new Set([
+    "you@gmail.com",
+    "info.us@booksy.com",
+    "hello@barbershopexperts.com",
+  ]);
+  if (blockedExact.has(e)) return false;
+  if (e.includes("wixpress") || e.endsWith("@2x.jpg")) return false;
 
   const labels = domain.split(".");
   if (labels.some((l) => !l || l.startsWith("-") || l.endsWith("-"))) return false;
@@ -48,6 +66,17 @@ function isValidEmail(email) {
 function extractFirstEmail(text) {
   const m = String(text || "").match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
   return m?.[0]?.toLowerCase() || "";
+}
+
+async function hasMxRecord(email) {
+  try {
+    const domain = String(email || "").split("@")[1];
+    if (!domain) return false;
+    const records = await resolveMx(domain);
+    return Array.isArray(records) && records.length > 0;
+  } catch {
+    return false;
+  }
 }
 
 async function findEmailFromWebsite(website) {
@@ -212,6 +241,7 @@ async function main() {
     let email = lead.email;
     if (!email) email = await findEmailFromWebsite(lead.website);
     if (!isValidEmail(email)) continue;
+    if (!(await hasMxRecord(email))) continue;
 
     const ok = await upsertLead({ ...lead, email });
     if (ok) inserted += 1;
