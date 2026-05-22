@@ -206,10 +206,10 @@ export default function HomePage() {
                 className="relative z-10 aspect-video w-full rounded-[1.35rem] bg-black object-cover"
                 controls
                 preload="metadata"
-                poster="/videos/vsl_final_heynow-poster.jpg"
+                poster="/videos/vsl_final_heynow_fixed_captions-poster.jpg"
                 playsInline
               >
-                <source src="/videos/vsl_final_heynow.mp4" type="video/mp4" />
+                <source src="/videos/vsl_final_heynow_fixed_captions.mp4" type="video/mp4" />
                 Your browser does not support the video tag.
               </video>
             </div>

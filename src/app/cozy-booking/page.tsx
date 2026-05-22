@@ -6,7 +6,7 @@ const consultationSteps = [
   "We recommend the cleanest next step — no pressure, no confusing package pitch.",
 ];
 
-const calendlyUrl = "https://calendly.com/messagewasdeleted/30min";
+const calendlyUrl = "https://calendly.com/cozydigital-out/30min";
 const calendlyEmbedUrl = `${calendlyUrl}?hide_gdpr_banner=1&background_color=09090b&text_color=fafafa&primary_color=f59e0b`;
 
 export const metadata: Metadata = {
