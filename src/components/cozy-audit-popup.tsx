@@ -13,18 +13,40 @@ export default function CozyAuditPopup({ children }: Props) {
   useEffect(() => {
     if (dismissed) return;
 
-    const onScroll = () => {
+    const threshold = Math.max(300, window.innerHeight * 0.45);
+
+    const check = () => {
       const scrolled = window.scrollY || document.documentElement.scrollTop;
-      const threshold = Math.max(300, window.innerHeight * 0.45);
       if (scrolled > threshold) {
         setOpen(true);
+        return true;
+      }
+      return false;
+    };
+
+    const onScroll = () => {
+      if (check()) {
         window.removeEventListener("scroll", onScroll);
+        window.clearInterval(pollId);
       }
     };
 
+    const pollId = window.setInterval(() => {
+      if (check()) {
+        window.removeEventListener("scroll", onScroll);
+        window.clearInterval(pollId);
+      }
+    }, 150);
+
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    check();
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearInterval(pollId);
+    };
   }, [dismissed]);
+
 
   if (!open || dismissed) return null;
 

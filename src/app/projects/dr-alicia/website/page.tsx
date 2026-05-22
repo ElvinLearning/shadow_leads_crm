@@ -14,12 +14,12 @@ export default function DrAliciaWebsitePage() {
         <Link href="/projects?folder=dr-alicia" className="text-sm font-medium hover:text-amber-300">
           &larr; Dr. Alicia workspace
         </Link>
-        <a href="https://dralicia.vercel.app/" target="_blank" rel="noreferrer" className="ml-auto text-sm text-amber-200 hover:text-amber-100">
+        <a href="/dr-alicia/" target="_blank" rel="noreferrer" className="ml-auto text-sm text-amber-200 hover:text-amber-100">
           Open full site &nearr;
         </a>
       </div>
       <iframe
-        src="https://dralicia.vercel.app/"
+        src="/dr-alicia/index.html"
         title="Dr. Alicia Unified Wellness Hub"
         className="flex-1 w-full border-0"
         sandbox="allow-scripts allow-same-origin allow-popups allow-forms"

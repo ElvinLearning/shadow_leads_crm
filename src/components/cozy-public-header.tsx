@@ -7,11 +7,12 @@ import { usePathname } from "next/navigation";
 const navLinks = [
   { label: "Services", href: "/services" },
   { label: "Process", href: "/process" },
+  { label: "Clients", href: "/#clients" },
   { label: "Pricing", href: "/pricing" },
   { label: "About", href: "/about" },
 ];
 
-// Public website routes that show this header (NOT dashboard pages using DashboardShell).
+// Public website routes
 const publicPrefixes = [
   "/",
   "/cozy",
