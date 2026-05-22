@@ -47,9 +47,9 @@ async function getFolders() {
 
 export default async function CozyBossPage() {
   const [leads, contacted, won, folders] = await Promise.all([
-    prisma.clientLead.count({ where: { stage: "lead" } }),
-    prisma.clientLead.count({ where: { stage: "contacted" } }),
-    prisma.clientLead.count({ where: { stage: "won" } }),
+    prisma.clientLead.count({ where: { stage: "lead" } }).catch(() => 0),
+    prisma.clientLead.count({ where: { stage: "contacted" } }).catch(() => 0),
+    prisma.clientLead.count({ where: { stage: "won" } }).catch(() => 0),
     getFolders(),
   ]);
 
