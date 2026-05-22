@@ -1,4 +1,10 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Pricing | Cozy Digital",
+  description: "Cozy Digital packages for websites, content systems, and lead-path cleanup.",
+};
 
 const plans = [
   {
@@ -15,7 +21,7 @@ const plans = [
     highlight: false,
   },
   {
-    badge: "MOST POPULAR",
+    badge: "RECOMMENDED",
     name: "Growth Partner",
     price: "$497/mo",
     tagline: "For brands serious about turning social into a real lead channel.",
@@ -79,7 +85,7 @@ export default function PricingPage() {
             >
               {p.highlight && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full border border-amber-400/50 bg-amber-500 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-black">
-                  Most Popular
+                  Recommended
                 </div>
               )}
               <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">{p.badge}</p>

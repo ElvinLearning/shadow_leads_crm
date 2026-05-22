@@ -37,8 +37,8 @@ export default function CozyPublicPage() {
           <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-5xl">Our unique mechanism: marketing tools + analysis that help your business expand.</h1>
           <p className="mx-auto mt-5 max-w-3xl text-base text-zinc-200 md:text-lg">We combine practical tools, clear analysis, and conversion-focused implementation so growth is faster and less random.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <a href="https://cozydigital.org/services" className="btn btn-primary">Start a Service Plan</a>
-            <a href="https://cozydigital.org/templates" className="btn">Get Template Package</a>
+            <Link href="/services" className="btn btn-primary">Start a Service Plan</Link>
+            <Link href="/free-guide" className="btn">Get Template Package</Link>
             <Link href="/client-flow-system" className="btn">See Unique Mechanism</Link>
           </div>
           <div className="mx-auto mt-5 grid w-full max-w-3xl gap-2 rounded-xl border border-amber-300/20 bg-black/20 p-3 text-sm text-zinc-200 md:grid-cols-3">
@@ -115,8 +115,8 @@ export default function CozyPublicPage() {
           <h3 className="text-2xl font-semibold">Pick your path</h3>
           <p className="mx-auto mt-2 max-w-2xl text-zinc-300">Get the full service (includes free Template Package) or buy the Template Package separately and execute immediately.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <a href="https://cozydigital.org/services" className="btn btn-primary">Service + Free Templates</a>
-            <a href="https://cozydigital.org/templates" className="btn">Template Package Only</a>
+            <Link href="/pricing" className="btn btn-primary">Service + Free Templates</Link>
+            <Link href="/free-guide" className="btn">Template Package Only</Link>
             <Link href="/client-flow-system" className="btn">See Unique Mechanism</Link>
           </div>
           <p className="mt-4 text-sm text-zinc-400">hello@cozydigital.org · Chicago, IL</p>
