@@ -159,6 +159,27 @@ const outcomes = [
   { stat: "03", label: "A repeatable content engine", body: "You get reusable angles, templates, and prompts so showing up does not depend on daily inspiration." },
 ];
 
+const projectedImpact = [
+  {
+    window: "Weeks 1-2",
+    metric: "Cleaner path",
+    focus: "Homepage, CTA, and booking flow friction removed first.",
+    lift: "Visitors know the next step without hunting for it.",
+  },
+  {
+    window: "Days 30-60",
+    metric: "More qualified inquiries",
+    focus: "Content starts pointing to one offer and one action.",
+    lift: "The right people reach out with better context.",
+  },
+  {
+    window: "Days 60-90",
+    metric: "Repeatable growth rhythm",
+    focus: "Weekly content, follow-up, and page improvements compound.",
+    lift: "Less random posting, more trackable lead movement.",
+  },
+];
+
 function ArrowIcon() {
   return (
     <svg className="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -476,8 +497,14 @@ export default function HomePage() {
 
                   <div className="rounded-2xl border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02))] p-4 md:p-5">
                     <div className="flex items-center gap-4">
-                      <div className="flex h-16 w-16 items-center justify-center rounded-full border border-cyan-300/40 bg-gradient-to-br from-cyan-400/20 to-fuchsia-500/20 text-lg font-black text-white shadow-lg shadow-cyan-950/20">
-                        AK
+                      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-cyan-300/50 bg-zinc-900 shadow-lg shadow-cyan-950/20 ring-2 ring-amber-300/20">
+                        <Image
+                          src="/images/testimonials/ak-marlowe-profile.jpg"
+                          alt="AK Marlowe profile photo"
+                          width={64}
+                          height={64}
+                          className="h-full w-full object-cover"
+                        />
                       </div>
                       <div>
                         <p className="text-sm font-bold text-white">AK Marlowe</p>
@@ -518,6 +545,39 @@ export default function HomePage() {
                   <ArrowIcon />
                 </Link>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── PROJECTED IMPACT ─────────────────────────────── */}
+      <section className="px-6 py-20">
+        <div className="mx-auto max-w-6xl">
+          <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+            <div className="rounded-3xl border border-cyan-300/15 bg-gradient-to-br from-cyan-500/[0.08] via-zinc-950 to-fuchsia-500/[0.08] p-7 shadow-2xl shadow-black/25">
+              <p className="text-xs font-bold uppercase tracking-[0.25em] text-cyan-300">Projected impact</p>
+              <h2 className="mt-3 text-4xl font-black leading-tight text-white md:text-5xl">What the cleanup is built to move next.</h2>
+              <p className="mt-4 text-sm leading-7 text-zinc-400">
+                The AK Marlowe work gives prospects a simple way to understand the goal: clean up the first impression, point content toward the offer, and make the booking path easier to trust.
+              </p>
+              <p className="mt-5 rounded-2xl border border-amber-300/20 bg-amber-500/10 p-4 text-xs font-semibold leading-6 text-amber-100">
+                Projections are planning targets, not guarantees — the value is in giving every page, post, and button a measurable job.
+              </p>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-3">
+              {projectedImpact.map((item) => (
+                <article key={item.window} className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-6">
+                  <div className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-cyan-400/10 blur-2xl" />
+                  <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-zinc-500">{item.window}</p>
+                  <h3 className="mt-4 text-2xl font-black text-white">{item.metric}</h3>
+                  <p className="mt-3 text-sm leading-6 text-zinc-400">{item.focus}</p>
+                  <div className="mt-6 rounded-2xl border border-white/10 bg-zinc-950/70 p-4">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-cyan-300">Expected signal</p>
+                    <p className="mt-2 text-sm font-semibold leading-6 text-zinc-200">{item.lift}</p>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         </div>
