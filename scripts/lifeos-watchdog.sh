@@ -11,7 +11,11 @@ export PM2_HOME="$HOME/.pm2"
 
 APP_NAME="life-os"
 APP_DIR="$HOME/Desktop/life-os"
-HEALTH_URL="http://127.0.0.1:3000/"
+BASE_URL="http://127.0.0.1:3000"
+HEALTH_URLS=(
+  "$BASE_URL/"
+  "$BASE_URL/command-center"
+)
 LOG_DIR="$HOME/.openclaw/logs"
 LOG="$LOG_DIR/lifeos-watchdog.log"
 PM2="$(command -v pm2)"
@@ -34,8 +38,17 @@ fi
 
 cd "$APP_DIR"
 
-# If the app responds, leave it alone.
-if curl -fsS --max-time 5 "$HEALTH_URL" >/dev/null 2>&1; then
+# If all critical routes respond, leave it alone. The public homepage alone is
+# not enough: Kace's private command center is what needs to be demo-safe too.
+ok=1
+for url in "${HEALTH_URLS[@]}"; do
+  if ! curl -fsS --max-time 5 "$url" >/dev/null 2>&1; then
+    ok=0
+    log "health check failed for $url"
+  fi
+done
+
+if [ "$ok" -eq 1 ]; then
   exit 0
 fi
 
@@ -78,7 +91,14 @@ fi
 
 # Give Next.js time to bind, then verify.
 for _ in {1..20}; do
-  if curl -fsS --max-time 3 "$HEALTH_URL" >/dev/null 2>&1; then
+  ok=1
+  for url in "${HEALTH_URLS[@]}"; do
+    if ! curl -fsS --max-time 3 "$url" >/dev/null 2>&1; then
+      ok=0
+    fi
+  done
+
+  if [ "$ok" -eq 1 ]; then
     "$PM2" save --force >> "$LOG" 2>&1 || true
     log "recovered"
     exit 0
