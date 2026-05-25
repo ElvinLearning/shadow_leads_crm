@@ -13,6 +13,7 @@
     "ops:status": "pm2 status life-os",
     "ops:logs": "pm2 logs life-os --lines 100",
     "ops:health": "curl -fsS --max-time 10 http://127.0.0.1:3000 >/dev/null && echo 'life-os healthy on :3000'",
+    "ops:watchdog": "scripts/lifeos-watchdog.sh",
     "ops:reset": "pm2 delete life-os || true && npm run ops:start",
     "lint": "eslint",
     "sync": "node scripts/sync.mjs",
