@@ -17,7 +17,6 @@ const PUBLIC_PATHS = new Set([
   "/projects",
   "/projects/dr-alicia/content-scheduler",
   "/projects/dr-alicia/website",
-  "/command-center",
   "/cozy-booking",
   "/login",
   "/portal",
@@ -76,7 +75,6 @@ export function middleware(req: NextRequest) {
 
   if (PUBLIC_PATHS.has(pathname) || PUBLIC_PATHS.has(normalizedPath)) return NextResponse.next();
   if (pathname.startsWith("/blog/")) return NextResponse.next();
-  if (pathname.startsWith("/command-center/")) return NextResponse.next();
   if (pathname === "/jobs" || pathname.startsWith("/jobs/")) return NextResponse.next();
   if (pathname === "/jobos") return NextResponse.next();
   if (pathname.startsWith("/cozy-leads/")) return NextResponse.next();
