@@ -11,7 +11,7 @@ type Task = { id: string; owner: string; status: string; task: string };
 type Phase = { id: string; name: string; due: string; tasks: Task[] };
 type TaskFile = { project: string; phases: Phase[] };
 
-type FolderItem = { id: string; name: string; path: string };
+type FolderItem = { id: string; name: string; path: string; websiteUrl?: string; localUrl?: string; driveUrl?: string };
 
 async function readTasks(): Promise<TaskFile> {
   const raw = await fs.readFile(TASKS_PATH, "utf8");

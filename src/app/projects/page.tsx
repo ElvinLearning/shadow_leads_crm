@@ -9,7 +9,7 @@ const FOLDERS_PATH = `${ROOT}/folders.json`;
 type Task = { id: string; owner: string; status: string; task: string };
 type Phase = { id: string; name: string; due: string; tasks: Task[] };
 type TaskFile = { project: string; phases: Phase[] };
-type FolderItem = { id: string; name: string; path: string };
+type FolderItem = { id: string; name: string; path: string; websiteUrl?: string; localUrl?: string; driveUrl?: string };
 
 async function getTaskFile(): Promise<TaskFile | null> {
   try {
@@ -40,6 +40,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams?: Pr
   const params = (await searchParams) || {};
   const selected = params.folder || "";
   const folders = await getFolders();
+  const selectedFolder = folders.find((folder) => folder.id === selected) || null;
   const isDrAlicia = selected === "dr-alicia";
   const data = isDrAlicia ? await getTaskFile() : null;
 
@@ -73,8 +74,11 @@ export default async function ProjectsPage({ searchParams }: { searchParams?: Pr
                 <p className="text-xs uppercase tracking-[0.18em] text-orange-200/70">Client Workspace</p>
                 <h3 className="mt-1 text-base font-bold">{folder.name}</h3>
                 <p className="mt-1 text-xs text-zinc-400">{folder.path}</p>
-                <div className="mt-3">
+                <div className="mt-3 flex flex-wrap gap-2">
                   <a className="btn" href={`/projects?folder=${folder.id}`}>Open Folder</a>
+                  {folder.websiteUrl && (
+                    <a className="btn btn-primary" href={folder.websiteUrl} target="_blank" rel="noreferrer">Open Website</a>
+                  )}
                 </div>
               </article>
             ))}
@@ -88,6 +92,28 @@ export default async function ProjectsPage({ searchParams }: { searchParams?: Pr
             <button className="btn btn-primary" type="submit">Create Folder</button>
           </form>
         </section>
+
+        {selectedFolder && !isDrAlicia && (
+          <section className="space-y-4">
+            <article className="rounded-2xl border border-cyan-300/25 bg-gradient-to-br from-cyan-600/20 via-blue-600/10 to-fuchsia-500/10 p-5">
+              <p className="text-xs uppercase tracking-[0.18em] text-cyan-200/80">Active Folder</p>
+              <h2 className="mt-1 text-xl font-bold">{selectedFolder.name}</h2>
+              <p className="mt-2 text-sm text-zinc-200">Workspace folder synced to <span className="text-white">{selectedFolder.path.replace(ROOT + "/", "projects/")}</span>.</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {selectedFolder.websiteUrl && (
+                  <a href={selectedFolder.websiteUrl} target="_blank" rel="noreferrer" className="btn btn-primary">Open Website</a>
+                )}
+                {selectedFolder.localUrl && (
+                  <a href={selectedFolder.localUrl} target="_blank" rel="noreferrer" className="btn">Open Local Preview</a>
+                )}
+                {selectedFolder.driveUrl && (
+                  <a href={selectedFolder.driveUrl} target="_blank" rel="noreferrer" className="btn">Open Drive Folder</a>
+                )}
+                <a href="/projects" className="btn">Close Folder</a>
+              </div>
+            </article>
+          </section>
+        )}
 
         {isDrAlicia && (
           <section className="space-y-4">
