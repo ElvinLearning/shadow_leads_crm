@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 
-const DR_ALICIA_SITE_URL = "https://healingwithdralicia.com/";
+const DR_ALICIA_SITE_URL = "https://kaysons-macbook-pro.tail70a5b3.ts.net/dr-alicia/website/";
 
 export const metadata: Metadata = {
   title: "Dr. Alicia Website | Cozy Digital",
@@ -16,12 +16,12 @@ export default function DrAliciaWebsitePage() {
           <p className="text-xs uppercase tracking-[0.22em] text-amber-200/80">Dr. Alicia Website</p>
           <h1 className="mt-3 text-4xl font-black tracking-tight md:text-5xl">Open the live Coaching With Dr. Alicia site</h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-300 md:text-base">
-            The correct public website is <span className="font-semibold text-white">healingwithdralicia.com</span>. Shopify blocks embedding inside Life OS, so this dashboard opens it as a full website in a new tab instead of showing a broken iframe.
+            This workspace now opens the new Dr. Alicia website pulled from the GitHub repo <span className="font-semibold text-white">kaysongt/dralicia</span> and served from the persistent Cozy Digital project folder.
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
             <a href={DR_ALICIA_SITE_URL} target="_blank" rel="noreferrer" className="btn btn-primary">
-              Open healingwithdralicia.com ↗
+              Open new Dr. Alicia site ↗
             </a>
             <Link href="/projects?folder=dr-alicia" className="btn">
               Back to Dr. Alicia workspace
@@ -34,11 +34,11 @@ export default function DrAliciaWebsitePage() {
           <div className="mt-8 grid gap-3 md:grid-cols-3">
             <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
               <p className="text-sm font-bold text-white">Live site</p>
-              <p className="mt-1 text-xs text-zinc-400">Correct public destination for Dr. Alicia.</p>
+              <p className="mt-1 text-xs text-zinc-400">New GitHub-built preview served from OpenClaw.</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
               <p className="text-sm font-bold text-white">Embedding status</p>
-              <p className="mt-1 text-xs text-zinc-400">Shopify sends X-Frame-Options/CSP headers that prevent iframe previews.</p>
+              <p className="mt-1 text-xs text-zinc-400">Opened in a new tab so the static HTML/CSS/JS site runs exactly like the repo build.</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
               <p className="text-sm font-bold text-white">Dashboard flow</p>
