@@ -28,7 +28,7 @@ export default function FreeAuditPage() {
               Find the leaks costing you first-time visitors.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-zinc-300">
-              Send your website or social profile and email. You’ll get an instant 5-point checklist now, plus a captured audit request so Cozy Digital can follow up with the highest-impact cleanup points.
+              Send your website or social profile, email, and phone number. You’ll get an instant 5-point checklist now, plus a captured audit request so Cozy Digital can follow up with the highest-impact cleanup points.
             </p>
             <div className="mt-8 grid gap-3 sm:grid-cols-3">
               {["Headline clarity", "Trust signals", "Booking path"].map((item) => (

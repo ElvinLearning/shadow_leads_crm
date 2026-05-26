@@ -159,6 +159,43 @@ const outcomes = [
   { stat: "03", label: "A repeatable content engine", body: "You get reusable angles, templates, and prompts so showing up does not depend on daily inspiration." },
 ];
 
+const clientProof = [
+  {
+    name: "Dr. Alicia",
+    label: "Live ecommerce + wellness brand",
+    summary:
+      "A public Shopify storefront and supporting content scheduler built around self-care products, books, and repeatable social content planning.",
+    image: "/images/client-proof/dr-alicia-site.png",
+    alt: "Screenshot of the Dr. Alicia live website homepage",
+    href: "https://healingwithdralicia.com/",
+    cta: "Visit live website",
+    details: ["Live public storefront", "Self-care product flow", "Content scheduler support"],
+  },
+  {
+    name: "Dr. Alicia Content Scheduler",
+    label: "Client operating dashboard",
+    summary:
+      "A polished planning dashboard that organizes platform rhythm, post status, creative notes, and next actions for ongoing content execution.",
+    image: "/images/client-proof/dr-alicia-scheduler-preview.svg",
+    alt: "Screenshot preview of the Dr. Alicia content scheduler dashboard",
+    href: "/cozy-booking",
+    cta: "Ask about scheduler builds",
+    details: ["4-week content board", "Copy-ready post workflow", "Done/undo progress tracking"],
+    privatePreview: true,
+  },
+  {
+    name: "AK Marlowe",
+    label: "Creator stats tracker",
+    summary:
+      "A custom tracker for logging daily snapshots, sales, ad campaigns, reviews, and platform growth so marketing decisions have one clean source of truth.",
+    image: "/images/client-proof/ak-marlowe-stats-preview.png",
+    alt: "Screenshot of the AK Marlowe stats tracker dashboard",
+    href: "/ak-marlowe-stats.html",
+    cta: "Open tracker",
+    details: ["Sales + ad tracking", "Platform growth dashboard", "Export-ready data"],
+  },
+];
+
 const projectedImpact = [
   {
     window: "Weeks 1-2",
@@ -426,126 +463,67 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ─── CLIENT RESULTS ─────────────────────────────────── */}
+      {/* ─── CLIENT PROOF ─────────────────────────────────── */}
       <section id="clients" className="scroll-mt-20 border-y border-white/[0.06] bg-white/[0.02] px-6 py-20">
         <div className="mx-auto max-w-6xl">
           <div className="mb-12 text-center">
-            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-cyan-400">Client Results</p>
-            <h2 className="text-4xl font-black text-white md:text-5xl">A polished results card people will actually stop and read.</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-sm text-zinc-400">No placeholder boxes, no filler badges — just a clean featured result layout with real metrics, a premium visual frame, and a clear next step.</p>
+            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-cyan-400">Client Proof</p>
+            <h2 className="text-4xl font-black text-white md:text-5xl">Real client work, shown cleanly.</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-zinc-400">
+              Screenshots and working systems from current Cozy Digital clients — no inflated claims, no fake logos, and no made-up results.
+            </p>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr] lg:items-stretch">
-            <div className="relative overflow-hidden rounded-3xl border border-amber-300/25 bg-gradient-to-br from-amber-500/[0.06] via-zinc-950 to-cyan-500/[0.04] p-6 shadow-2xl shadow-black/30 md:p-8">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(251,191,36,0.16),transparent_32%),radial-gradient(circle_at_85%_25%,rgba(34,211,238,0.12),transparent_28%),radial-gradient(circle_at_50%_100%,rgba(217,70,239,0.08),transparent_32%)]" />
-              <div className="relative flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.25em] text-amber-300">Featured Client</p>
-                  <h3 className="mt-2 text-2xl font-black text-white md:text-3xl">AK Marlowe</h3>
-                  <p className="mt-1 text-sm text-zinc-400">Content strategy + booking system cleanup</p>
+          <div className="grid gap-6 lg:grid-cols-3">
+            {clientProof.map((client) => (
+              <article key={client.name} className="group relative overflow-hidden rounded-3xl border border-white/10 bg-zinc-950/80 shadow-2xl shadow-black/25">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(34,211,238,0.13),transparent_32%),radial-gradient(circle_at_85%_20%,rgba(217,70,239,0.10),transparent_30%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                <div className="relative h-52 overflow-hidden border-b border-white/10 bg-black">
+                  <Image
+                    src={client.image}
+                    alt={client.alt}
+                    width={800}
+                    height={449}
+                    className={`h-full w-full object-cover transition duration-500 group-hover:scale-[1.03] ${client.privatePreview ? "opacity-80 blur-[1px]" : "opacity-95"}`}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/10 to-transparent" />
+                  {client.privatePreview ? (
+                    <div className="absolute bottom-4 left-4 rounded-full border border-amber-300/25 bg-amber-500/15 px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-amber-100">
+                      Interface preview
+                    </div>
+                  ) : null}
                 </div>
-                <div className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-zinc-200">
-                  Client spotlight
-                </div>
-              </div>
 
-              <div className="relative mt-7 overflow-hidden rounded-[1.5rem] border border-white/10 bg-zinc-950/85 p-5 md:p-6">
-                <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.03),transparent_45%)]" />
-                <div className="relative grid gap-4 md:grid-cols-[1.05fr_0.95fr]">
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-zinc-500">Performance snapshot</p>
-                        <p className="mt-1 text-sm font-semibold text-zinc-200">First 30 days after cleanup</p>
-                      </div>
-                      <div className="rounded-full border border-amber-300/20 bg-amber-500/10 px-3 py-1 text-[11px] font-bold text-amber-200">
-                        Live results
-                      </div>
-                    </div>
+                <div className="relative p-6">
+                  <p className="text-[10px] font-black uppercase tracking-[0.25em] text-cyan-300">{client.label}</p>
+                  <h3 className="mt-3 text-2xl font-black text-white">{client.name}</h3>
+                  <p className="mt-3 text-sm leading-6 text-zinc-400">{client.summary}</p>
 
-                    <div className="mt-5 grid grid-cols-3 gap-3">
-                      <div className="rounded-xl border border-white/10 bg-black/20 p-3 text-center">
-                        <p className="text-2xl font-black text-amber-300">3x</p>
-                        <p className="mt-1 text-[11px] uppercase tracking-wider text-zinc-500">inquiry volume</p>
+                  <div className="mt-5 space-y-2">
+                    {client.details.map((detail) => (
+                      <div key={detail} className="flex gap-2 text-sm font-semibold text-zinc-200">
+                        <span className="text-cyan-300">✓</span>
+                        <span>{detail}</span>
                       </div>
-                      <div className="rounded-xl border border-white/10 bg-black/20 p-3 text-center">
-                        <p className="text-2xl font-black text-cyan-300">47%</p>
-                        <p className="mt-1 text-[11px] uppercase tracking-wider text-zinc-500">more bookings</p>
-                      </div>
-                      <div className="rounded-xl border border-white/10 bg-black/20 p-3 text-center">
-                        <p className="text-2xl font-black text-fuchsia-300">2wk</p>
-                        <p className="mt-1 text-[11px] uppercase tracking-wider text-zinc-500">first lift</p>
-                      </div>
-                    </div>
-
-                    <div className="mt-5 space-y-3 rounded-2xl border border-white/10 bg-zinc-950 p-4">
-                      <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.22em] text-zinc-500">
-                        <span>Inquiry flow</span>
-                        <span>Conversion</span>
-                      </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-white/5">
-                        <div className="h-full w-[82%] rounded-full bg-gradient-to-r from-amber-400 via-cyan-400 to-fuchsia-500" />
-                      </div>
-                      <div className="grid grid-cols-4 gap-2">
-                        <div className="h-24 rounded-xl bg-gradient-to-t from-cyan-500/25 to-white/5" />
-                        <div className="h-32 rounded-xl bg-gradient-to-t from-cyan-500/35 to-white/5" />
-                        <div className="h-20 rounded-xl bg-gradient-to-t from-amber-400/35 to-white/5" />
-                        <div className="h-36 rounded-xl bg-gradient-to-t from-fuchsia-500/35 to-white/5" />
-                      </div>
-                    </div>
+                    ))}
                   </div>
 
-                  <div className="rounded-2xl border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02))] p-4 md:p-5">
-                    <div className="flex items-center gap-4">
-                      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-cyan-300/50 bg-zinc-900 shadow-lg shadow-cyan-950/20 ring-2 ring-amber-300/20">
-                        <Image
-                          src="/images/testimonials/ak-marlowe-profile.jpg"
-                          alt="AK Marlowe profile photo"
-                          width={64}
-                          height={64}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                      <div>
-                        <p className="text-sm font-bold text-white">AK Marlowe</p>
-                        <p className="mt-1 text-xs text-zinc-500">Client testimonial</p>
-                      </div>
-                    </div>
-
-                    <blockquote className="mt-5 text-sm leading-7 text-zinc-300">
-                      “We had a decent site but people just weren’t booking. Cozy Digital cleaned up our pages, fixed the booking path, and gave us a content rhythm that finally works. Inquiries tripled in the first month.”
-                    </blockquote>
-
-                    <div className="mt-6 rounded-2xl border border-white/10 bg-zinc-950/80 p-4">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-zinc-500">What changed</p>
-                      <ul className="mt-3 space-y-2 text-sm text-zinc-300">
-                        <li className="flex gap-2"><span className="text-cyan-300">✓</span> Cleaner homepage flow</li>
-                        <li className="flex gap-2"><span className="text-cyan-300">✓</span> Easier booking path</li>
-                        <li className="flex gap-2"><span className="text-cyan-300">✓</span> Better content rhythm</li>
-                      </ul>
-                    </div>
-                  </div>
+                  <a
+                    href={client.href}
+                    target={client.href.startsWith("http") ? "_blank" : undefined}
+                    rel={client.href.startsWith("http") ? "noreferrer" : undefined}
+                    className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-300/30 bg-cyan-500/10 px-4 py-3 text-sm font-bold text-cyan-100 transition-colors hover:bg-cyan-500/20"
+                  >
+                    {client.cta}
+                    <ArrowIcon />
+                  </a>
                 </div>
-              </div>
-            </div>
+              </article>
+            ))}
+          </div>
 
-            <div className="flex flex-col gap-6">
-              <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-                <p className="text-xs font-bold uppercase tracking-[0.25em] text-cyan-400">Results that read clearly</p>
-                <h3 className="mt-3 text-2xl font-black text-white">Designed to feel like a premium dashboard, not a rough draft.</h3>
-                <p className="mt-3 text-sm leading-6 text-zinc-400">The whole point is to make the proof easy to see — a clean frame, bigger metrics, and enough breathing room that the stats actually matter.</p>
-              </div>
-
-              <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-                <p className="text-xs font-bold uppercase tracking-[0.25em] text-amber-300">Next step</p>
-                <h3 className="mt-3 text-2xl font-black text-white">Want this for your brand?</h3>
-                <p className="mt-3 text-sm leading-6 text-zinc-400">Book the free consultation and we’ll map the path from traffic to booked action.</p>
-                <Link href="/cozy-booking" className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 px-5 py-3 text-sm font-bold text-white shadow-xl shadow-cyan-900/25 hover:from-cyan-400 hover:via-blue-500 hover:to-fuchsia-500">
-                  Book a Free Consultation
-                  <ArrowIcon />
-                </Link>
-              </div>
-            </div>
+          <div className="mt-8 rounded-3xl border border-amber-300/20 bg-amber-500/10 p-5 text-sm leading-6 text-amber-50">
+            Want proof like this on your own site? Book the free consultation and we’ll map which screenshots, reviews, offers, and lead paths should be visible before a visitor decides to trust you.
           </div>
         </div>
       </section>
@@ -684,7 +662,7 @@ export default function HomePage() {
             <input name="name" className="input" placeholder="Your name" />
             <input name="business" className="input" placeholder="Business name" required />
             <input name="contactEmail" className="input" type="email" placeholder="Email" />
-            <input name="contactPhone" className="input" placeholder="Phone" />
+            <input name="contactPhone" className="input" type="tel" placeholder="Phone for follow-up" required />
             <input name="website" className="input md:col-span-2" placeholder="Website or main social link" />
             <textarea name="message" className="input md:col-span-2" rows={3} placeholder="What growth or conversion problem do you want help with?" />
             <button type="submit" className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 px-5 py-3 text-sm font-bold text-white shadow-xl shadow-cyan-900/25 hover:from-cyan-400 hover:via-blue-500 hover:to-fuchsia-500 md:col-span-2">

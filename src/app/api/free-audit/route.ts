@@ -5,6 +5,7 @@ type AuditRequest = {
   business?: string;
   website?: string;
   email?: string;
+  phone?: string;
 };
 
 function clean(value?: string) {
@@ -29,10 +30,12 @@ export async function POST(req: Request) {
     const business = clean(body.business);
     const website = normalizeWebsite(body.website);
     const email = clean(body.email).toLowerCase();
+    const phone = clean(body.phone);
 
     if (!business) return NextResponse.json({ error: "Business name is required" }, { status: 400 });
     if (!website) return NextResponse.json({ error: "Website or social URL is required" }, { status: 400 });
     if (!isEmail(email)) return NextResponse.json({ error: "Valid email is required" }, { status: 400 });
+    if (!phone || phone.replace(/\D/g, "").length < 10) return NextResponse.json({ error: "Valid phone number is required" }, { status: 400 });
 
     const created = await prisma.clientLead.create({
       data: {
@@ -41,6 +44,7 @@ export async function POST(req: Request) {
         stage: "lead",
         priority: "high",
         contactEmail: email,
+        contactPhone: phone,
         website,
         source: "free-first-impression-audit",
         matchScore: 80,

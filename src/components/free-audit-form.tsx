@@ -22,6 +22,7 @@ export default function FreeAuditForm() {
       const payload = {
         website: String(formData.get("website") || ""),
         email: String(formData.get("email") || ""),
+        phone: String(formData.get("phone") || ""),
         business: String(formData.get("business") || ""),
       };
 
@@ -53,10 +54,17 @@ export default function FreeAuditForm() {
           <label className="mb-2 block text-sm font-bold text-white" htmlFor="website">Website or social URL</label>
           <input id="website" name="website" required placeholder="https://yourbusiness.com or Instagram link" className="w-full rounded-xl border border-white/10 bg-black/35 px-4 py-3 text-white outline-none transition-colors placeholder:text-zinc-600 focus:border-cyan-300/60" />
         </div>
-        <div>
-          <label className="mb-2 block text-sm font-bold text-white" htmlFor="email">Email to send the audit to</label>
-          <input id="email" name="email" type="email" required placeholder="owner@example.com" className="w-full rounded-xl border border-white/10 bg-black/35 px-4 py-3 text-white outline-none transition-colors placeholder:text-zinc-600 focus:border-cyan-300/60" />
+        <div className="grid gap-4 md:grid-cols-2">
+          <div>
+            <label className="mb-2 block text-sm font-bold text-white" htmlFor="email">Email to send the audit to</label>
+            <input id="email" name="email" type="email" required placeholder="owner@example.com" className="w-full rounded-xl border border-white/10 bg-black/35 px-4 py-3 text-white outline-none transition-colors placeholder:text-zinc-600 focus:border-cyan-300/60" />
+          </div>
+          <div>
+            <label className="mb-2 block text-sm font-bold text-white" htmlFor="phone">Phone number for follow-up</label>
+            <input id="phone" name="phone" type="tel" required placeholder="(555) 123-4567" className="w-full rounded-xl border border-white/10 bg-black/35 px-4 py-3 text-white outline-none transition-colors placeholder:text-zinc-600 focus:border-cyan-300/60" />
+          </div>
         </div>
+        <p className="text-xs leading-relaxed text-zinc-500">We use your phone only for the audit follow-up or consultation reminder — no spam.</p>
         <button type="submit" disabled={status === "loading"} className="w-full rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 px-6 py-4 text-sm font-black text-white shadow-xl shadow-cyan-900/25 transition-all hover:from-cyan-400 hover:via-blue-500 hover:to-fuchsia-500 disabled:cursor-not-allowed disabled:opacity-60">
           {status === "loading" ? "Capturing audit request..." : "Get My Free First-Impression Audit"}
         </button>
