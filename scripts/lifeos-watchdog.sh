@@ -20,6 +20,8 @@ LOG_DIR="$HOME/.openclaw/logs"
 LOG="$LOG_DIR/lifeos-watchdog.log"
 PM2="$(command -v pm2)"
 NPM="$(command -v npm)"
+NODE="$(command -v node)"
+PYTHON="$(command -v python3)"
 
 mkdir -p "$LOG_DIR"
 
@@ -31,28 +33,51 @@ log() {
   echo "[$(stamp)] $*" >> "$LOG"
 }
 
-if [ -z "${PM2:-}" ] || [ -z "${NPM:-}" ]; then
-  log "missing pm2 or npm on PATH=$PATH"
+if [ -z "${PM2:-}" ] || [ -z "${NPM:-}" ] || [ -z "${NODE:-}" ] || [ -z "${PYTHON:-}" ]; then
+  log "missing pm2, npm, node, or python3 on PATH=$PATH"
   exit 1
 fi
 
 cd "$APP_DIR"
 
-# If all critical routes respond, leave it alone. The public homepage alone is
-# not enough: Kace's private command center is what needs to be demo-safe too.
+# If all critical routes respond and their CSS chunks are reachable, leave it
+# alone. A stale Next.js process can return 200 HTML that points at deleted
+# .next/static CSS chunks, which makes the app render as default unstyled HTML.
 ok=1
 for url in "${HEALTH_URLS[@]}"; do
-  if ! curl -fsS --max-time 5 "$url" >/dev/null 2>&1; then
+  html="$(curl -fsS --max-time 5 "$url" 2>/dev/null)" || {
     ok=0
     log "health check failed for $url"
+    continue
+  }
+
+  css_links="$(printf '%s' "$html" | "$PYTHON" -c 'import re, sys; html = sys.stdin.read(); links = re.findall(r"<link[^>]+rel=\"stylesheet\"[^>]+href=\"([^\"]+\\.css)\"", html, re.I); print("\n".join(dict.fromkeys(links)))')"
+
+  if [ -z "$css_links" ]; then
+    ok=0
+    log "no stylesheet link found for $url"
+    continue
   fi
+
+  while IFS= read -r css_href; do
+    [ -z "$css_href" ] && continue
+    case "$css_href" in
+      http://*|https://*) css_url="$css_href" ;;
+      /*) css_url="$BASE_URL$css_href" ;;
+      *) css_url="${url%/}/$css_href" ;;
+    esac
+    if ! curl -fsS --max-time 5 "$css_url" >/dev/null 2>&1; then
+      ok=0
+      log "stylesheet check failed for $css_url from $url"
+    fi
+  done <<< "$css_links"
 done
 
 if [ "$ok" -eq 1 ]; then
   exit 0
 fi
 
-STATUS="$($PM2 jlist 2>/dev/null | /usr/local/bin/node -e '
+STATUS="$($PM2 jlist 2>/dev/null | "$NODE" -e '
 const fs = require("fs");
 let data = "";
 process.stdin.on("data", d => data += d);
