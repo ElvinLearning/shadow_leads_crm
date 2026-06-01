@@ -1,6 +1,7 @@
 import { bulkDeleteClientLeads, bulkUpdateClientStage, createClientLead, markInstagramDmSent, quickCaptureBarberLeads, quickImportFromPageDump, quickImportInstagramLeads } from "@/actions/tracker";
 import { prisma } from "@/lib/prisma";
 import { instagramUrl, normalizeInstagramHandle } from "@/lib/instagram";
+import CsvLeadImportForm from "@/components/csv-lead-import-form";
 
 const stages = ["lead", "contacted", "proposal", "won", "lost"] as const;
 const sortOptions = ["updated_desc", "updated_asc", "business_asc", "business_desc", "value_desc", "value_asc"] as const;
@@ -244,6 +245,16 @@ export default async function CozyLeadsPage({
               <textarea className="input" name="notes" rows={3} placeholder="Notes" />
               <button className="btn btn-primary" type="submit">Add Lead</button>
             </form>
+          </details>
+
+          <details className="rounded-2xl border border-emerald-300/20 bg-black/30 p-5">
+            <summary className="cursor-pointer list-none text-lg font-semibold">CSV import from Drive or Sheets</summary>
+            <div className="mt-4 space-y-4">
+              <p className="text-xs text-zinc-400">
+                Export the spreadsheet as CSV, then upload it here. Supported columns include business, contact name, email, phone, website, Instagram, source, stage, value, and notes.
+              </p>
+              <CsvLeadImportForm />
+            </div>
           </details>
 
           <details className="rounded-2xl border border-white/10 bg-black/30 p-5">
