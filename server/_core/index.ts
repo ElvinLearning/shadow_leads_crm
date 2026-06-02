@@ -42,7 +42,8 @@ async function startServer() {
   registerOAuthRoutes(app);
 
   // Serve lead magnet PDF publicly at /downloads/playbook.pdf
-  app.use("/downloads", express.static(path.join(__dirname, "../static")));
+  // process.cwd() = project root whether running in dev or from dist/
+  app.use("/downloads", express.static(path.join(process.cwd(), "static")));
   // tRPC API
   app.use(
     "/api/trpc",
