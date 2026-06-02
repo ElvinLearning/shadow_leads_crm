@@ -1,0 +1,411 @@
+<!--
+  COZY DIGITAL — Website Lead Capture Form (multi-step)
+  =======================================================
+  Paste this anywhere on cozydigital.org.
+
+  BEFORE YOU GO LIVE — update the CRM_API_URL in the CONFIG block at the bottom:
+    Replace YOUR-CRM-DOMAIN.com with your actual deployed Manus app URL.
+    The PDF is served from the CRM itself at /downloads/playbook.pdf — no Google Drive needed.
+-->
+
+<meta charset="UTF-8" />
+
+<style>
+  .cz * { box-sizing: border-box; }
+
+  .cz {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 36px 28px 40px;
+    background: #fff;
+    border-radius: 16px;
+    color: #1a1a1a;
+  }
+
+  /* Progress bar */
+  .cz-progress-track {
+    height: 5px;
+    background: #ede9e4;
+    border-radius: 99px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .cz-progress-fill {
+    height: 100%;
+    background: linear-gradient(to right, #b06fe5, #7c6fef, #38bdf8, #22d3ee);
+    background-size: 200% 100%;
+    border-radius: 99px;
+    transition: width .45s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .cz-step-count {
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #9e9085;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  /* Step panel */
+  .cz-step { display: none; }
+  .cz-step.active { display: block; }
+
+  .cz-q {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 0 0 6px;
+  }
+  .cz-q-sub {
+    font-size: 14px;
+    color: #666;
+    margin: 0 0 24px;
+    line-height: 1.5;
+  }
+
+  /* Input */
+  .cz-input, .cz-select {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1.5px solid #d4cfc9;
+    border-radius: 10px;
+    font-size: 16px;
+    background: #fff;
+    color: #1a1a1a;
+    outline: none;
+    transition: border-color .15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .cz-input:focus, .cz-select:focus { border-color: #1a1a1a; }
+
+  .cz-select-wrap { position: relative; }
+  .cz-select-wrap::after {
+    content: "\25BE";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #888;
+    font-size: 14px;
+  }
+
+  /* Choice buttons (for qualifying questions) */
+  .cz-choices { display: flex; flex-direction: column; gap: 10px; }
+  .cz-choice {
+    width: 100%;
+    padding: 13px 16px;
+    background: #faf9f7;
+    border: 1.5px solid #e0dbd4;
+    border-radius: 10px;
+    font-size: 15px;
+    color: #1a1a1a;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .12s, background .12s, transform .1s;
+  }
+  .cz-choice:hover { border-color: #1a1a1a; background: #f3f0eb; }
+  .cz-choice:active { transform: scale(0.98); }
+  .cz-choice.selected { border-color: #1a1a1a; background: #1a1a1a; color: #fff; }
+
+  /* Nav buttons */
+  .cz-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; gap: 12px; }
+
+  .cz-btn-next {
+    flex: 1;
+    padding: 13px 20px;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+  }
+  .cz-btn-next:hover { background: #333; }
+  .cz-btn-next:active { transform: scale(0.98); }
+  .cz-btn-next:disabled { opacity: .5; cursor: default; transform: none; }
+
+  .cz-btn-back {
+    padding: 13px 16px;
+    background: transparent;
+    color: #888;
+    border: none;
+    font-size: 15px;
+    cursor: pointer;
+    transition: color .12s;
+    white-space: nowrap;
+  }
+  .cz-btn-back:hover { color: #1a1a1a; }
+
+  .cz-err {
+    font-size: 13px;
+    color: #c0392b;
+    margin-top: 8px;
+    display: none;
+  }
+
+
+  /* Thank-you */
+  .cz-thankyou { display: none; text-align: center; padding: 10px 0; }
+  .cz-check {
+    width: 56px; height: 56px;
+    background: #f3f0eb;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 18px;
+    font-size: 26px;
+  }
+  .cz-thankyou h2 { font-size: 24px; font-weight: 700; margin: 0 0 10px; }
+  .cz-thankyou p { font-size: 15px; color: #555; margin: 0 0 24px; line-height: 1.55; }
+
+  .cz-dl-btn {
+    display: inline-block;
+    padding: 13px 28px;
+    background: #1a1a1a;
+    color: #fff;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .15s;
+    margin-bottom: 14px;
+  }
+  .cz-dl-btn:hover { background: #333; }
+
+  .cz-cal-link {
+    display: block;
+    font-size: 14px;
+    color: #7c6f64;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .cz-privacy {
+    font-size: 11px;
+    color: #bbb;
+    text-align: center;
+    margin-top: 20px;
+  }
+</style>
+
+<div class="cz" id="czRoot">
+
+  <!-- ── Multi-step form ── -->
+  <div id="czForm">
+    <div class="cz-progress-track">
+      <div class="cz-progress-fill" id="czBar" style="width:0%"></div>
+    </div>
+    <p class="cz-step-count" id="czStepLabel">Step 1 of 5</p>
+
+    <!-- Step 1: Name -->
+    <div class="cz-step active" data-step="1">
+      <h2 class="cz-q">What's your name?</h2>
+      <p class="cz-q-sub">Let's get acquainted.</p>
+      <input class="cz-input" id="czName" type="text" placeholder="Jane Smith" autocomplete="given-name" />
+      <p class="cz-err" id="czErr1">Please enter your name.</p>
+      <div class="cz-nav">
+        <span></span>
+        <button class="cz-btn-next" onclick="czNext(1)">Continue &rarr;</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Email + Phone -->
+    <div class="cz-step" data-step="2">
+      <h2 class="cz-q">How can we reach you?</h2>
+      <p class="cz-q-sub">We'll send the playbook here.</p>
+      <input class="cz-input" id="czEmail" type="email" placeholder="jane@yourcompany.com" autocomplete="email" style="margin-bottom:12px" />
+      <input class="cz-input" id="czPhone" type="tel" placeholder="Phone (optional)" autocomplete="tel" />
+      <p class="cz-err" id="czErr2">Please enter a valid email.</p>
+      <div class="cz-nav">
+        <button class="cz-btn-back" onclick="czBack(2)">&larr; Back</button>
+        <button class="cz-btn-next" onclick="czNext(2)">Continue &rarr;</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Business name -->
+    <div class="cz-step" data-step="3">
+      <h2 class="cz-q">What's your business called?</h2>
+      <p class="cz-q-sub">Optional — helps us tailor the call.</p>
+      <input class="cz-input" id="czCompany" type="text" placeholder="Your Business LLC" autocomplete="organization" />
+      <div class="cz-nav">
+        <button class="cz-btn-back" onclick="czBack(3)">&larr; Back</button>
+        <button class="cz-btn-next" onclick="czNext(3)">Continue &rarr;</button>
+      </div>
+    </div>
+
+    <!-- Step 4: How getting clients -->
+    <div class="cz-step" data-step="4">
+      <h2 class="cz-q">How are you currently getting new clients?</h2>
+      <p class="cz-q-sub">Pick the one that fits best.</p>
+      <div class="cz-choices" id="czQ1">
+        <button class="cz-choice" onclick="czPick('czQ1', this)">Referrals / word of mouth</button>
+        <button class="cz-choice" onclick="czPick('czQ1', this)">Social media (organic)</button>
+        <button class="cz-choice" onclick="czPick('czQ1', this)">Paid ads</button>
+        <button class="cz-choice" onclick="czPick('czQ1', this)">Networking / events</button>
+        <button class="cz-choice" onclick="czPick('czQ1', this)">Not sure / not consistently</button>
+      </div>
+      <div class="cz-nav">
+        <button class="cz-btn-back" onclick="czBack(4)">&larr; Back</button>
+        <button class="cz-btn-next" id="czNext4" onclick="czNext(4)" disabled>Continue &rarr;</button>
+      </div>
+    </div>
+
+    <!-- Step 5: Online presence -->
+    <div class="cz-step" data-step="5">
+      <h2 class="cz-q">How happy are you with your current online presence?</h2>
+      <p class="cz-q-sub">Be honest — that's what the call is for.</p>
+      <div class="cz-choices" id="czQ2">
+        <button class="cz-choice" onclick="czPick('czQ2', this)">Very unsatisfied &mdash; it's hurting us</button>
+        <button class="cz-choice" onclick="czPick('czQ2', this)">Not great &mdash; we need a real upgrade</button>
+        <button class="cz-choice" onclick="czPick('czQ2', this)">Okay, but it could be much better</button>
+        <button class="cz-choice" onclick="czPick('czQ2', this)">Pretty good, just needs fine-tuning</button>
+      </div>
+      <div class="cz-nav">
+        <button class="cz-btn-back" onclick="czBack(5)">&larr; Back</button>
+        <button class="cz-btn-next" id="czNext5" onclick="czNext(5)" disabled>Continue &rarr;</button>
+      </div>
+    </div>
+
+    <!-- Step 6: Leads per month -->
+    <div class="cz-step" data-step="6">
+      <h2 class="cz-q">How many inbound leads are you getting per month right now?</h2>
+      <p class="cz-q-sub">Ballpark is fine.</p>
+      <div class="cz-choices" id="czQ3">
+        <button class="cz-choice" onclick="czPick('czQ3', this)">0 &ndash; 5</button>
+        <button class="cz-choice" onclick="czPick('czQ3', this)">6 &ndash; 15</button>
+        <button class="cz-choice" onclick="czPick('czQ3', this)">16 &ndash; 30</button>
+        <button class="cz-choice" onclick="czPick('czQ3', this)">30+</button>
+      </div>
+      <div class="cz-nav">
+        <button class="cz-btn-back" onclick="czBack(6)">&larr; Back</button>
+        <button class="cz-btn-next" id="czNext6" onclick="czNext(6)" disabled>Get the Playbook &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Thank-you ── -->
+  <div class="cz-thankyou" id="czTy">
+    <div class="cz-check">&#127881;</div>
+    <h2>You're all set!</h2>
+    <p>Your free <strong>Booking-Ready Brand Playbook</strong> is ready.<br>
+    Then grab a spot &mdash; the strategy call is free.</p>
+    <a class="cz-dl-btn" id="czDlBtn" href="#" target="_blank" rel="noopener">Download the Playbook</a><br>
+    <a class="cz-cal-link" href="https://calendly.com/cozydigital-out/30min" target="_blank" rel="noopener">
+      Book your free 30-min strategy call &rarr;
+    </a>
+  </div>
+
+  <p class="cz-privacy">We respect your privacy. No spam, ever.</p>
+</div>
+
+<script>
+(function () {
+  // ── CONFIG ────────────────────────────────────────────────────────────────
+  var CRM_API_URL = "https://YOUR-CRM-DOMAIN.com/api/trpc/leads.capture";
+  var PDF_URL     = "https://YOUR-CRM-DOMAIN.com/downloads/playbook.pdf";
+  // ─────────────────────────────────────────────────────────────────────────
+
+  var TOTAL = 6;
+  var current = 1;
+
+  document.getElementById("czDlBtn").href = PDF_URL;
+
+  function showStep(n) {
+    document.querySelectorAll(".cz-step").forEach(function (el) {
+      el.classList.toggle("active", +el.dataset.step === n);
+    });
+    var pct = Math.round(((n - 1) / TOTAL) * 100);
+    document.getElementById("czBar").style.width = pct + "%";
+    document.getElementById("czStepLabel").textContent = "Step " + n + " of " + TOTAL;
+    current = n;
+  }
+
+  window.czNext = function (step) {
+    if (step === 1) {
+      var v = document.getElementById("czName").value.trim();
+      if (!v) { showErr("czErr1", true); return; }
+      showErr("czErr1", false);
+    }
+    if (step === 2) {
+      var email = document.getElementById("czEmail").value.trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showErr("czErr2", true); return;
+      }
+      showErr("czErr2", false);
+    }
+    if (step === 6) { czSubmit(); return; }
+    showStep(step + 1);
+  };
+
+  window.czBack = function (step) { showStep(step - 1); };
+
+  window.czSkipTo = function (n) { showStep(n); };
+
+  window.czPick = function (groupId, btn) {
+    var group = document.getElementById(groupId);
+    group.querySelectorAll(".cz-choice").forEach(function (b) { b.classList.remove("selected"); });
+    btn.classList.add("selected");
+    // Enable the matching Next button
+    var stepEl = btn.closest(".cz-step");
+    var stepNum = stepEl ? stepEl.dataset.step : null;
+    if (stepNum) {
+      var nb = document.getElementById("czNext" + stepNum);
+      if (nb) nb.disabled = false;
+    }
+  };
+
+  function showErr(id, show) {
+    var el = document.getElementById(id);
+    if (el) el.style.display = show ? "block" : "none";
+  }
+
+  function getSelected(groupId) {
+    var sel = document.querySelector("#" + groupId + " .cz-choice.selected");
+    return sel ? sel.textContent.trim() : undefined;
+  }
+
+  window.czSubmit = async function () {
+    var nextBtn = document.getElementById("czNext6");
+    if (nextBtn) { nextBtn.disabled = true; nextBtn.textContent = "Sending…"; }
+
+    var payload = {
+      name:    document.getElementById("czName").value.trim(),
+      email:   document.getElementById("czEmail").value.trim(),
+      phone:   document.getElementById("czPhone").value.trim()   || undefined,
+      company: document.getElementById("czCompany").value.trim() || undefined,
+      howGettingClients:          getSelected("czQ1"),
+      onlinePresenceSatisfaction: getSelected("czQ2"),
+      leadsPerMonth:              getSelected("czQ3"),
+    };
+
+    try {
+      var res = await fetch(CRM_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ "0": { json: payload } }),
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+    } catch (_) {
+      // Still show thank-you — don't gate the lead magnet on network errors
+    }
+
+    document.getElementById("czBar").style.width = "100%";
+    document.getElementById("czForm").style.display = "none";
+    document.getElementById("czTy").style.display = "block";
+    setTimeout(function () { window.open(PDF_URL, "_blank"); }, 600);
+  };
+
+  // Allow pressing Enter to advance
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    if (e.target.tagName === "TEXTAREA") return;
+    if (current <= 3) czNext(current);
+  });
+
+  showStep(1);
+})();
+</script>

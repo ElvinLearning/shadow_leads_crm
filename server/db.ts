@@ -94,7 +94,6 @@ export type ContactStatus = "New" | "Contacted" | "Follow-Up" | "Closed";
 export type ContactSortField = "name" | "status" | "lastContactedAt" | "createdAt";
 
 export async function listContacts(params: {
-  ownerId: number;
   search?: string;
   status?: ContactStatus | "All";
   sortBy?: ContactSortField;
@@ -103,7 +102,7 @@ export async function listContacts(params: {
   const db = await getDb();
   if (!db) return [];
 
-  const conds = [eq(contacts.ownerId, params.ownerId)];
+  const conds: ReturnType<typeof eq>[] = [];
   if (params.search && params.search.trim()) {
     const q = `%${params.search.trim()}%`;
     conds.push(
@@ -130,20 +129,18 @@ export async function listContacts(params: {
           ? contacts.lastContactedAt
           : contacts.createdAt;
 
-  return db
-    .select()
-    .from(contacts)
-    .where(and(...conds))
-    .orderBy(dir === "asc" ? asc(sortCol) : desc(sortCol));
+  const query = db.select().from(contacts);
+  const ordered = query.orderBy(dir === "asc" ? asc(sortCol) : desc(sortCol));
+  return conds.length > 0 ? ordered.where(and(...conds)) : ordered;
 }
 
-export async function getContactById(id: number, ownerId: number) {
+export async function getContactById(id: number) {
   const db = await getDb();
   if (!db) return undefined;
   const rows = await db
     .select()
     .from(contacts)
-    .where(and(eq(contacts.id, id), eq(contacts.ownerId, ownerId)))
+    .where(eq(contacts.id, id))
     .limit(1);
   return rows[0];
 }
@@ -160,7 +157,6 @@ export async function createContact(values: InsertContact) {
 
 export async function updateContact(
   id: number,
-  ownerId: number,
   values: Partial<InsertContact>,
 ) {
   const db = await getDb();
@@ -168,23 +164,20 @@ export async function updateContact(
   await db
     .update(contacts)
     .set(values)
-    .where(and(eq(contacts.id, id), eq(contacts.ownerId, ownerId)));
+    .where(eq(contacts.id, id));
 }
 
-export async function deleteContact(id: number, ownerId: number) {
+export async function deleteContact(id: number) {
   const db = await getDb();
   if (!db) throw new Error("DB unavailable");
-  // Only proceed if the contact actually belongs to the requesting owner.
-  const owned = await db
+  const exists = await db
     .select({ id: contacts.id })
     .from(contacts)
-    .where(and(eq(contacts.id, id), eq(contacts.ownerId, ownerId)))
+    .where(eq(contacts.id, id))
     .limit(1);
-  if (owned.length === 0) return false;
+  if (exists.length === 0) return false;
   await db.delete(activityLogs).where(eq(activityLogs.contactId, id));
-  await db
-    .delete(contacts)
-    .where(and(eq(contacts.id, id), eq(contacts.ownerId, ownerId)));
+  await db.delete(contacts).where(eq(contacts.id, id));
   return true;
 }
 
@@ -220,7 +213,7 @@ export async function getActivityForContact(contactId: number) {
 // Stats
 // ==========================================================================
 
-export async function getOverviewStats(ownerId: number) {
+export async function getOverviewStats() {
   const db = await getDb();
   if (!db) {
     return { totalLeads: 0, contactedToday: 0, pendingFollowUps: 0, byStatus: {} };
@@ -233,8 +226,7 @@ export async function getOverviewStats(ownerId: number) {
 
   const [totalRow] = await db
     .select({ count: sql<number>`count(*)` })
-    .from(contacts)
-    .where(eq(contacts.ownerId, ownerId));
+    .from(contacts);
 
   const [contactedTodayRow] = await db
     .select({ count: sql<number>`count(distinct ${activityLogs.contactId})` })
@@ -242,7 +234,6 @@ export async function getOverviewStats(ownerId: number) {
     .innerJoin(contacts, eq(contacts.id, activityLogs.contactId))
     .where(
       and(
-        eq(contacts.ownerId, ownerId),
         or(eq(activityLogs.type, "call"), eq(activityLogs.type, "text"))!,
         gte(activityLogs.createdAt, startOfDay),
         lt(activityLogs.createdAt, startOfTomorrow),
@@ -252,12 +243,11 @@ export async function getOverviewStats(ownerId: number) {
   const [pendingFollowUpsRow] = await db
     .select({ count: sql<number>`count(*)` })
     .from(contacts)
-    .where(and(eq(contacts.ownerId, ownerId), eq(contacts.status, "Follow-Up")));
+    .where(eq(contacts.status, "Follow-Up"));
 
   const byStatusRows = await db
     .select({ status: contacts.status, count: sql<number>`count(*)` })
     .from(contacts)
-    .where(eq(contacts.ownerId, ownerId))
     .groupBy(contacts.status);
 
   const byStatus: Record<string, number> = {

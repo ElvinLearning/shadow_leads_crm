@@ -11,12 +11,14 @@ import {
   getActivityForContact,
   getContactById,
   getOverviewStats,
+  getUserByOpenId,
   listContacts,
   logActivity,
   updateContact,
   type ContactSortField,
   type ContactStatus,
 } from "./db";
+import { ENV } from "./_core/env";
 
 const STATUS = ["New", "Contacted", "Follow-Up", "Closed"] as const;
 const STATUS_FILTER = ["All", ...STATUS] as const;
@@ -58,7 +60,7 @@ export const appRouter = router({
   }),
 
   stats: router({
-    overview: protectedProcedure.query(({ ctx }) => getOverviewStats(ctx.user.id)),
+    overview: protectedProcedure.query(() => getOverviewStats()),
   }),
 
   contacts: router({
@@ -73,9 +75,8 @@ export const appRouter = router({
           })
           .optional(),
       )
-      .query(({ ctx, input }) =>
+      .query(({ input }) =>
         listContacts({
-          ownerId: ctx.user.id,
           search: input?.search,
           status: input?.status,
           sortBy: input?.sortBy as ContactSortField | undefined,
@@ -85,8 +86,8 @@ export const appRouter = router({
 
     byId: protectedProcedure
       .input(z.object({ id: z.number().int().positive() }))
-      .query(async ({ ctx, input }) => {
-        const contact = await getContactById(input.id, ctx.user.id);
+      .query(async ({ input }) => {
+        const contact = await getContactById(input.id);
         if (!contact) throw new TRPCError({ code: "NOT_FOUND" });
         const activity = await getActivityForContact(contact.id);
         return { contact, activity };
@@ -119,14 +120,14 @@ export const appRouter = router({
       )
       .mutation(async ({ ctx, input }) => {
         const { id, ...values } = input;
-        const existing = await getContactById(id, ctx.user.id);
+        const existing = await getContactById(id);
         if (!existing) throw new TRPCError({ code: "NOT_FOUND" });
 
         const patch: Record<string, unknown> = {};
         for (const [k, v] of Object.entries(values)) {
           if (v !== undefined) patch[k] = v;
         }
-        await updateContact(id, ctx.user.id, patch);
+        await updateContact(id, patch);
 
         if (values.status && values.status !== existing.status) {
           await logActivity({
@@ -142,8 +143,8 @@ export const appRouter = router({
 
     delete: protectedProcedure
       .input(z.object({ id: z.number().int().positive() }))
-      .mutation(async ({ ctx, input }) => {
-        const ok = await deleteContact(input.id, ctx.user.id);
+      .mutation(async ({ input }) => {
+        const ok = await deleteContact(input.id);
         if (!ok) throw new TRPCError({ code: "NOT_FOUND" });
         return { success: true };
       }),
@@ -157,7 +158,7 @@ export const appRouter = router({
         }),
       )
       .mutation(async ({ ctx, input }) => {
-        const contact = await getContactById(input.contactId, ctx.user.id);
+        const contact = await getContactById(input.contactId);
         if (!contact) throw new TRPCError({ code: "NOT_FOUND" });
 
         await logActivity({
@@ -172,7 +173,7 @@ export const appRouter = router({
         if (input.type === "call" || input.type === "text") {
           const nextStatus =
             contact.status === "Closed" ? contact.status : "Contacted";
-          await updateContact(input.contactId, ctx.user.id, {
+          await updateContact(input.contactId, {
             lastContactedAt: new Date(),
             status: nextStatus as ContactStatus,
           });
@@ -221,6 +222,56 @@ export const appRouter = router({
           })),
         );
         return { inserted, skipped: input.rows.length - valid.length };
+      }),
+  }),
+
+  leads: router({
+    /**
+     * Public endpoint called by the cozydigital.org website lead capture form.
+     * Saves the lead under the app owner's account so it appears in the CRM.
+     */
+    capture: publicProcedure
+      .input(
+        z.object({
+          name: z.string().min(1).max(200),
+          email: z.string().email().max(320),
+          phone: z.string().max(40).optional(),
+          company: z.string().max(200).optional(),
+          howGettingClients: z.string().max(200).optional(),
+          onlinePresenceSatisfaction: z.string().max(200).optional(),
+          leadsPerMonth: z.string().max(200).optional(),
+        }),
+      )
+      .mutation(async ({ input }) => {
+        const owner = await getUserByOpenId(ENV.ownerOpenId);
+        if (!owner) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+
+        const qualLines = [
+          input.howGettingClients && `How getting clients: ${input.howGettingClients}`,
+          input.onlinePresenceSatisfaction && `Online presence satisfaction: ${input.onlinePresenceSatisfaction}`,
+          input.leadsPerMonth && `Leads/month: ${input.leadsPerMonth}`,
+        ].filter(Boolean);
+
+        const notes = `[Website lead]\n${qualLines.join("\n")}`;
+
+        const id = await createContact({
+          ownerId: owner.id,
+          name: input.name.trim(),
+          email: input.email.trim(),
+          phone: input.phone?.trim() || null,
+          company: input.company?.trim() || null,
+          notes,
+          status: "New",
+        });
+
+        await logActivity({
+          contactId: id,
+          actorId: owner.id,
+          type: "created",
+          detail: "Lead captured via cozydigital.org website form.",
+        });
+
+        return { success: true };
       }),
   }),
 });
