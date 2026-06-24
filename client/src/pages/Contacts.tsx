@@ -1,3 +1,4 @@
+import { useAuth } from "@/_core/hooks/useAuth";
 import { ContactFormDialog, ContactFormValue } from "@/components/ContactFormDialog";
 import DashboardLayout from "@/components/DashboardLayout";
 import { PageHeader } from "@/components/PageHeader";
@@ -39,6 +40,7 @@ import {
 } from "@/components/ui/table";
 import { useConfidential } from "@/contexts/ConfidentialContext";
 import { trpc } from "@/lib/trpc";
+import { INDUSTRIES } from "@shared/const";
 import { format } from "date-fns";
 import {
   ArrowDown,
@@ -71,8 +73,11 @@ export default function Contacts() {
 function ContactsInner() {
   const [, setLocation] = useLocation();
   const { unlocked } = useConfidential();
+  const { user } = useAuth();
+  const isAdmin = (user as any)?.role === "admin";
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<"All" | ContactStatus>("All");
+  const [industry, setIndustry] = useState<string>("All");
   const [sortBy, setSortBy] = useState<SortField>("createdAt");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
 
@@ -81,8 +86,14 @@ function ContactsInner() {
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
   const queryInput = useMemo(
-    () => ({ search, status, sortBy, sortDir }),
-    [search, status, sortBy, sortDir],
+    () => ({
+      search,
+      status,
+      sortBy,
+      sortDir,
+      industry: industry === "All" ? undefined : industry,
+    }),
+    [search, status, sortBy, sortDir, industry],
   );
   const { data, isLoading } = trpc.contacts.list.useQuery(queryInput);
   const utils = trpc.useUtils();
@@ -167,13 +178,19 @@ function ContactsInner() {
     <div className="bg-grain min-h-[calc(100dvh)]">
       <PageHeader
         eyebrow="Roster"
-        title="Contacts"
-        description="Search, organize, and reach out — every detail at your fingertips."
+        title={isAdmin ? "Contacts" : "My Leads"}
+        description={
+          isAdmin
+            ? "Search, organize, and reach out — every detail at your fingertips."
+            : "Your assigned leads. Call, text, and track every touchpoint."
+        }
         actions={
-          <Button size="sm" onClick={() => setCreateOpen(true)}>
-            <Plus className="h-4 w-4" />
-            New contact
-          </Button>
+          isAdmin ? (
+            <Button size="sm" onClick={() => setCreateOpen(true)}>
+              <Plus className="h-4 w-4" />
+              New contact
+            </Button>
+          ) : undefined
         }
       />
 
@@ -188,7 +205,22 @@ function ContactsInner() {
               className="pl-9 h-10"
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            {isAdmin && (
+              <Select value={industry} onValueChange={setIndustry}>
+                <SelectTrigger className="h-10 w-[200px]">
+                  <SelectValue placeholder="All industries" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="All">All industries</SelectItem>
+                  {INDUSTRIES.map((ind) => (
+                    <SelectItem key={ind} value={ind}>
+                      {ind}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
             <Select
               value={status}
               onValueChange={(v) => setStatus(v as "All" | ContactStatus)}
@@ -224,6 +256,9 @@ function ContactsInner() {
                 <TableHead className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
                   Email
                 </TableHead>
+                <TableHead className="text-xs uppercase tracking-wider text-muted-foreground font-medium hidden lg:table-cell">
+                  Industry
+                </TableHead>
                 <SortableHead
                   label="Status"
                   active={sortBy === "status"}
@@ -244,32 +279,37 @@ function ContactsInner() {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
+                  <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
                     Loading…
                   </TableCell>
                 </TableRow>
               ) : !data || data.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-16">
+                  <TableCell colSpan={7} className="text-center py-16">
                     <div className="space-y-3 max-w-sm mx-auto">
-                      <p className="font-display text-xl">No contacts yet.</p>
-                      <p className="text-sm text-muted-foreground">
-                        Add your first lead, or import a CSV to populate your
-                        workspace.
+                      <p className="font-display text-xl">
+                        {isAdmin ? "No contacts yet." : "No leads assigned yet."}
                       </p>
-                      <div className="flex justify-center gap-2 pt-2">
-                        <Button size="sm" onClick={() => setCreateOpen(true)}>
-                          <Plus className="h-4 w-4" />
-                          New contact
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setLocation("/import")}
-                        >
-                          Import CSV
-                        </Button>
-                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        {isAdmin
+                          ? "Add your first lead, or import a CSV to populate your workspace."
+                          : "Your manager will assign leads to you. Check back soon."}
+                      </p>
+                      {isAdmin && (
+                        <div className="flex justify-center gap-2 pt-2">
+                          <Button size="sm" onClick={() => setCreateOpen(true)}>
+                            <Plus className="h-4 w-4" />
+                            New contact
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setLocation("/import")}
+                          >
+                            Import CSV
+                          </Button>
+                        </div>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -298,6 +338,15 @@ function ContactsInner() {
                     </TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()} className="text-sm">
                       <RevealField type="email" value={c.email} inline />
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell">
+                      {c.industry ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-secondary text-secondary-foreground border border-border/60">
+                          {c.industry}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
                     </TableCell>
                     <TableCell>
                       <StatusPill status={c.status} />
@@ -365,20 +414,26 @@ function ContactsInner() {
                                   company: c.company,
                                   notes: c.notes,
                                   status: c.status,
+                                  industry: (c as any).industry ?? null,
+                                  assignedInternId: (c as any).assignedInternId ?? null,
                                 })
                               }
                             >
                               <Pencil className="h-4 w-4" />
                               Edit
                             </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              className="text-destructive focus:text-destructive"
-                              onClick={() => setDeleteId(c.id)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                              Delete
-                            </DropdownMenuItem>
+                            {isAdmin && (
+                              <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  className="text-destructive focus:text-destructive"
+                                  onClick={() => setDeleteId(c.id)}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                  Delete
+                                </DropdownMenuItem>
+                              </>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </div>

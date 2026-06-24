@@ -21,16 +21,22 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, PanelLeft, Upload, Users } from "lucide-react";
+import { LayoutDashboard, LogOut, PanelLeft, Upload, UserCog, Users } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from "./DashboardLayoutSkeleton";
 import { Button } from "./ui/button";
 
-const menuItems = [
+const adminMenuItems = [
   { icon: LayoutDashboard, label: "Overview", path: "/" },
   { icon: Users, label: "Contacts", path: "/contacts" },
   { icon: Upload, label: "Import", path: "/import" },
+  { icon: UserCog, label: "Interns", path: "/admin/interns" },
+];
+
+const internMenuItems = [
+  { icon: LayoutDashboard, label: "Overview", path: "/" },
+  { icon: Users, label: "My Leads", path: "/contacts" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
@@ -47,11 +53,21 @@ export default function DashboardLayout({
     const saved = localStorage.getItem(SIDEBAR_WIDTH_KEY);
     return saved ? parseInt(saved, 10) : DEFAULT_WIDTH;
   });
+  const [, setLocation] = useLocation();
   const { loading, user } = useAuth();
 
   useEffect(() => {
     localStorage.setItem(SIDEBAR_WIDTH_KEY, sidebarWidth.toString());
   }, [sidebarWidth]);
+
+  // Redirect interns who haven't changed their temp password yet
+  useEffect(() => {
+    if (user && (user as any).isIntern && (user as any).mustChangePassword) {
+      if (!window.location.pathname.startsWith("/intern/change-password")) {
+        setLocation("/intern/change-password");
+      }
+    }
+  }, [user, setLocation]);
 
   if (loading) {
     return <DashboardLayoutSkeleton />;
@@ -74,13 +90,19 @@ export default function DashboardLayout({
             </p>
           </div>
           <Button
-            onClick={() => {
-              window.location.href = getLoginUrl();
-            }}
+            onClick={() => { window.location.href = getLoginUrl(); }}
             size="lg"
             className="w-full"
           >
             Sign in
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setLocation("/intern-login")}
+            className="text-muted-foreground"
+          >
+            Intern sign in
           </Button>
         </div>
       </div>
@@ -117,6 +139,8 @@ function DashboardLayoutContent({
   const isCollapsed = state === "collapsed";
   const [isResizing, setIsResizing] = useState(false);
   const sidebarRef = useRef<HTMLDivElement>(null);
+  const isIntern = (user as any)?.isIntern === true;
+  const menuItems = isIntern ? internMenuItems : adminMenuItems;
   const activeMenuItem = menuItems.find((item) =>
     item.path === "/" ? location === "/" : location.startsWith(item.path),
   );

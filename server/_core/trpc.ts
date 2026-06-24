@@ -43,3 +43,20 @@ export const adminProcedure = t.procedure.use(
     });
   }),
 );
+
+export const internProcedure = t.procedure.use(
+  t.middleware(async opts => {
+    const { ctx, next } = opts;
+
+    if (!ctx.intern) {
+      throw new TRPCError({ code: "FORBIDDEN", message: "Intern access required" });
+    }
+
+    return next({
+      ctx: {
+        ...ctx,
+        intern: ctx.intern,
+      },
+    });
+  }),
+);

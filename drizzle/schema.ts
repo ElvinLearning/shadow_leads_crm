@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, tinyint } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -31,6 +31,8 @@ export const contacts = mysqlTable("contacts", {
   company: varchar("company", { length: 200 }),
   notes: text("notes"),
   status: mysqlEnum("status", ["New", "Contacted", "Follow-Up", "Closed"]).default("New").notNull(),
+  industry: varchar("industry", { length: 100 }),
+  assignedInternId: int("assignedInternId"),
   lastContactedAt: timestamp("lastContactedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -53,3 +55,24 @@ export const activityLogs = mysqlTable("activity_logs", {
 
 export type ActivityLog = typeof activityLogs.$inferSelect;
 export type InsertActivityLog = typeof activityLogs.$inferInsert;
+
+/**
+ * Intern accounts — email+password login, scoped to assigned industries.
+ * mustChangePassword=1 forces a password reset on first login.
+ * assignedIndustries and languages are stored as JSON arrays.
+ */
+export const interns = mysqlTable("interns", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 200 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
+  passwordHash: varchar("passwordHash", { length: 300 }).notNull(),
+  mustChangePassword: tinyint("mustChangePassword").default(1).notNull(),
+  assignedIndustries: text("assignedIndustries"),
+  languages: text("languages"),
+  isActive: tinyint("isActive").default(1).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Intern = typeof interns.$inferSelect;
+export type InsertIntern = typeof interns.$inferInsert;

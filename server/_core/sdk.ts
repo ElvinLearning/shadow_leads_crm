@@ -19,7 +19,8 @@ const isNonEmptyString = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0;
 
 export type SessionPayload = {
-  openId: string;
+  openId?: string;
+  internId?: number;
   appId: string;
   name: string;
 };
@@ -187,19 +188,26 @@ class SDKServer {
     const expirationSeconds = Math.floor((issuedAt + expiresInMs) / 1000);
     const secretKey = this.getSessionSecret();
 
-    return new SignJWT({
-      openId: payload.openId,
+    const claims: Record<string, unknown> = {
       appId: payload.appId,
       name: payload.name,
-    })
+    };
+    if (payload.openId !== undefined) claims.openId = payload.openId;
+    if (payload.internId !== undefined) claims.internId = payload.internId;
+
+    return new SignJWT(claims)
       .setProtectedHeader({ alg: "HS256", typ: "JWT" })
       .setExpirationTime(expirationSeconds)
       .sign(secretKey);
   }
 
+  async signInternSession(internId: number, name: string): Promise<string> {
+    return this.signSession({ internId, appId: ENV.appId, name });
+  }
+
   async verifySession(
     cookieValue: string | undefined | null
-  ): Promise<{ openId: string; appId: string; name: string } | null> {
+  ): Promise<{ openId?: string; internId?: number; appId: string; name: string } | null> {
     if (!cookieValue) {
       console.warn("[Auth] Missing session cookie");
       return null;
@@ -210,22 +218,23 @@ class SDKServer {
       const { payload } = await jwtVerify(cookieValue, secretKey, {
         algorithms: ["HS256"],
       });
-      const { openId, appId, name } = payload as Record<string, unknown>;
+      const { openId, internId, appId, name } = payload as Record<string, unknown>;
 
-      if (
-        !isNonEmptyString(openId) ||
-        !isNonEmptyString(appId) ||
-        !isNonEmptyString(name)
-      ) {
+      if (!isNonEmptyString(appId) || !isNonEmptyString(name)) {
         console.warn("[Auth] Session payload missing required fields");
         return null;
       }
 
-      return {
-        openId,
-        appId,
-        name,
-      };
+      if (typeof internId === "number") {
+        return { internId, appId, name };
+      }
+
+      if (isNonEmptyString(openId)) {
+        return { openId, appId, name };
+      }
+
+      console.warn("[Auth] Session has neither openId nor internId");
+      return null;
     } catch (error) {
       console.warn("[Auth] Session verification failed", String(error));
       return null;
@@ -257,7 +266,6 @@ class SDKServer {
   }
 
   async authenticateRequest(req: Request): Promise<AuthenticatedUser> {
-    // Regular authentication flow
     const cookies = this.parseCookies(req.headers.cookie);
     const sessionCookie = cookies.get(COOKIE_NAME);
     const session = await this.verifySession(sessionCookie);
@@ -266,7 +274,18 @@ class SDKServer {
       throw ForbiddenError("Invalid session cookie");
     }
 
-    if (session.openId.startsWith(CRON_OPEN_ID_PREFIX)) {
+    // Intern session — password-based auth, not Manus OAuth
+    if (session.internId !== undefined) {
+      const intern = await db.getInternById(session.internId);
+      if (!intern || !intern.isActive) {
+        throw ForbiddenError("Intern account not found or inactive");
+      }
+      return buildInternUser(intern);
+    }
+
+    const openId = session.openId!;
+
+    if (openId.startsWith(CRON_OPEN_ID_PREFIX)) {
       const userInfo = await this.getUserInfoWithJwt(sessionCookie ?? "");
       const taskUid = userInfo.taskUid ?? null;
       if (!taskUid) {
@@ -275,11 +294,9 @@ class SDKServer {
       return buildCronUser(userInfo);
     }
 
-    const sessionUserId = session.openId;
     const signedInAt = new Date();
-    let user = await db.getUserByOpenId(sessionUserId);
+    let user = await db.getUserByOpenId(openId);
 
-    // If user not in DB, sync from OAuth server automatically
     if (!user) {
       try {
         const userInfo = await this.getUserInfoWithJwt(sessionCookie ?? "");
@@ -312,11 +329,28 @@ class SDKServer {
 
 const CRON_OPEN_ID_PREFIX = "cron_";
 
-/** Result of `sdk.authenticateRequest`. Cron callbacks set `isCron=true` and `taskUid`; see `references/periodic-updates.md`. */
+/** Result of `sdk.authenticateRequest`. Cron callbacks set `isCron=true`; intern logins set `internId`. */
 export type AuthenticatedUser = User & {
   taskUid?: string;
   isCron?: boolean;
+  internId?: number;
 };
+
+function buildInternUser(intern: import("../../drizzle/schema").Intern): AuthenticatedUser {
+  const now = new Date();
+  return {
+    id: intern.id,
+    openId: `intern_${intern.id}`,
+    name: intern.name,
+    email: intern.email,
+    loginMethod: "intern",
+    role: "user",
+    createdAt: intern.createdAt,
+    updatedAt: intern.updatedAt,
+    lastSignedIn: now,
+    internId: intern.id,
+  } as AuthenticatedUser;
+}
 
 function buildCronUser(
   userInfo: GetUserInfoWithJwtResponse

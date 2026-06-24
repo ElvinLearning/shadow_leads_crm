@@ -18,7 +18,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
+import { INDUSTRIES } from "@shared/const";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -30,6 +32,8 @@ export type ContactFormValue = {
   company?: string | null;
   notes?: string | null;
   status: ContactStatus;
+  industry?: string | null;
+  assignedInternId?: number | null;
 };
 
 type Props = {
@@ -46,11 +50,18 @@ const empty: ContactFormValue = {
   company: "",
   notes: "",
   status: "New",
+  industry: null,
+  assignedInternId: null,
 };
 
 export function ContactFormDialog({ open, onOpenChange, initial, mode }: Props) {
   const utils = trpc.useUtils();
+  const { user } = useAuth();
+  const isAdmin = (user as any)?.role === "admin";
   const [form, setForm] = useState<ContactFormValue>(empty);
+  const { data: interns = [] } = trpc.interns.list.useQuery(undefined, {
+    enabled: isAdmin,
+  });
   const [errors, setErrors] = useState<Partial<Record<keyof ContactFormValue, string>>>({});
 
   useEffect(() => {
@@ -100,6 +111,8 @@ export function ContactFormDialog({ open, onOpenChange, initial, mode }: Props) 
       company: form.company?.trim() || null,
       notes: form.notes?.trim() || null,
       status: form.status,
+      industry: form.industry || null,
+      assignedInternId: form.assignedInternId || null,
     };
 
     if (mode === "create") {
@@ -196,6 +209,61 @@ export function ContactFormDialog({ open, onOpenChange, initial, mode }: Props) 
                 }
               />
             </div>
+            {isAdmin && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Field
+                  label="Industry"
+                  input={
+                    <Select
+                      value={form.industry ?? "__none__"}
+                      onValueChange={(v) =>
+                        setForm({ ...form, industry: v === "__none__" ? null : v })
+                      }
+                    >
+                      <SelectTrigger className="h-10 w-full">
+                        <SelectValue placeholder="Select industry" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="__none__">— None —</SelectItem>
+                        {INDUSTRIES.map((ind) => (
+                          <SelectItem key={ind} value={ind}>
+                            {ind}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  }
+                />
+                <Field
+                  label="Assign to intern"
+                  input={
+                    <Select
+                      value={form.assignedInternId?.toString() ?? "__none__"}
+                      onValueChange={(v) =>
+                        setForm({
+                          ...form,
+                          assignedInternId: v === "__none__" ? null : Number(v),
+                        })
+                      }
+                    >
+                      <SelectTrigger className="h-10 w-full">
+                        <SelectValue placeholder="Unassigned" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="__none__">— Unassigned —</SelectItem>
+                        {interns
+                          .filter((i) => i.isActive)
+                          .map((i) => (
+                            <SelectItem key={i.id} value={i.id.toString()}>
+                              {i.name}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  }
+                />
+              </div>
+            )}
             <Field
               label="Notes"
               input={

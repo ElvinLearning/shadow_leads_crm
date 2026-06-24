@@ -5,8 +5,11 @@ import {
   users,
   contacts,
   activityLogs,
+  interns,
   InsertContact,
   InsertActivityLog,
+  InsertIntern,
+  Intern,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -87,6 +90,45 @@ export async function getUserByOpenId(openId: string) {
 }
 
 // ==========================================================================
+// Interns
+// ==========================================================================
+
+export async function createIntern(values: InsertIntern): Promise<number> {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  const result = await db.insert(interns).values(values);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const insertId = (result as any)[0]?.insertId ?? (result as any).insertId;
+  return Number(insertId);
+}
+
+export async function getInternByEmail(email: string): Promise<Intern | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  const rows = await db.select().from(interns).where(eq(interns.email, email)).limit(1);
+  return rows[0];
+}
+
+export async function getInternById(id: number): Promise<Intern | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  const rows = await db.select().from(interns).where(eq(interns.id, id)).limit(1);
+  return rows[0];
+}
+
+export async function listInterns(): Promise<Intern[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(interns).orderBy(asc(interns.name));
+}
+
+export async function updateIntern(id: number, values: Partial<InsertIntern>): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  await db.update(interns).set(values).where(eq(interns.id, id));
+}
+
+// ==========================================================================
 // Contacts
 // ==========================================================================
 
@@ -98,6 +140,8 @@ export async function listContacts(params: {
   status?: ContactStatus | "All";
   sortBy?: ContactSortField;
   sortDir?: "asc" | "desc";
+  industry?: string;
+  assignedInternId?: number | null;
 }) {
   const db = await getDb();
   if (!db) return [];
@@ -116,6 +160,12 @@ export async function listContacts(params: {
   }
   if (params.status && params.status !== "All") {
     conds.push(eq(contacts.status, params.status));
+  }
+  if (params.industry) {
+    conds.push(eq(contacts.industry, params.industry));
+  }
+  if (params.assignedInternId !== undefined && params.assignedInternId !== null) {
+    conds.push(eq(contacts.assignedInternId, params.assignedInternId));
   }
 
   const sortBy = params.sortBy ?? "createdAt";
