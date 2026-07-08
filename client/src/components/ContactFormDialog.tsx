@@ -20,6 +20,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
+import { normalizeHandle } from "@/lib/outreach";
 import { INDUSTRIES } from "@shared/const";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -29,6 +30,7 @@ export type ContactFormValue = {
   name: string;
   phone?: string | null;
   email?: string | null;
+  instagram?: string | null;
   company?: string | null;
   notes?: string | null;
   status: ContactStatus;
@@ -47,6 +49,7 @@ const empty: ContactFormValue = {
   name: "",
   phone: "",
   email: "",
+  instagram: "",
   company: "",
   notes: "",
   status: "New",
@@ -108,6 +111,7 @@ export function ContactFormDialog({ open, onOpenChange, initial, mode }: Props) 
       name: form.name.trim(),
       phone: form.phone?.trim() || null,
       email: form.email?.trim() || null,
+      instagram: normalizeHandle(form.instagram) || null,
       company: form.company?.trim() || null,
       notes: form.notes?.trim() || null,
       status: form.status,
@@ -152,12 +156,12 @@ export function ContactFormDialog({ open, onOpenChange, initial, mode }: Props) 
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field
-                label="Phone"
+                label="Instagram"
                 input={
                   <Input
-                    value={form.phone ?? ""}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    placeholder="+1 555 123 4567"
+                    value={form.instagram ?? ""}
+                    onChange={(e) => setForm({ ...form, instagram: e.target.value })}
+                    placeholder="@handle or profile URL"
                     className="h-10"
                   />
                 }
@@ -188,6 +192,19 @@ export function ContactFormDialog({ open, onOpenChange, initial, mode }: Props) 
                   />
                 }
               />
+              <Field
+                label="Phone (optional)"
+                input={
+                  <Input
+                    value={form.phone ?? ""}
+                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                    placeholder="+1 555 123 4567"
+                    className="h-10"
+                  />
+                }
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field
                 label="Status"
                 input={

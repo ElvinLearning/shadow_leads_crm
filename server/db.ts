@@ -154,6 +154,7 @@ export async function listContacts(params: {
         like(contacts.name, q),
         like(contacts.email, q),
         like(contacts.phone, q),
+        like(contacts.instagram, q),
         like(contacts.company, q),
       )!,
     );

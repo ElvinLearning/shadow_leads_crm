@@ -31,17 +31,30 @@ import {
   Building2,
   CheckCircle2,
   Clock,
+  Copy,
+  Instagram,
   Lock,
   Mail,
   MessageSquareText,
   Pencil,
   Phone,
   PlusCircle,
+  Send,
   Sparkles,
   StickyNote,
   Trash2,
 } from "lucide-react";
 import { ConfidentialGate } from "@/components/ConfidentialGate";
+import {
+  dmUrl,
+  emailSubject,
+  firstDm,
+  followUpDm,
+  normalizeHandle,
+  Offer,
+  OFFER_LABEL,
+  profileUrl,
+} from "@/lib/outreach";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useLocation, useRoute } from "wouter";
@@ -70,6 +83,7 @@ function ContactDetailInner() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
   const [note, setNote] = useState("");
+  const [offer, setOffer] = useState<Offer>("website");
 
   const updateMutation = trpc.contacts.update.useMutation({
     onSuccess: () => {
@@ -119,33 +133,57 @@ function ContactDetailInner() {
   const c = data.contact;
   const activity = data.activity;
 
-  const handleCall = () => {
-    if (!unlocked) {
-      setGateOpen(true);
-      return;
+  const handle = normalizeHandle(c.instagram);
+  const igDm = dmUrl(c.instagram);
+  const igProfile = profileUrl(c.instagram);
+
+  const copyDm = async (kind: "first" | "follow") => {
+    const msg =
+      kind === "first"
+        ? firstDm(offer, { name: c.name, company: c.company })
+        : followUpDm(offer, { name: c.name, company: c.company });
+    try {
+      await navigator.clipboard.writeText(msg);
+      toast.success(
+        `${kind === "first" ? "First" : "Follow-up"} DM copied — paste it in the chat`,
+      );
+    } catch {
+      toast.error("Couldn't copy. Long-press to copy manually.");
     }
-    if (!c.phone) {
-      toast.error("No phone number on file");
-      return;
-    }
-    logMutation.mutate({ contactId: c.id, type: "call", detail: "Outbound call initiated." });
-    window.location.href = `tel:${c.phone.replace(/\s+/g, "")}`;
   };
 
-  const handleText = () => {
+  const handleDm = async () => {
+    if (!igDm) {
+      toast.error("No Instagram handle on file");
+      return;
+    }
+    // Instagram can't pre-fill DM text, so copy the message for pasting.
+    await copyDm("first");
+    logMutation.mutate({
+      contactId: c.id,
+      type: "dm",
+      detail: `Opened Instagram DM (${OFFER_LABEL[offer]}). First message copied to clipboard.`,
+    });
+    window.open(igDm, "_blank", "noopener,noreferrer");
+  };
+
+  const handleEmail = () => {
     if (!unlocked) {
       setGateOpen(true);
       return;
     }
-    if (!c.phone) {
-      toast.error("No phone number on file");
+    if (!c.email) {
+      toast.error("No email on file");
       return;
     }
-    const body = encodeURIComponent(
-      `Hi ${c.name.split(" ")[0]}, this is a quick note from our team. Do you have a moment to chat?`,
-    );
-    logMutation.mutate({ contactId: c.id, type: "text", detail: "Outbound SMS opened." });
-    window.location.href = `sms:${c.phone.replace(/\s+/g, "")}?body=${body}`;
+    const subject = encodeURIComponent(emailSubject(offer, c.company));
+    const body = encodeURIComponent(firstDm(offer, { name: c.name, company: c.company }));
+    logMutation.mutate({
+      contactId: c.id,
+      type: "email",
+      detail: `Outbound email opened (${OFFER_LABEL[offer]}).`,
+    });
+    window.location.href = `mailto:${c.email}?subject=${subject}&body=${body}`;
   };
 
   const initial: ContactFormValue = {
@@ -153,6 +191,7 @@ function ContactDetailInner() {
     name: c.name,
     phone: c.phone,
     email: c.email,
+    instagram: c.instagram,
     company: c.company,
     notes: c.notes,
     status: c.status,
@@ -212,9 +251,22 @@ function ContactDetailInner() {
             </div>
             <CardContent className="p-6 space-y-4">
               <DetailRow
-                icon={<Phone className="h-4 w-4" />}
-                label="Phone"
-                value={<RevealField type="phone" value={c.phone} />}
+                icon={<Instagram className="h-4 w-4" />}
+                label="Instagram"
+                value={
+                  handle && igProfile ? (
+                    <a
+                      href={igProfile}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-foreground hover:underline underline-offset-2"
+                    >
+                      @{handle}
+                    </a>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  )
+                }
               />
               <DetailRow
                 icon={<Mail className="h-4 w-4" />}
@@ -229,6 +281,11 @@ function ContactDetailInner() {
                     {c.company ?? "—"}
                   </span>
                 }
+              />
+              <DetailRow
+                icon={<Phone className="h-4 w-4" />}
+                label="Phone (optional)"
+                value={<RevealField type="phone" value={c.phone} />}
               />
               <DetailRow
                 icon={<Clock className="h-4 w-4" />}
@@ -246,35 +303,80 @@ function ContactDetailInner() {
                 }
               />
 
-              <div className="pt-2 grid grid-cols-2 gap-2">
-                <Button
-                  className="h-10"
-                  onClick={handleCall}
-                  disabled={!c.phone}
-                  title={
-                    !c.phone
-                      ? "No phone on file"
-                      : unlocked
-                        ? "Call now"
-                        : "Reveal to call"
-                  }
-                >
-                  {unlocked ? (
-                    <Phone className="h-4 w-4" />
-                  ) : (
-                    <Lock className="h-4 w-4" />
-                  )}
-                  Call
-                </Button>
-                <Button
-                  variant="outline"
-                  className="h-10"
-                  onClick={handleText}
-                  disabled={!c.phone}
-                >
-                  <MessageSquareText className="h-4 w-4" />
-                  Text
-                </Button>
+              {/* Outreach: pick the offer, then DM or email with the matching script */}
+              <div className="pt-2 space-y-3">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground font-medium mb-1.5">
+                    Pitch
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(["website", "aiAcademy"] as Offer[]).map((o) => (
+                      <Button
+                        key={o}
+                        type="button"
+                        size="sm"
+                        variant={offer === o ? "default" : "outline"}
+                        className="h-9 text-xs"
+                        onClick={() => setOffer(o)}
+                      >
+                        {OFFER_LABEL[o]}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    className="h-10"
+                    onClick={handleDm}
+                    disabled={!igDm}
+                    title={igDm ? "Copy first DM & open Instagram" : "No Instagram handle on file"}
+                  >
+                    <Instagram className="h-4 w-4" />
+                    DM
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="h-10"
+                    onClick={handleEmail}
+                    disabled={!c.email}
+                    title={
+                      !c.email ? "No email on file" : unlocked ? "Email now" : "Reveal to email"
+                    }
+                  >
+                    {unlocked ? (
+                      <Mail className="h-4 w-4" />
+                    ) : (
+                      <Lock className="h-4 w-4" />
+                    )}
+                    Email
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 text-xs"
+                    onClick={() => copyDm("first")}
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                    First DM
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 text-xs"
+                    onClick={() => copyDm("follow")}
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    Follow-up
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Instagram can't pre-fill messages — “DM” copies the first
+                  script to your clipboard and opens the chat so you can paste it.
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -375,14 +477,14 @@ function ContactDetailInner() {
                 Activity log
               </CardTitle>
               <p className="text-sm text-muted-foreground mt-1">
-                Calls, texts, notes, and stage changes — in order.
+                DMs, emails, notes, and stage changes — in order.
               </p>
             </CardHeader>
             <CardContent>
               {activity.length === 0 ? (
                 <div className="rounded-lg border border-dashed py-10 text-center">
                   <p className="text-sm text-muted-foreground">
-                    No activity yet. Make a call, send a text, or save a note.
+                    No activity yet. Send a DM, send an email, or save a note.
                   </p>
                 </div>
               ) : (
@@ -481,6 +583,10 @@ function iconForType(t: string) {
       return <Phone className="h-3 w-3" />;
     case "text":
       return <MessageSquareText className="h-3 w-3" />;
+    case "dm":
+      return <Instagram className="h-3 w-3" />;
+    case "email":
+      return <Mail className="h-3 w-3" />;
     case "note":
       return <StickyNote className="h-3 w-3" />;
     case "status_change":
@@ -496,6 +602,10 @@ function labelForType(t: string) {
       return "Call";
     case "text":
       return "Text message";
+    case "dm":
+      return "Instagram DM";
+    case "email":
+      return "Email";
     case "note":
       return "Note";
     case "status_change":
@@ -513,6 +623,10 @@ function dotColor(t: string) {
       return "text-emerald-600";
     case "text":
       return "text-sky-600";
+    case "dm":
+      return "text-fuchsia-600";
+    case "email":
+      return "text-indigo-600";
     case "note":
       return "text-amber-600";
     case "status_change":

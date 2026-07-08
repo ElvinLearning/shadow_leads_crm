@@ -28,6 +28,9 @@ export const contacts = mysqlTable("contacts", {
   name: varchar("name", { length: 200 }).notNull(),
   phone: varchar("phone", { length: 40 }),
   email: varchar("email", { length: 320 }),
+  // Instagram handle (stored without the leading @). Primary outreach channel
+  // now that the team leads with DMs and email rather than cold calls.
+  instagram: varchar("instagram", { length: 100 }),
   company: varchar("company", { length: 200 }),
   notes: text("notes"),
   status: mysqlEnum("status", ["New", "Contacted", "Follow-Up", "Closed"]).default("New").notNull(),
@@ -48,7 +51,7 @@ export const activityLogs = mysqlTable("activity_logs", {
   id: int("id").autoincrement().primaryKey(),
   contactId: int("contactId").notNull(),
   actorId: int("actorId").notNull(),
-  type: mysqlEnum("type", ["call", "text", "note", "status_change", "created"]).notNull(),
+  type: mysqlEnum("type", ["call", "text", "dm", "email", "note", "status_change", "created"]).notNull(),
   detail: text("detail"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });

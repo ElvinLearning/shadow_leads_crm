@@ -14,6 +14,7 @@ type Row = {
   name: string;
   phone?: string;
   email?: string;
+  instagram?: string;
   company?: string;
   notes?: string;
   status?: ContactStatus;
@@ -80,8 +81,9 @@ function ImportInner() {
             <p className="text-sm text-muted-foreground mt-1">
               Drop a file or paste CSV text. Required column:{" "}
               <code className="text-xs">name</code>. Optional:{" "}
-              <code className="text-xs">phone</code>,{" "}
+              <code className="text-xs">instagram</code>,{" "}
               <code className="text-xs">email</code>,{" "}
+              <code className="text-xs">phone</code>,{" "}
               <code className="text-xs">company</code>,{" "}
               <code className="text-xs">notes</code>,{" "}
               <code className="text-xs">status</code>.
@@ -123,7 +125,7 @@ function ImportInner() {
                 rows={10}
                 value={raw}
                 onChange={(e) => setRaw(e.target.value)}
-                placeholder={`name,phone,email,company,status\nJane Doe,+1 555 123 4567,jane@acme.com,Acme,New`}
+                placeholder={`name,instagram,email,company,status\nJane Doe,@janedoe,jane@acme.com,Acme,New`}
                 className="font-mono text-xs"
               />
             </div>
@@ -133,7 +135,7 @@ function ImportInner() {
               size="sm"
               onClick={() =>
                 setRaw(
-                  `name,phone,email,company,notes,status\nJane Doe,+15551234567,jane@acme.com,Acme,Met at conference,New\nJohn Smith,+15559876543,john@globex.com,Globex,Interested in Q4,Follow-Up`,
+                  `name,instagram,email,company,notes,status\nJane Doe,@janedoe,jane@acme.com,Acme,Handmade candles on Etsy,New\nJohn Smith,@johnskincare,john@globex.com,Globex,Skincare via IG DMs,Follow-Up`,
                 )
               }
             >
@@ -169,7 +171,7 @@ function ImportInner() {
                           Name
                         </th>
                         <th className="text-left px-3 py-2 text-xs uppercase tracking-wider font-medium text-muted-foreground">
-                          Phone
+                          Instagram
                         </th>
                         <th className="text-left px-3 py-2 text-xs uppercase tracking-wider font-medium text-muted-foreground">
                           Email
@@ -186,7 +188,7 @@ function ImportInner() {
                       {parsed.rows.slice(0, 50).map((r, i) => (
                         <tr key={i} className="border-t">
                           <td className="px-3 py-2 font-medium">{r.name}</td>
-                          <td className="px-3 py-2 tabular-nums">{r.phone ?? "—"}</td>
+                          <td className="px-3 py-2">{r.instagram ?? "—"}</td>
                           <td className="px-3 py-2">{r.email ?? "—"}</td>
                           <td className="px-3 py-2">{r.company ?? "—"}</td>
                           <td className="px-3 py-2">
@@ -245,6 +247,11 @@ function parseCsv(text: string): { rows: Row[]; invalid: number } {
     tel: "phone",
     email: "email",
     emailaddress: "email",
+    instagram: "instagram",
+    ig: "instagram",
+    handle: "instagram",
+    ighandle: "instagram",
+    instagramhandle: "instagram",
     company: "company",
     organization: "company",
     org: "company",

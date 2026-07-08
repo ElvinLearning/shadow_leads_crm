@@ -8,9 +8,12 @@ type ContactRow = {
   name: string;
   phone: string | null;
   email: string | null;
+  instagram: string | null;
   company: string | null;
   notes: string | null;
   status: "New" | "Contacted" | "Follow-Up" | "Closed";
+  industry: string | null;
+  assignedInternId: number | null;
   lastContactedAt: Date | null;
   createdAt: Date;
 };
@@ -35,12 +38,17 @@ vi.mock("./db", () => {
   return {
     upsertUser: vi.fn(),
     getUserByOpenId: vi.fn(),
-    listContacts: vi.fn(async ({ ownerId, search, status, sortBy, sortDir }: any) => {
-      let rows = state.contacts.filter((c) => c.ownerId === ownerId);
+    listContacts: vi.fn(async ({ search, status, sortBy, sortDir, assignedInternId }: any) => {
+      // Mirrors the real db.listContacts: no ownerId scoping; interns are
+      // narrowed to their assigned leads.
+      let rows = state.contacts.slice();
+      if (assignedInternId != null) {
+        rows = rows.filter((c) => c.assignedInternId === assignedInternId);
+      }
       if (search) {
         const q = search.toLowerCase();
         rows = rows.filter((c) =>
-          [c.name, c.email, c.phone, c.company]
+          [c.name, c.email, c.phone, c.instagram, c.company]
             .filter(Boolean)
             .some((v) => v!.toLowerCase().includes(q)),
         );
@@ -58,8 +66,8 @@ vi.mock("./db", () => {
       });
       return rows;
     }),
-    getContactById: vi.fn(async (id: number, ownerId: number) => {
-      const row = state.contacts.find((c) => c.id === id && c.ownerId === ownerId);
+    getContactById: vi.fn(async (id: number) => {
+      const row = state.contacts.find((c) => c.id === id);
       return row ? { ...row } : undefined;
     }),
     createContact: vi.fn(async (values: Omit<ContactRow, "id" | "createdAt" | "lastContactedAt"> & Partial<ContactRow>) => {
@@ -70,20 +78,23 @@ vi.mock("./db", () => {
         name: values.name,
         phone: values.phone ?? null,
         email: values.email ?? null,
+        instagram: values.instagram ?? null,
         company: values.company ?? null,
         notes: values.notes ?? null,
         status: (values.status ?? "New") as ContactRow["status"],
+        industry: values.industry ?? null,
+        assignedInternId: values.assignedInternId ?? null,
         lastContactedAt: values.lastContactedAt ?? null,
         createdAt: new Date(),
       });
       return id;
     }),
-    updateContact: vi.fn(async (id: number, ownerId: number, patch: Partial<ContactRow>) => {
-      const c = state.contacts.find((c) => c.id === id && c.ownerId === ownerId);
+    updateContact: vi.fn(async (id: number, patch: Partial<ContactRow>) => {
+      const c = state.contacts.find((c) => c.id === id);
       if (c) Object.assign(c, patch);
     }),
-    deleteContact: vi.fn(async (id: number, ownerId: number) => {
-      const idx = state.contacts.findIndex((c) => c.id === id && c.ownerId === ownerId);
+    deleteContact: vi.fn(async (id: number) => {
+      const idx = state.contacts.findIndex((c) => c.id === id);
       if (idx === -1) return false;
       state.contacts.splice(idx, 1);
       state.activity = state.activity.filter((a) => a.contactId !== id);
@@ -97,9 +108,12 @@ vi.mock("./db", () => {
           name: r.name,
           phone: r.phone ?? null,
           email: r.email ?? null,
+          instagram: r.instagram ?? null,
           company: r.company ?? null,
           notes: r.notes ?? null,
           status: (r.status ?? "New") as ContactRow["status"],
+          industry: r.industry ?? null,
+          assignedInternId: r.assignedInternId ?? null,
           lastContactedAt: null,
           createdAt: new Date(),
         });

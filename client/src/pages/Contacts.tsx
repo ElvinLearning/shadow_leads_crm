@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/table";
 import { useConfidential } from "@/contexts/ConfidentialContext";
 import { trpc } from "@/lib/trpc";
+import { dmUrl, firstDm, normalizeHandle, profileUrl } from "@/lib/outreach";
 import { INDUSTRIES } from "@shared/const";
 import { format } from "date-fns";
 import {
@@ -47,11 +48,11 @@ import {
   ArrowUp,
   ArrowUpRight,
   ChevronsUpDown,
+  Instagram,
   Lock,
-  MessageSquareText,
+  Mail,
   MoreHorizontal,
   Pencil,
-  Phone,
   Plus,
   Search,
   Trash2,
@@ -133,45 +134,58 @@ function ContactsInner() {
     );
   };
 
-  const handleCall = (id: number, phone: string | null | undefined) => {
-    if (!unlocked) {
-      toast.message("Reveal confidential to enable calling", {
-        description: "Use 'Reveal confidential' to unlock for this session.",
-      });
+  const handleDm = async (
+    id: number,
+    instagram: string | null | undefined,
+    name: string,
+    company: string | null | undefined,
+  ) => {
+    const url = dmUrl(instagram);
+    if (!url) {
+      toast.error("No Instagram handle on file");
       return;
     }
-    if (!phone) {
-      toast.error("No phone number on file");
-      return;
+    // Instagram can't pre-fill DM text, so copy the message for pasting.
+    try {
+      await navigator.clipboard.writeText(firstDm("website", { name, company }));
+      toast.success("First DM copied — paste it in the chat");
+    } catch {
+      toast.message("Opening Instagram", {
+        description: "Couldn't copy automatically — send from the profile.",
+      });
     }
     logActivityMutation.mutate({
       contactId: id,
-      type: "call",
-      detail: `Outbound call initiated.`,
+      type: "dm",
+      detail: `Opened Instagram DM. First message copied to clipboard.`,
     });
-    window.location.href = `tel:${phone.replace(/\s+/g, "")}`;
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
-  const handleText = (id: number, phone: string | null | undefined, name: string) => {
+  const handleEmail = (
+    id: number,
+    email: string | null | undefined,
+    name: string,
+    company: string | null | undefined,
+  ) => {
     if (!unlocked) {
-      toast.message("Reveal confidential to enable texting", {
+      toast.message("Reveal confidential to enable email", {
         description: "Use 'Reveal confidential' to unlock for this session.",
       });
       return;
     }
-    if (!phone) {
-      toast.error("No phone number on file");
+    if (!email) {
+      toast.error("No email on file");
       return;
     }
-    const body = encodeURIComponent(
-      `Hi ${name.split(" ")[0]}, this is a quick note from our team. Do you have a moment to chat?`,
-    );
+    const subject = encodeURIComponent(`Your own branded website${company ? ` for ${company}` : ""}`);
+    const body = encodeURIComponent(firstDm("website", { name, company }));
     logActivityMutation.mutate({
       contactId: id,
-      type: "text",
-      detail: `Outbound SMS opened.`,
+      type: "email",
+      detail: `Outbound email opened.`,
     });
-    window.location.href = `sms:${phone.replace(/\s+/g, "")}?body=${body}`;
+    window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
   };
 
   return (
@@ -182,7 +196,7 @@ function ContactsInner() {
         description={
           isAdmin
             ? "Search, organize, and reach out — every detail at your fingertips."
-            : "Your assigned leads. Call, text, and track every touchpoint."
+            : "Your assigned leads. DM, email, and track every touchpoint."
         }
         actions={
           isAdmin ? (
@@ -201,7 +215,7 @@ function ContactsInner() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by name, email, phone, or company"
+              placeholder="Search by name, Instagram, email, or company"
               className="pl-9 h-10"
             />
           </div>
@@ -251,7 +265,7 @@ function ContactsInner() {
                   icon={<SortIcon field="name" />}
                 />
                 <TableHead className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
-                  Phone
+                  Instagram
                 </TableHead>
                 <TableHead className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
                   Email
@@ -334,7 +348,19 @@ function ContactsInner() {
                       </div>
                     </TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()} className="text-sm">
-                      <RevealField type="phone" value={c.phone} inline />
+                      {normalizeHandle(c.instagram) ? (
+                        <a
+                          href={profileUrl(c.instagram)!}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          <Instagram className="h-3.5 w-3.5" />
+                          <span>@{normalizeHandle(c.instagram)}</span>
+                        </a>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
                     </TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()} className="text-sm">
                       <RevealField type="email" value={c.email} inline />
@@ -366,26 +392,28 @@ function ContactsInner() {
                           variant="ghost"
                           className="h-8 w-8 p-0"
                           title={
-                            unlocked ? "Call" : "Reveal phone to call"
+                            normalizeHandle(c.instagram)
+                              ? "Copy first DM & open Instagram"
+                              : "No Instagram handle on file"
                           }
-                          onClick={() => handleCall(c.id, c.phone)}
-                          disabled={!c.phone}
+                          onClick={() => handleDm(c.id, c.instagram, c.name, c.company)}
+                          disabled={!normalizeHandle(c.instagram)}
                         >
-                          {unlocked ? (
-                            <Phone className="h-4 w-4" />
-                          ) : (
-                            <Lock className="h-3.5 w-3.5" />
-                          )}
+                          <Instagram className="h-4 w-4" />
                         </Button>
                         <Button
                           size="sm"
                           variant="ghost"
                           className="h-8 w-8 p-0"
-                          title={unlocked ? "Send SMS" : "Reveal phone to text"}
-                          onClick={() => handleText(c.id, c.phone, c.name)}
-                          disabled={!c.phone}
+                          title={unlocked ? "Send email" : "Reveal email to send"}
+                          onClick={() => handleEmail(c.id, c.email, c.name, c.company)}
+                          disabled={!c.email}
                         >
-                          <MessageSquareText className="h-4 w-4" />
+                          {unlocked ? (
+                            <Mail className="h-4 w-4" />
+                          ) : (
+                            <Lock className="h-3.5 w-3.5" />
+                          )}
                         </Button>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
@@ -411,6 +439,7 @@ function ContactsInner() {
                                   name: c.name,
                                   phone: c.phone,
                                   email: c.email,
+                                  instagram: (c as any).instagram ?? null,
                                   company: c.company,
                                   notes: c.notes,
                                   status: c.status,

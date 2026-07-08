@@ -30,7 +30,9 @@ import { ENV } from "./_core/env";
 const STATUS = ["New", "Contacted", "Follow-Up", "Closed"] as const;
 const STATUS_FILTER = ["All", ...STATUS] as const;
 const SORT_FIELDS = ["name", "status", "lastContactedAt", "createdAt"] as const;
-const ACTIVITY_TYPES = ["call", "text", "note", "status_change", "created"] as const;
+const ACTIVITY_TYPES = ["call", "text", "dm", "email", "note", "status_change", "created"] as const;
+// Reaching out via any of these channels marks a contact as "Contacted".
+const OUTREACH_TYPES = new Set(["call", "text", "dm", "email"]);
 
 // Confidential reveal password — kept exactly as the user requested.
 const CONFIDENTIAL_PASSWORD = "imsasucks";
@@ -41,6 +43,7 @@ const contactInput = z.object({
   name: z.string().min(1).max(200),
   phone: z.string().max(40).optional().nullable(),
   email: z.string().max(320).optional().nullable(),
+  instagram: z.string().max(100).optional().nullable(),
   company: z.string().max(200).optional().nullable(),
   notes: z.string().optional().nullable(),
   status: z.enum(STATUS).default("New"),
@@ -137,6 +140,7 @@ export const appRouter = router({
           name: input.name,
           phone: input.phone ?? null,
           email: input.email ?? null,
+          instagram: input.instagram ?? null,
           company: input.company ?? null,
           notes: input.notes ?? null,
           status: input.status as ContactStatus,
@@ -184,7 +188,15 @@ export const appRouter = router({
 
     delete: protectedProcedure
       .input(z.object({ id: z.number().int().positive() }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ ctx, input }) => {
+        const existing = await getContactById(input.id);
+        if (!existing) throw new TRPCError({ code: "NOT_FOUND" });
+        // Ownership scoping: a non-admin may only delete their own leads.
+        // Admins manage the shared roster and may delete any.
+        const isAdmin = ctx.user.role === "admin";
+        if (!isAdmin && existing.ownerId !== ctx.user.id) {
+          throw new TRPCError({ code: "FORBIDDEN" });
+        }
         const ok = await deleteContact(input.id);
         if (!ok) throw new TRPCError({ code: "NOT_FOUND" });
         return { success: true };
@@ -209,9 +221,9 @@ export const appRouter = router({
           detail: input.detail ?? null,
         });
 
-        // For call/text we mark the contact as Contacted (unless already Closed)
-        // and bump lastContactedAt.
-        if (input.type === "call" || input.type === "text") {
+        // Any outreach (call / text / DM / email) marks the contact as
+        // Contacted (unless already Closed) and bumps lastContactedAt.
+        if (OUTREACH_TYPES.has(input.type)) {
           const nextStatus =
             contact.status === "Closed" ? contact.status : "Contacted";
           await updateContact(input.contactId, {
@@ -240,6 +252,7 @@ export const appRouter = router({
                 name: z.string().min(1).max(200),
                 phone: z.string().max(40).optional(),
                 email: z.string().max(320).optional(),
+                instagram: z.string().max(100).optional(),
                 company: z.string().max(200).optional(),
                 notes: z.string().optional(),
                 status: z.enum(STATUS).optional(),
@@ -257,6 +270,7 @@ export const appRouter = router({
             name: r.name.trim(),
             phone: r.phone?.trim() || null,
             email: r.email?.trim() || null,
+            instagram: r.instagram?.trim() || null,
             company: r.company?.trim() || null,
             notes: r.notes?.trim() || null,
             status: (r.status ?? "New") as ContactStatus,

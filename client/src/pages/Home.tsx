@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { trpc } from "@/lib/trpc";
-import { ArrowUpRight, Clock, Phone, Target, Users } from "lucide-react";
+import { ArrowUpRight, Clock, Send, Target, Users } from "lucide-react";
 import { useLocation } from "wouter";
 
 const PIPELINE = ["New", "Contacted", "Follow-Up", "Closed"] as const;
@@ -58,8 +58,8 @@ function Overview() {
             label="Contacted Today"
             value={stats?.contactedToday}
             loading={isLoading}
-            icon={<Phone className="h-4 w-4" />}
-            hint="Unique contacts called or texted today"
+            icon={<Send className="h-4 w-4" />}
+            hint="Unique contacts DM'd or emailed today"
           />
           <StatCard
             label="Pending Follow-Ups"
