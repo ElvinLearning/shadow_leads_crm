@@ -27,6 +27,61 @@ export async function getDb() {
   return _db;
 }
 
+let _schemaEnsured: Promise<void> | null = null;
+
+/**
+ * Idempotently brings the live database up to the columns/enums the current
+ * code needs, so a deploy that hasn't run `pnpm db:push` still works instead of
+ * 500-ing on a missing column. Safe to call on every boot: it inspects
+ * information_schema and only issues DDL when something is actually missing.
+ *
+ * Covers migration 0003 (contacts.instagram + the dm/email activity types).
+ */
+export async function ensureSchema(): Promise<void> {
+  if (_schemaEnsured) return _schemaEnsured;
+  _schemaEnsured = (async () => {
+    const db = await getDb();
+    if (!db) return;
+    try {
+      // contacts.instagram — MySQL has no reliable ADD COLUMN IF NOT EXISTS,
+      // so guard on information_schema.
+      const igCol = (await db.execute(
+        sql`SELECT COLUMN_NAME FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'contacts'
+              AND COLUMN_NAME = 'instagram' LIMIT 1`,
+      )) as unknown as [Array<Record<string, unknown>>];
+      const igRows = Array.isArray(igCol) ? igCol[0] : [];
+      if (!igRows || igRows.length === 0) {
+        await db.execute(
+          sql`ALTER TABLE contacts ADD COLUMN instagram varchar(100)`,
+        );
+        console.log("[schema] added contacts.instagram");
+      }
+
+      // activity_logs.type — widen the enum to include dm/email if needed.
+      const typeCol = (await db.execute(
+        sql`SELECT COLUMN_TYPE FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'activity_logs'
+              AND COLUMN_NAME = 'type' LIMIT 1`,
+      )) as unknown as [Array<Record<string, unknown>>];
+      const colType = String(
+        (Array.isArray(typeCol) ? typeCol[0]?.[0]?.COLUMN_TYPE : "") ?? "",
+      );
+      if (colType && (!colType.includes("'dm'") || !colType.includes("'email'"))) {
+        await db.execute(
+          sql`ALTER TABLE activity_logs MODIFY COLUMN type
+              enum('call','text','dm','email','note','status_change','created') NOT NULL`,
+        );
+        console.log("[schema] widened activity_logs.type enum (dm/email)");
+      }
+    } catch (err) {
+      // Never let a schema check take down boot — log and continue.
+      console.warn("[schema] ensureSchema skipped:", err);
+    }
+  })();
+  return _schemaEnsured;
+}
+
 export async function upsertUser(user: InsertUser): Promise<void> {
   if (!user.openId) {
     throw new Error("User openId is required for upsert");

@@ -12,6 +12,7 @@ import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
+import { ensureSchema } from "../db";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -40,6 +41,10 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   registerStorageProxy(app);
   registerOAuthRoutes(app);
+
+  // Self-heal the DB schema (adds contacts.instagram + dm/email activity types
+  // if a deploy hasn't run `pnpm db:push`). Non-blocking, safe to run each boot.
+  void ensureSchema();
 
   // Serve lead magnet PDF publicly at /downloads/playbook.pdf
   // process.cwd() = project root whether running in dev or from dist/
