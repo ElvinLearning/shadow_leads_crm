@@ -1,0 +1,33 @@
+<!--
+  Cozy Digital — express written consent capture.
+  Drop this into your lead intake forms (site + client intake pages).
+  The checkbox MUST default to UNCHECKED. Log all four hidden values with the lead.
+
+  ⚠️ Template, not legal advice. Have a TCPA attorney review before go-live.
+-->
+<label style="display:flex; gap:.5rem; align-items:flex-start; font-size:.85rem; line-height:1.4;">
+  <input type="checkbox" name="tcpa_consent" value="true" required>
+  <span>
+    By checking this box, I agree that <strong>Cozy Digital</strong> and its
+    AI-powered assistant may contact me at the phone number provided — including via
+    automated technology, artificial or AI-generated voice, and text messages — for
+    marketing and informational purposes. Consent is not a condition of purchase.
+    Message and data rates may apply. I can opt out anytime by replying STOP or
+    asking to be removed. See our
+    <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms</a>.
+  </span>
+</label>
+
+<!-- Capture proof-of-consent. Populate server-side on submit and store with the lead. -->
+<input type="hidden" name="consent_text"
+       value="[server: store the exact text shown above, verbatim]">
+<input type="hidden" name="consent_ts" value="[server: ISO-8601 timestamp]">
+<input type="hidden" name="consent_ip" value="[server: submitter IP]">
+<input type="hidden" name="consent_source_url" value="[server: page URL]">
+
+<!--
+  On submit, set on the lead row:
+    consent = true
+    consent_text, consent_ts, consent_ip, consent_source_url
+  These four fields ARE your legal defense if you ever get a demand letter.
+-->

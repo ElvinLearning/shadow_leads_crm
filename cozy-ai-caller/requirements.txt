@@ -1,0 +1,6 @@
+flask>=3.0
+requests>=2.31
+phonenumbers>=8.13
+twilio>=9.0
+PyMySQL>=1.1
+gunicorn>=21.2
