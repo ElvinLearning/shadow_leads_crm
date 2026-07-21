@@ -1,5 +1,15 @@
 # Cozy Digital — AI Caller Module
 
+> 🚧 **SKELETON / PARKED — NOT PRODUCTION, NOT WIRED IN.**
+> This is exploratory scaffolding for *later*, kept on the `spike/ai-caller-skeleton`
+> branch and intentionally **not** merged to `main`. Nothing here runs or dials
+> anything today. Before it could ever be used it needs: a Retell account, Twilio,
+> National DNC registration, a website **consent/callback flow**, per-`contacts`
+> **timezone** population, paid setup, and a TCPA attorney review. It also does
+> **not** apply to the scraped lead shortlist (no consent). Treat this as a
+> reference design to revisit if/when an opt-in call flow exists — see
+> `INTEGRATION.md` for the full caveats.
+
 Bolts onto `shadow_leads_crm`. Handles the full compliant AI cold-calling loop with Retell AI:
 
 1. **List hygiene** — validate + carrier-lookup every number, tag landline/mobile/invalid.
