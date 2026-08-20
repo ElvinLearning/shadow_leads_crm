@@ -103,6 +103,11 @@ Available pre-defined system envs:
 - `VITE_FRONTEND_FORGE_API_KEY`: Bearer token for frontend access to Manus built-in apis
 - `VITE_FRONTEND_FORGE_API_URL`: Manus built-in apis URL for frontend
 
+Application-specific envs:
+- `CONFIDENTIAL_REVEAL_PASSWORD`: Server-only password used to unlock confidential contact fields. Set it through the deployment platform's secret manager to a unique value of at least 16 characters; do not place it in a `VITE_` variable, source file, shell history, or committed `.env` file. Missing or shorter values fail closed.
+
+After setting or changing `CONFIDENTIAL_REVEAL_PASSWORD`, restart every application instance so all processes load the same value. To rotate it, update the managed secret, restart all instances, verify the old value no longer unlocks, and distribute the new value through an approved channel. Restarting also clears all in-memory five-minute reveal grants and failed-attempt lockout state. Five failed checks in 15 minutes lock that authenticated session for 15 minutes.
+
 Do not edit these directly in code or commit `.env` files.
 The envs above are system envs, when use env in website code, refer `server/_core/env.ts` for available list.
 

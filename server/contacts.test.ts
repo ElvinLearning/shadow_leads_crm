@@ -38,7 +38,7 @@ vi.mock("./db", () => {
   return {
     upsertUser: vi.fn(),
     getUserByOpenId: vi.fn(),
-    listContacts: vi.fn(async ({ search, status, sortBy, sortDir, assignedInternId }: any) => {
+    listContacts: vi.fn(async ({ search, status, sortBy, sortDir, assignedInternId, includeConfidentialSearch }: any) => {
       // Mirrors the real db.listContacts: no ownerId scoping; interns are
       // narrowed to their assigned leads.
       let rows = state.contacts.slice();
@@ -48,7 +48,12 @@ vi.mock("./db", () => {
       if (search) {
         const q = search.toLowerCase();
         rows = rows.filter((c) =>
-          [c.name, c.email, c.phone, c.instagram, c.company]
+          [
+            c.name,
+            c.instagram,
+            c.company,
+            ...(includeConfidentialSearch ? [c.email, c.phone] : []),
+          ]
             .filter(Boolean)
             .some((v) => v!.toLowerCase().includes(q)),
         );
@@ -135,6 +140,10 @@ vi.mock("./db", () => {
         .filter((a) => a.contactId === id)
         .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
     ),
+    recordConfidentialUnlockAttempt: vi.fn(async (_accountKey: string, passwordValid: boolean) => ({
+      allowed: true,
+      retryAfterMs: 0,
+    })),
     getOverviewStats: vi.fn(async (ownerId: number) => {
       const my = state.contacts.filter((c) => c.ownerId === ownerId);
       const byStatus: Record<string, number> = {
@@ -155,9 +164,10 @@ vi.mock("./db", () => {
 });
 
 import { appRouter } from "./routers";
+import { ENV } from "./_core/env";
 
 function makeCtx(userId = 42): TrpcContext {
-  return {
+  const ctx = {
     user: {
       id: userId,
       openId: "test-user",
@@ -169,12 +179,26 @@ function makeCtx(userId = 42): TrpcContext {
       updatedAt: new Date(),
       lastSignedIn: new Date(),
     },
-    req: { protocol: "https", headers: {} } as TrpcContext["req"],
-    res: { clearCookie: () => {} } as unknown as TrpcContext["res"],
-  };
+    intern: null,
+    req: {
+      protocol: "https",
+      headers: { cookie: `app_session_id=test-session-${userId}` },
+    } as TrpcContext["req"],
+    res: {} as TrpcContext["res"],
+  } satisfies TrpcContext;
+  ctx.res = {
+    cookie: (name: string, value: string) => {
+      ctx.req.headers.cookie = `${ctx.req.headers.cookie}; ${name}=${value}`;
+    },
+    clearCookie: () => {},
+  } as unknown as TrpcContext["res"];
+  return ctx;
 }
 
 beforeEach(() => {
+  ENV.confidentialRevealPassword = "test-only-confidential-password";
+  ENV.cookieSecret = "test-only-jwt-secret-with-enough-entropy";
+  ENV.appId = "contacts-tests";
   state.contacts = [];
   state.activity = [];
   state.nextContactId = 1;
@@ -182,6 +206,122 @@ beforeEach(() => {
 });
 
 describe("contacts CRUD", () => {
+  it("redacts confidential values from list and detail before unlock", async () => {
+    const caller = appRouter.createCaller(makeCtx());
+    const { id } = await caller.contacts.create({
+      name: "Private Person",
+      phone: "+1 555 123 4567",
+      email: "private@example.com",
+      status: "New",
+    });
+
+    const list = await caller.contacts.list({});
+    const detail = await caller.contacts.byId({ id });
+
+    expect(list[0]).toMatchObject({ phone: null, email: null });
+    expect(detail.contact).toMatchObject({ phone: null, email: null });
+    expect(JSON.stringify({ list, detail })).not.toContain("+1 555 123 4567");
+    expect(JSON.stringify({ list, detail })).not.toContain("private@example.com");
+  });
+
+  it("returns confidential values temporarily after a valid unlock", async () => {
+    const caller = appRouter.createCaller(makeCtx());
+    const { id } = await caller.contacts.create({
+      name: "Private Person",
+      phone: "+1 555 123 4567",
+      email: "private@example.com",
+      status: "New",
+    });
+
+    const unlock = await caller.auth.unlockConfidential({
+      password: "test-only-confidential-password",
+    });
+    expect(unlock.success).toBe(true);
+    expect(unlock.expiresAt).toBeGreaterThan(Date.now());
+
+    const list = await caller.contacts.list({});
+    const detail = await caller.contacts.byId({ id });
+    expect(list[0]).toMatchObject({
+      phone: "+1 555 123 4567",
+      email: "private@example.com",
+    });
+    expect(detail.contact).toMatchObject({
+      phone: "+1 555 123 4567",
+      email: "private@example.com",
+    });
+  });
+
+  it("does not use phone or email as a locked search oracle", async () => {
+    const caller = appRouter.createCaller(makeCtx(55));
+    await caller.contacts.create({
+      name: "Ordinary Name",
+      phone: "+1 555 246 8100",
+      email: "needle-secret@example.com",
+      status: "New",
+    });
+
+    expect(await caller.contacts.list({ search: "needle-secret" })).toEqual([]);
+    expect(await caller.contacts.list({ search: "246 8100" })).toEqual([]);
+
+    await caller.auth.unlockConfidential({
+      password: "test-only-confidential-password",
+    });
+    expect(await caller.contacts.list({ search: "needle-secret" })).toHaveLength(1);
+    expect(await caller.contacts.list({ search: "246 8100" })).toHaveLength(1);
+  });
+
+  it("redacts confidential values after the grant expires", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
+      const caller = appRouter.createCaller(makeCtx(77));
+      await caller.contacts.create({
+        name: "Expiring Person",
+        phone: "+1 555 999 0000",
+        email: "expires@example.com",
+        status: "New",
+      });
+      await caller.auth.unlockConfidential({
+        password: "test-only-confidential-password",
+      });
+      expect((await caller.contacts.list({}))[0].phone).toBe("+1 555 999 0000");
+
+      vi.advanceTimersByTime(5 * 60 * 1000 + 1);
+      expect((await caller.contacts.list({}))[0]).toMatchObject({
+        phone: null,
+        email: null,
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not overwrite confidential values from a locked edit", async () => {
+    const caller = appRouter.createCaller(makeCtx(88));
+    const { id } = await caller.contacts.create({
+      name: "Preserved Person",
+      phone: "+1 555 777 8888",
+      email: "preserved@example.com",
+      status: "New",
+    });
+
+    await caller.contacts.update({
+      id,
+      phone: "+1 attacker supplied",
+      email: "attacker@example.net",
+      status: "Contacted",
+    });
+    await caller.auth.unlockConfidential({
+      password: "test-only-confidential-password",
+    });
+
+    expect((await caller.contacts.byId({ id })).contact).toMatchObject({
+      phone: "+1 555 777 8888",
+      email: "preserved@example.com",
+      status: "Contacted",
+    });
+  });
+
   it("creates, lists, updates, and deletes a contact", async () => {
     const caller = appRouter.createCaller(makeCtx());
     const { id } = await caller.contacts.create({

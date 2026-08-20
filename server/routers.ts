@@ -21,11 +21,21 @@ import {
   getUserByOpenId,
   listContacts,
   logActivity,
+  recordConfidentialUnlockAttempt,
   updateContact,
   type ContactSortField,
   type ContactStatus,
 } from "./db";
 import { ENV } from "./_core/env";
+import {
+  CONFIDENTIAL_PASSWORD_MAX_LENGTH,
+  clearConfidentialAccessCookie,
+  confidentialAccountKey,
+  confidentialPasswordMatches,
+  hasConfidentialGrant,
+  issueConfidentialGrant,
+  redactConfidentialFields,
+} from "./_core/confidentialAccess";
 
 const STATUS = ["New", "Contacted", "Follow-Up", "Closed"] as const;
 const STATUS_FILTER = ["All", ...STATUS] as const;
@@ -33,9 +43,6 @@ const SORT_FIELDS = ["name", "status", "lastContactedAt", "createdAt"] as const;
 const ACTIVITY_TYPES = ["call", "text", "dm", "email", "note", "status_change", "created"] as const;
 // Reaching out via any of these channels marks a contact as "Contacted".
 const OUTREACH_TYPES = new Set(["call", "text", "dm", "email"]);
-
-// Confidential reveal password — kept exactly as the user requested.
-const CONFIDENTIAL_PASSWORD = "imsasucks";
 
 const INDUSTRY_VALUES = INDUSTRIES as unknown as [string, ...string[]];
 
@@ -73,6 +80,7 @@ export const appRouter = router({
       return { ...opts.ctx.user, isIntern: false as const };
     }),
     logout: publicProcedure.mutation(({ ctx }) => {
+      clearConfidentialAccessCookie(ctx.req, ctx.res);
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
       return { success: true } as const;
@@ -82,11 +90,51 @@ export const appRouter = router({
      * Returns success=true when the password matches exactly; the frontend
      * uses this to unlock confidential phone/email fields for the session.
      */
-    unlockConfidential: publicProcedure
-      .input(z.object({ password: z.string() }))
-      .mutation(({ input }) => {
-        const ok = input.password === CONFIDENTIAL_PASSWORD;
-        return { success: ok } as const;
+    lockConfidential: protectedProcedure.mutation(({ ctx }) => {
+      clearConfidentialAccessCookie(ctx.req, ctx.res);
+      return { success: true } as const;
+    }),
+    unlockConfidential: protectedProcedure
+      .input(z.object({ password: z.string().max(CONFIDENTIAL_PASSWORD_MAX_LENGTH) }))
+      .mutation(async ({ ctx, input }) => {
+        const passwordValid = confidentialPasswordMatches(
+          input.password,
+          ENV.confidentialRevealPassword,
+        );
+        let throttle;
+        try {
+          throttle = await recordConfidentialUnlockAttempt(
+            confidentialAccountKey(ctx.user.id, ctx.intern?.id),
+            passwordValid,
+            Date.now(),
+          );
+        } catch {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Confidential access is temporarily unavailable.",
+          });
+        }
+        if (!throttle.allowed) {
+          throw new TRPCError({
+            code: "TOO_MANY_REQUESTS",
+            message: `Too many attempts. Try again in ${Math.ceil(throttle.retryAfterMs / 1000)} seconds.`,
+          });
+        }
+        if (!passwordValid) return { success: false, expiresAt: null } as const;
+        const expiresAt = await issueConfidentialGrant(
+          ctx.req,
+          ctx.res,
+          confidentialAccountKey(ctx.user.id, ctx.intern?.id),
+        );
+        if (!expiresAt) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Confidential access is temporarily unavailable.",
+          });
+        }
+        return expiresAt
+          ? ({ success: true, expiresAt } as const)
+          : ({ success: false, expiresAt: null } as const);
       }),
   }),
 
@@ -107,8 +155,12 @@ export const appRouter = router({
           })
           .optional(),
       )
-      .query(({ ctx, input }) =>
-        listContacts({
+      .query(async ({ ctx, input }) => {
+        const hasGrant = await hasConfidentialGrant(
+          ctx.req,
+          confidentialAccountKey(ctx.user.id, ctx.intern?.id),
+        );
+        const contacts = await listContacts({
           search: input?.search,
           status: input?.status,
           sortBy: input?.sortBy as ContactSortField | undefined,
@@ -116,8 +168,10 @@ export const appRouter = router({
           industry: input?.industry,
           // Interns only see their own assigned leads
           assignedInternId: ctx.intern ? ctx.intern.id : undefined,
-        }),
-      ),
+          includeConfidentialSearch: hasGrant,
+        });
+        return hasGrant ? contacts : contacts.map(redactConfidentialFields);
+      }),
 
     byId: protectedProcedure
       .input(z.object({ id: z.number().int().positive() }))
@@ -129,7 +183,15 @@ export const appRouter = router({
           throw new TRPCError({ code: "FORBIDDEN" });
         }
         const activity = await getActivityForContact(contact.id);
-        return { contact, activity };
+        return {
+          contact: (await hasConfidentialGrant(
+            ctx.req,
+            confidentialAccountKey(ctx.user.id, ctx.intern?.id),
+          ))
+            ? contact
+            : redactConfidentialFields(contact),
+          activity,
+        };
       }),
 
     create: protectedProcedure
@@ -169,7 +231,14 @@ export const appRouter = router({
         }
 
         const patch: Record<string, unknown> = {};
+        const mayUpdateConfidential = await hasConfidentialGrant(
+          ctx.req,
+          confidentialAccountKey(ctx.user.id, ctx.intern?.id),
+        );
         for (const [k, v] of Object.entries(values)) {
+          if ((k === "phone" || k === "email") && !mayUpdateConfidential) {
+            continue;
+          }
           if (v !== undefined) patch[k] = v;
         }
         await updateContact(id, patch);

@@ -79,3 +79,12 @@ export const interns = mysqlTable("interns", {
 
 export type Intern = typeof interns.$inferSelect;
 export type InsertIntern = typeof interns.$inferInsert;
+
+/** Durable, per-account confidential unlock throttle shared by all instances. */
+export const confidentialUnlockThrottles = mysqlTable("confidential_unlock_throttles", {
+  accountKey: varchar("accountKey", { length: 191 }).primaryKey(),
+  failureCount: int("failureCount").default(0).notNull(),
+  windowStartedAt: timestamp("windowStartedAt", { fsp: 3 }).notNull(),
+  lockedUntil: timestamp("lockedUntil", { fsp: 3 }),
+  updatedAt: timestamp("updatedAt", { fsp: 3 }).defaultNow().onUpdateNow().notNull(),
+});

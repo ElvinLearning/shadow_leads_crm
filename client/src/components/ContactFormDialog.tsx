@@ -21,6 +21,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { normalizeHandle } from "@/lib/outreach";
+import { CONFIDENTIAL_RESET_EVENT } from "@/lib/confidentialCache";
+import { useConfidential } from "@/contexts/ConfidentialContext";
 import { INDUSTRIES } from "@shared/const";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -60,6 +62,7 @@ const empty: ContactFormValue = {
 export function ContactFormDialog({ open, onOpenChange, initial, mode }: Props) {
   const utils = trpc.useUtils();
   const { user } = useAuth();
+  const { unlocked } = useConfidential();
   const isAdmin = (user as any)?.role === "admin";
   const [form, setForm] = useState<ContactFormValue>(empty);
   const { data: interns = [] } = trpc.interns.list.useQuery(undefined, {
@@ -73,6 +76,22 @@ export function ContactFormDialog({ open, onOpenChange, initial, mode }: Props) 
       setErrors({});
     }
   }, [open, initial]);
+
+  useEffect(() => {
+    if (mode === "edit" && !unlocked) {
+      setForm((current) => ({ ...current, phone: null, email: null }));
+    }
+  }, [mode, unlocked]);
+
+  useEffect(() => {
+    const clearEditState = () => {
+      if (mode !== "edit") return;
+      setForm((current) => ({ ...current, phone: null, email: null }));
+      onOpenChange(false);
+    };
+    window.addEventListener(CONFIDENTIAL_RESET_EVENT, clearEditState);
+    return () => window.removeEventListener(CONFIDENTIAL_RESET_EVENT, clearEditState);
+  }, [mode, onOpenChange]);
 
   const create = trpc.contacts.create.useMutation({
     onSuccess: () => {

@@ -13,7 +13,7 @@ A polished, elegant leads & contacts management web app inspired by Klaviyo's pr
 - [x] tRPC router: `contacts.logActivity` (call / text / note / status_change)
 - [x] tRPC router: `contacts.importCsv` (bulk upload)
 - [x] tRPC router: `stats.overview` (Total Leads, Contacted Today, Pending Follow-Ups)
-- [x] tRPC router: `auth.unlockConfidential` (password gate, password = imsasucks)
+- [x] tRPC router: `auth.unlockConfidential` (environment-configured password gate)
 
 ## Frontend
 - [x] Premium ivory/ink theme with Fraunces display + Inter UI typography
@@ -25,12 +25,12 @@ A polished, elegant leads & contacts management web app inspired by Klaviyo's pr
 - [x] Contact detail page with full profile, pipeline switcher, notes, activity log
 - [x] Click-to-call via `tel:` link (auto-logs activity)
 - [x] One-click SMS via `sms:` link with pre-filled body (auto-logs activity)
-- [x] Password-gated reveal popup for phone & email (password: imsasucks)
+- [x] Password-gated reveal popup for phone & email
 - [x] CSV import page with drag-drop, paste, preview, and confirm
 - [x] Empty states, loading skeletons, toasts for actions
 
 ## Testing
-- [x] Vitest: password gate accepts `imsasucks`, rejects others (server/auth.unlockConfidential.test.ts)
+- [x] Vitest: password gate accepts the configured value and rejects others (server/auth.unlockConfidential.test.ts)
 - [x] Existing auth.logout test passes
 
 ## Polish & Delivery

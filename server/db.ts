@@ -10,6 +10,7 @@ import {
   InsertActivityLog,
   InsertIntern,
   Intern,
+  confidentialUnlockThrottles,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -183,6 +184,73 @@ export async function updateIntern(id: number, values: Partial<InsertIntern>): P
   await db.update(interns).set(values).where(eq(interns.id, id));
 }
 
+export type ConfidentialUnlockAttemptResult = {
+  allowed: boolean;
+  retryAfterMs: number;
+};
+
+/** Atomically adjudicates an unlock attempt against shared per-account state. */
+export async function recordConfidentialUnlockAttempt(
+  accountKey: string,
+  passwordValid: boolean,
+  now = Date.now(),
+): Promise<ConfidentialUnlockAttemptResult> {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable for confidential unlock throttle");
+  const nowDate = new Date(now);
+
+  return db.transaction(async (tx) => {
+    await tx
+      .insert(confidentialUnlockThrottles)
+      .values({
+        accountKey,
+        failureCount: 0,
+        windowStartedAt: nowDate,
+        lockedUntil: null,
+      })
+      .onDuplicateKeyUpdate({
+        set: { accountKey: sql`${confidentialUnlockThrottles.accountKey}` },
+      });
+
+    const [state] = await tx
+      .select()
+      .from(confidentialUnlockThrottles)
+      .where(eq(confidentialUnlockThrottles.accountKey, accountKey))
+      .limit(1)
+      .for("update");
+    if (!state) throw new Error("Confidential unlock throttle row unavailable");
+
+    const lockedUntilMs = state.lockedUntil?.getTime() ?? 0;
+    if (lockedUntilMs > now) {
+      return { allowed: false, retryAfterMs: lockedUntilMs - now };
+    }
+
+    if (passwordValid) {
+      await tx
+        .delete(confidentialUnlockThrottles)
+        .where(eq(confidentialUnlockThrottles.accountKey, accountKey));
+      return { allowed: true, retryAfterMs: 0 };
+    }
+
+    const windowExpired =
+      now - state.windowStartedAt.getTime() >= 15 * 60 * 1000;
+    const failureCount = windowExpired ? 1 : state.failureCount + 1;
+    const lockedUntil =
+      failureCount >= 5 ? new Date(now + 15 * 60 * 1000) : null;
+    await tx
+      .update(confidentialUnlockThrottles)
+      .set({
+        failureCount,
+        windowStartedAt: windowExpired ? nowDate : state.windowStartedAt,
+        lockedUntil,
+      })
+      .where(eq(confidentialUnlockThrottles.accountKey, accountKey));
+    // The threshold-triggering attempt receives the same generic invalid result;
+    // subsequent serialized attempts receive TOO_MANY_REQUESTS.
+    return { allowed: true, retryAfterMs: 0 };
+  });
+}
+
 // ==========================================================================
 // Contacts
 // ==========================================================================
@@ -197,6 +265,7 @@ export async function listContacts(params: {
   sortDir?: "asc" | "desc";
   industry?: string;
   assignedInternId?: number | null;
+  includeConfidentialSearch?: boolean;
 }) {
   const db = await getDb();
   if (!db) return [];
@@ -207,10 +276,11 @@ export async function listContacts(params: {
     conds.push(
       or(
         like(contacts.name, q),
-        like(contacts.email, q),
-        like(contacts.phone, q),
         like(contacts.instagram, q),
         like(contacts.company, q),
+        ...(params.includeConfidentialSearch
+          ? [like(contacts.email, q), like(contacts.phone, q)]
+          : []),
       )!,
     );
   }
