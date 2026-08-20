@@ -22,13 +22,18 @@ type Props = {
 
 export function ConfidentialGate({ open, onOpenChange }: Props) {
   const { unlock } = useConfidential();
+  const utils = trpc.useUtils();
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const verify = trpc.auth.unlockConfidential.useMutation({
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       if (data.success) {
-        unlock();
+        await Promise.all([
+          utils.contacts.list.invalidate(),
+          utils.contacts.byId.invalidate(),
+        ]);
+        unlock(data.expiresAt);
         setPassword("");
         setError(null);
         onOpenChange(false);
@@ -37,10 +42,18 @@ export function ConfidentialGate({ open, onOpenChange }: Props) {
           icon: <ShieldCheck className="h-4 w-4" />,
         });
       } else {
+        setPassword("");
         setError("Incorrect password. Please try again.");
       }
     },
-    onError: () => setError("Could not verify password. Please try again."),
+    onError: (mutationError) => {
+      setPassword("");
+      setError(
+        mutationError.data?.code === "TOO_MANY_REQUESTS"
+          ? mutationError.message
+          : "Could not verify password. Please try again.",
+      );
+    },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -74,8 +87,9 @@ export function ConfidentialGate({ open, onOpenChange }: Props) {
             <Input
               id="confidential-code"
               type="password"
+              maxLength={256}
               autoFocus
-              autoComplete="off"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value);

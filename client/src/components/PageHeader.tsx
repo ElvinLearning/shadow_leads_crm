@@ -33,7 +33,7 @@ export function PageHeader({ eyebrow, title, description, actions }: Props) {
         </div>
         <div className="flex items-center gap-2">
           {unlocked ? (
-            <Button variant="outline" size="sm" onClick={lock}>
+            <Button variant="outline" size="sm" onClick={() => void lock()}>
               <EyeOff className="h-4 w-4" />
               Hide confidential
             </Button>
